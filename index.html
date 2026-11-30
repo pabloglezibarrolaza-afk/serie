@@ -144,6 +144,19 @@ nav.tabs button.on svg{stroke:var(--ac)}
 
 /* progreso */
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sem-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.sem-nav button{width:44px;height:44px;border:1px solid var(--line);border-radius:3px;font:500 22px var(--mono);color:var(--tx)}
+.sem-nav button:disabled{opacity:.3}
+.sem-nav div{text-align:center;flex:1}
+.sem-nav b{display:block;font:600 22px var(--cond);text-transform:uppercase;letter-spacing:.03em}
+.sem-nav small{font:400 11px var(--mono);color:var(--mu)}
+.sem-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.sem-dias>*{border:1px solid var(--rule);border-radius:3px;min-height:58px;padding:5px 3px;text-align:center;display:flex;flex-direction:column;gap:3px;align-items:center}
+.sem-dias span{font:500 10px var(--mono);color:var(--mu)}
+.sem-dias b{font:600 12px var(--cond);text-transform:uppercase;line-height:1.05}
+.sem-dias .si{background:var(--ac-soft);border-color:rgba(240,194,75,.45)}
+.sem-dias .si b{color:var(--ac)}
+.sube{color:var(--ac)} .baja{color:var(--bad)}
 .kpi{padding:10px 12px}
 .kpi .v{font:700 34px/1 var(--cond);letter-spacing:.01em}
 .kpi .v small{font:400 12px var(--mono);color:var(--mu)}
@@ -986,8 +999,50 @@ function hojaGrupo(g) {
    <h2>Sus ejercicios</h2><div class="lista">${G.ejs.map((e) => `<button class="item" data-ejh2="${esc(e.id)}" data-nom="${esc(e.nombre)}"><div class="c"><b>${esc(e.nombre)}</b><small class="num">1RM ${f(e.base, 0)} → ${f(e.ahora, 0)} kg · ${e.ds.length} días</small></div>${linea(e.ds.map((x) => ({ x: '', y: x.v })), 64, 26, false)}<div class="d" style="color:${e.sube >= 0 ? 'var(--ac)' : 'var(--mu)'}">${pct(e.sube)}</div></button>`).join('')}</div>`);
   document.querySelectorAll('[data-ejh2]').forEach((b) => b.onclick = () => hojaEjercicio(b.dataset.ejh2, b.dataset.nom));
 }
+let progTiempo = 'todo', progSem = null;
+const sumaDias = (f, n) => { const d = new Date(f + 'T12:00'); d.setDate(d.getDate() + n); return fechaDe(d); };
+function selTiempo() {
+  return `<div class="seg" id="segT"><button data-tm="todo" class="${progTiempo === 'todo' ? 'on' : ''}">Todo el tiempo<small>tu progreso total</small></button><button data-tm="semana" class="${progTiempo === 'semana' ? 'on' : ''}">Por semanas<small>semana a semana</small></button></div>`;
+}
+const textoSemana = (l0) => { const a = new Date(l0 + 'T12:00'), b = new Date(sumaDias(l0, 6) + 'T12:00'), m = (d) => d.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '');
+  return a.getMonth() === b.getMonth() ? `Del ${a.getDate()} al ${b.getDate()} ${m(b)}` : `Del ${a.getDate()} ${m(a)} al ${b.getDate()} ${m(b)}`; };
+function vSemana(rgE) {
+  const l0 = progSem || lunes(hoy()), fin = sumaDias(l0, 7);
+  const rg = { a: rgE && rgE.a > l0 ? rgE.a : l0, b: rgE && rgE.b < fin ? rgE.b : fin };
+  const rs = D.regs.filter((r) => r.series.length && enRango(r.fecha, rg)), fechas = [...new Set(rs.map((r) => r.fecha))].sort();
+  const todas = fechasEntreno().filter((x) => enRango(x, rgE)), primera = todas[0] || hoy();
+  const nSem = Math.floor(dias_(lunes(primera), l0) / 7) + 1, obj = D.rutina.objetivo || 4;
+  const series = rs.reduce((a, r) => a + r.series.length, 0), prs = rs.reduce((a, r) => a + r.series.filter((x) => x.pr).length, 0);
+  // cada ejercicio de la semana contra la última vez que lo hiciste ANTES de esta semana
+  const mejorDe = (lista) => { let m = null; for (const r of lista) for (const x of r.series) { if (!(x.kg > 0)) continue; const v = e1rm(x.kg, x.reps); if (!m || v > m.v) m = { v, kg: x.kg, reps: x.reps, fecha: r.fecha }; } return m; };
+  const ids = [...new Set(rs.map((r) => r.ej))];
+  const comp = ids.map((id) => { const deSem = rs.filter((r) => r.ej === id), ahora = mejorDe(deSem), nombre = deSem.at(-1).nombre;
+    const antes = D.regs.filter((r) => r.ej === id && r.series.length && r.fecha < l0).sort((a, b) => a.fecha.localeCompare(b.fecha)), ult = antes.length ? antes.at(-1).fecha : null;
+    const prev = ult ? mejorDe(antes.filter((r) => r.fecha === ult)) : null;
+    return { id, nombre, ahora, prev, sube: ahora && prev ? (ahora.v / prev.v - 1) * 100 : null, series: deSem.reduce((a, r) => a + r.series.length, 0), grupo: grupoDe(id, nombre) }; });
+  const conSube = comp.filter((c) => c.sube != null), media = conSube.length ? conSube.reduce((a, c) => a + c.sube, 0) / conSube.length : null;
+  const grupos = MUS_ORDEN.map((g) => { const l = comp.filter((c) => c.grupo === g); if (!l.length) return null; const cs = l.filter((c) => c.sube != null);
+    return { g, nombre: nombreGrupo(g), series: l.reduce((a, c) => a + c.series, 0), sube: cs.length ? cs.reduce((a, c) => a + c.sube, 0) / cs.length : null }; }).filter(Boolean);
+  const mxS = Math.max(1, ...grupos.map((g) => g.series));
+  const hayAntes = todas.length && lunes(todas[0]) < l0, hayDespues = l0 < lunes(hoy()) && (!rgE || rgE.b === '9999' || sumaDias(l0, 7) < rgE.b);
+  const nomE = progEtapa !== 'todo' ? (etapas()[+progEtapa]?.nombre || '') : '';
+  const dias7 = [0, 1, 2, 3, 4, 5, 6].map((k) => { const fe = sumaDias(l0, k), r0 = rs.find((r) => r.fecha === fe), letra = ['L', 'M', 'X', 'J', 'V', 'S', 'D'][k], n = new Date(fe + 'T12:00').getDate();
+    return r0 ? `<button class="si" data-ses="${fe}"><span>${letra} ${n}</span><b>${esc(etiquetaCorta(r0.dia, fe))}</b>${rs.some((r) => r.fecha === fe && r.series.some((x) => x.pr)) ? '<span style="color:var(--ac)">★</span>' : ''}</button>` : `<div><span>${letra} ${n}</span>${fe === hoy() ? '<span>hoy</span>' : ''}</div>`; }).join('');
+  const resumen = !fechas.length ? (l0 === lunes(hoy()) ? 'Esta semana aún no has entrenado. ¡A por ella!' : 'Esta semana no entrenaste.')
+    : media == null ? 'Esta semana hiciste ejercicios nuevos: la semana que viene ya verás cuánto subes.'
+    : `De media, tus ejercicios han subido un <b>${pct(media)}</b> respecto a la última vez que los hiciste.`;
+  return `<div class="card heroe"><div class="sem-nav"><button id="semPrev" ${hayAntes ? '' : 'disabled'} aria-label="Semana anterior">‹</button><div><b>${textoSemana(l0)}</b><small>${nomE ? esc(nomE) + ' · ' : ''}semana ${Math.max(1, nSem)}${l0 === lunes(hoy()) ? ' · esta semana' : ''}</small></div><button id="semNext" ${hayDespues ? '' : 'disabled'} aria-label="Semana siguiente">›</button></div>
+     ${media != null ? `<div class="big"><div class="grande-p">${pct(media)}</div><span>${media >= 0 ? 'más fuerte' : 'menos'}<br>que la vez anterior</span></div>` : ''}
+     <p class="texto">${resumen}</p></div>
+   <div class="kpis" style="margin-top:8px"><div class="card kpi"><div class="v">${fechas.length}<small>/${obj}</small></div><div class="l">Entrenos</div></div><div class="card kpi"><div class="v">${series}</div><div class="l">Series</div></div><div class="card kpi"><div class="v">${prs}</div><div class="l">Récords</div></div></div>
+   <div class="card" style="margin-top:8px"><div class="eyebrow" style="margin-bottom:8px">Tu semana</div><div class="sem-dias">${dias7}</div></div>
+   ${grupos.length ? `<h2>Por músculo esta semana</h2><div class="card"><div class="musculos">${grupos.map((g) => `<div class="mus"><span class="n">${esc(g.nombre)}</span><span class="barra-m"><i style="width:${Math.max(4, 100 * g.series / mxS)}%"></i></span><span class="v num ${g.sube == null ? '' : g.sube >= 0 ? 'sube' : 'baja'}">${g.sube == null ? '–' : pct(g.sube)}</span><small>${g.series} series</small></div>`).join('')}</div></div>` : ''}
+   ${comp.length ? `<h2>Ejercicio a ejercicio</h2><div class="lista">${comp.sort((a, b) => (b.sube ?? -999) - (a.sube ?? -999)).map((c) => `<button class="item" data-ejh="${esc(c.id)}" data-nom="${esc(c.nombre)}"><div class="c"><b>${esc(c.nombre)}</b><small class="num">${c.ahora ? `Mejor ${f(c.ahora.kg)} × ${c.ahora.reps}` : 'sin peso'}${c.prev ? ` · antes ${f(c.prev.kg)} × ${c.prev.reps} (${fCorta(c.prev.fecha)})` : ' · primera vez'}</small></div><div class="d ${c.sube == null ? '' : c.sube >= 0 ? 'sube' : 'baja'}">${c.sube == null ? 'Nuevo' : pct(c.sube)}</div></button>`).join('')}</div>` : ''}`;
+}
 function vProgreso() {
-  const rg = rangoProg(); const fechas = fechasEntreno().filter((x) => enRango(x, rg)); const sem = semanaActual(); const obj = D.rutina.objetivo || 4;
+  const rg = rangoProg();
+  if (progTiempo === 'semana') return `<header class="top"><div><div class="eyebrow">Progreso</div><h1>Cómo vas</h1></div></header>
+  ${D.regs.length ? '' : tarjetaCargar()}${selEtapas()}${selTiempo()}${vSemana(rg)}`; const fechas = fechasEntreno().filter((x) => enRango(x, rg)); const sem = semanaActual(); const obj = D.rutina.objetivo || 4;
   const l = lunes(hoy()); const seriesSem = D.regs.filter((r) => r.fecha >= l).reduce((a, r) => a + r.series.length, 0);
   // últimas 8 semanas
   const sems = []; for (let k = 7; k >= 0; k--) { const d = new Date(l + 'T12:00'); d.setDate(d.getDate() - 7 * k); const a = fechaDe(d); const b = new Date(d); b.setDate(b.getDate() + 6); const n = fechas.filter((x) => x >= a && x <= fechaDe(b)).length; sems.push({ n, et: `${d.getDate()}/${d.getMonth() + 1}` }); }
@@ -1000,7 +1055,7 @@ function vProgreso() {
   const peso = [...D.peso].sort((a, b) => a.fecha.localeCompare(b.fecha));
   const A = analisis(rg), subeDe = new Map(A.ejs.map((e) => [e.id, e.sube]));
   return `<header class="top"><div><div class="eyebrow">Progreso</div><h1>Cómo vas</h1></div></header>
-  ${D.regs.length ? '' : tarjetaCargar()}${selEtapas()}${vProgresoFuerza(A)}${vPorRutina()}
+  ${D.regs.length ? '' : tarjetaCargar()}${selEtapas()}${selTiempo()}${vProgresoFuerza(A)}${vPorRutina()}
   <h2>Constancia</h2>
   <div class="kpis"><div class="card kpi"><div class="v">${sem}<small>/${obj}</small></div><div class="l">Esta semana</div></div>
    <div class="card kpi"><div class="v">${fechas.length}</div><div class="l">${rg ? 'Con esta rutina' : 'Entrenos'}</div></div>
@@ -1045,14 +1100,16 @@ function vCalendario() {
 const moverMes = (k) => { const [y, m] = (calMes || hoy().slice(0, 7)).split('-').map(Number), d = new Date(y, m - 1 + k, 1); calMes = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; pintar(); };
 function aProgreso() {
   atarCargar();
-  document.querySelectorAll('[data-et]').forEach((b) => b.onclick = () => { const y = window.scrollY; progEtapa = b.dataset.et; pintar(); window.scrollTo(0, Math.min(y, 120)); });
+  document.querySelectorAll('[data-et]').forEach((b) => b.onclick = () => { const y = window.scrollY; progEtapa = b.dataset.et; progSem = null; if (progTiempo === 'semana' && progEtapa !== 'todo') { const rg = rangoEtapa(+progEtapa), fs = fechasEntreno().filter((x) => enRango(x, rg)); if (fs.length) progSem = lunes(fs.at(-1)); } pintar(); window.scrollTo(0, Math.min(y, 120)); });
+  document.querySelectorAll('[data-tm]').forEach((b) => b.onclick = () => { progTiempo = b.dataset.tm; progSem = null; if (progTiempo === 'semana' && progEtapa !== 'todo') { const fs = fechasEntreno().filter((x) => enRango(x, rangoProg())); if (fs.length) progSem = lunes(fs.at(-1)); } pintar(); });
+  const sp = $('#semPrev'), sn = $('#semNext'); if (sp) sp.onclick = () => { progSem = sumaDias(progSem || lunes(hoy()), -7); pintar(); }; if (sn) sn.onclick = () => { progSem = sumaDias(progSem || lunes(hoy()), 7); pintar(); };
   document.querySelectorAll('[data-et2]').forEach((b) => b.onclick = () => { progEtapa = b.dataset.et2; pintar(); window.scrollTo(0, 0); });
   document.querySelectorAll('[data-cal]').forEach((b) => b.onclick = () => hojaSesion(b.dataset.cal));
   const cp = $('#calPrev'), cn = $('#calNext'); if (cp) cp.onclick = () => moverMes(-1); if (cn) cn.onclick = () => moverMes(1);
   document.querySelectorAll('[data-ejh]').forEach((b) => b.onclick = () => hojaEjercicio(b.dataset.ejh, b.dataset.nom));
   document.querySelectorAll('[data-grupo]').forEach((b) => b.onclick = () => hojaGrupo(b.dataset.grupo));
   document.querySelectorAll('[data-ses]').forEach((b) => b.onclick = () => hojaSesion(b.dataset.ses));
-  $('#pesoOk').onclick = () => { const v = num($('#pesoIn').value); if (!v || v < 25 || v > 300) { toast('Pon tu peso en kg'); return; } D.peso = D.peso.filter((p) => p.fecha !== hoy()); D.peso.push({ fecha: hoy(), kg: v }); guardar(); pintar(); toast('Peso apuntado'); revisarLogros(); };
+  if ($('#pesoOk')) $('#pesoOk').onclick = () => { const v = num($('#pesoIn').value); if (!v || v < 25 || v > 300) { toast('Pon tu peso en kg'); return; } D.peso = D.peso.filter((p) => p.fecha !== hoy()); D.peso.push({ fecha: hoy(), kg: v }); guardar(); pintar(); toast('Peso apuntado'); revisarLogros(); };
 }
 function hojaEjercicio(id, nombre) {
   const rs = regsDe(id); const m = mejor(id); const sr = serieE1(id);
