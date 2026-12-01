@@ -288,7 +288,9 @@ nav.tabs button.on svg{stroke:var(--ac)}
 .lg.no{opacity:.4}.lg.no .med{background:var(--s2)}.lg.no .med svg{stroke:var(--mu2)}
 body.en-chat #app{padding-bottom:0}
 body.en-chat #bicho,body.en-chat #bocadillo{display:none}
-.chat-vista{display:flex;flex-direction:column;height:calc(100dvh - var(--safe-t) - 18px - var(--nav) - var(--safe-b))}
+.chat-vista{display:flex;flex-direction:column;height:calc(100dvh - var(--safe-t) - 18px - var(--nav) - var(--safe-b));transition:height .25s cubic-bezier(.2,.8,.2,1)}
+/* con el descanso en marcha, la caja de escribir sube encima del temporizador */
+body.en-chat.con-descanso .chat-vista{height:calc(100dvh - var(--safe-t) - 18px - var(--nav) - var(--safe-b) - 64px)}
 .chat-cab{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;padding-top:4px}
 #bichoGrande{width:min(62vw,240px);height:min(62vw,240px);display:block}
 .chat-nom{font:700 28px var(--cond);letter-spacing:.04em;text-transform:uppercase;margin-top:-8px}
@@ -821,12 +823,13 @@ function confirmar(e, i, card) {
 let tCrono; function reloj() { clearInterval(tCrono); const el = $('#crono'); if (!el || !D.activa) return; const tick = () => { if (!D.activa) { clearInterval(tCrono); return; } const s = Math.floor((Date.now() - D.activa.inicio) / 1000); el.textContent = s >= 3600 ? `${Math.floor(s / 3600)}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`; }; tick(); tCrono = setInterval(tick, 1000); }
 // --- descanso
 let tDesc, fin = 0, total = 0;
-function descanso(seg) { if (!seg) return; total = seg; fin = Date.now() + seg * 1000; $('#descanso').classList.add('on'); $('#descanso').classList.remove('fin'); setTimeout(() => avisarBicho('descanso'), 30); clearInterval(tDesc); tickD(); tDesc = setInterval(tickD, 250); }
+function descanso(seg) { if (!seg) return; total = seg; fin = Date.now() + seg * 1000; $('#descanso').classList.add('on'); $('#descanso').classList.remove('fin'); document.body.classList.add('con-descanso'); bajarChat(); setTimeout(() => avisarBicho('descanso'), 30); clearInterval(tDesc); tickD(); tDesc = setInterval(tickD, 250); }
 function tickD() { const q = Math.max(0, Math.ceil((fin - Date.now()) / 1000)); $('#dt').textContent = `${Math.floor(q / 60)}:${pad(q % 60)}`; $('#dbar').style.width = `${100 * q / total}%`;
   if (q === 0) { clearInterval(tDesc); $('#descanso').classList.add('fin'); $('#dt').textContent = '¡A por la siguiente!'; vibrar([200, 100, 200]); if (document.hidden) notificar('Descanso terminado', 'A por la siguiente serie.'); avisarBicho('descanso-fin', true); setTimeout(cerrarD, 4000); } }
+function bajarChat() { const l = document.getElementById('chatLista'); if (l) setTimeout(() => { l.scrollTop = l.scrollHeight; }, 280); }
 window.descansoFrac = () => total ? Math.max(0, Math.min(1, (fin - Date.now()) / (total * 1000))) : 0;
 window.calmarBichoToque = () => { const habia = !!D.preguntaSinResp; return calmarBicho(true) ? true : habia ? 'resp' : false; };
-function cerrarD() { const on = $('#descanso').classList.contains('on'); clearInterval(tDesc); $('#descanso').classList.remove('on', 'fin'); if (on) avisarBicho('descanso-fin', false); }
+function cerrarD() { const on = $('#descanso').classList.contains('on'); clearInterval(tDesc); $('#descanso').classList.remove('on', 'fin'); document.body.classList.remove('con-descanso'); if (on) avisarBicho('descanso-fin', false); }
 $('#dmas').onclick = () => { fin += 15000; total += 15; tickD(); };
 $('#dfin').onclick = cerrarD;
 
