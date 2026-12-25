@@ -1,6 +1,7 @@
 /* ================= TU RESUMEN (año y mes) =================
    Una historia de páginas donde los mismos puntos se van recolocando. Tocar a la derecha avanza; a la izquierda, vuelve. */
 'use strict';
+const _css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const NOM_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const nomPeriodo = (p) => p.length === 4 ? p : NOM_MES[+p.slice(5) - 1];
 const miles = (n) => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' });
@@ -34,7 +35,7 @@ const _COSAS = [ // [kilos, singular, plural, dibujo]
 const _cosa = (k) => { let c = _COSAS[0]; for (const x of _COSAS) if (k >= x[0] * 1.5) c = x; return [c, k / c[0]]; };
 
 function paginasResumen(S, R) {
-  const an = S.p.length === 4, ri = Math.max(0, D.rangoVisto || 0), T = [233, 235, 230], AP = [84, 104, 124], ac = (u) => rgbDe(ri, u), P = [];
+  const an = S.p.length === 4, ri = Math.max(0, D.rangoVisto || 0), T = _rgb(_css('--tx')), AP = _mez(_rgb(_css('--barra')), T, .38), ac = (u) => rgbDe(ri, u), P = [];
   const cen = (l, W, an, y, s, col, a) => l.map(([x, yy], i) => [x + (W - an) / 2, yy + y, s, typeof col === 'function' ? col(x / an, i) : col, a ?? 1]);
   P.push({ a: `<div class="g">${an ? 'Este ha sido tu año' : `Así ha ido ${nomPeriodo(S.p)}`}</div>`, b: `<p><b>${S.fechas.length} entrenos</b> y ${miles(S.series)} series.${an && S.p === hoy().slice(0, 4) && hoy().slice(5) < '12-31' ? ' Y aún no ha terminado.' : ''}</p>`,
     d: (W, H) => { const a = Math.min(W - 40, 460); return cen(puntosTexto(an ? S.p : String(S.fechas.length), a, a * .52, a / 58), W, a, H * .5 - a * .26, a / 175, (u) => ac(.1 + .9 * u)); } });
@@ -68,7 +69,7 @@ function abrirResumen(p) {
   el.addEventListener('pointerup', suelta); el.addEventListener('pointercancel', suelta);
   const tecla = (e) => { if (e.key === 'Escape') cerrar(); if (e.key === 'ArrowRight') ir(i + 1); if (e.key === 'ArrowLeft') ir(i - 1); }; addEventListener('keydown', tecla); el.querySelector('.cerrar').onclick = cerrar;
   /* la imagen para stories se dibuja aparte, a 1080 × 1920 */
-  function imagen() { const W = 1080, H = 1920, e = 2.75, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), ri = Math.max(0, D.rangoVisto || 0); x.fillStyle = '#172130'; x.fillRect(0, 0, W, H); for (const [px, py, s, col, a] of pg[1].d(W / e, H / e)) { x.fillStyle = `rgba(${col.map(Math.round)},${a ?? 1})`; x.beginPath(); x.arc(px * e, py * e, s * e, 0, 7); x.fill(); } const t = (s, y, z, col, w = 700, xx = 80) => { x.font = `${w} ${z}px 'Bricolage Grotesque',system-ui,sans-serif`; x.fillStyle = col; x.fillText(s, xx, y); }; t(an ? `Mi ${p}` : `Mi ${nomPeriodo(p)}`, 230, 130, '#E9EBE6', 800); t('en el gym', 320, 64, RANGOS[ri].ac, 600); [[String(S.fechas.length), 'entrenos'], [miles(S.kilos), 'kg movidos'], [String(S.prs), 'récords']].forEach(([a, b], k) => { const xx = [80, 380, 800][k]; t(a, 1690, 92, RANGOS[ri].ac, 800, xx); t(b, 1745, 38, '#A7B6C2', 500, xx); }); t(`Rango ${RANGOS[ri].n}`, 1840, 40, '#E9EBE6', 600); return c; }
+  function imagen() { const W = 1080, H = 1920, e = 2.75, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), ri = Math.max(0, D.rangoVisto || 0); x.fillStyle = _css('--barra'); x.fillRect(0, 0, W, H); for (const [px, py, s, col, a] of pg[1].d(W / e, H / e)) { x.fillStyle = `rgba(${col.map(Math.round)},${a ?? 1})`; x.beginPath(); x.arc(px * e, py * e, s * e, 0, 7); x.fill(); } const t = (s, y, z, col, w = 700, xx = 80) => { x.font = `${w} ${z}px 'Bricolage Grotesque',system-ui,sans-serif`; x.fillStyle = col; x.fillText(s, xx, y); }; t(an ? `Mi ${p}` : `Mi ${nomPeriodo(p)}`, 230, 130, '#E9EBE6', 800); t('en el gym', 320, 64, RANGOS[ri].ac, 600); [[String(S.fechas.length), 'entrenos'], [miles(S.kilos), 'kg movidos'], [String(S.prs), 'récords']].forEach(([a, b], k) => { const xx = [80, 380, 800][k]; t(a, 1690, 92, RANGOS[ri].ac, 800, xx); t(b, 1745, 38, '#A7B6C2', 500, xx); }); t(`Rango ${RANGOS[ri].n}`, 1840, 40, '#E9EBE6', 600); return c; }
   const an = p.length === 4; el._imagen = imagen;
   function compartir() { imagen().toBlob(async (b) => { const fl = new File([b], `mi-${nomPeriodo(p)}-gym.png`, { type: 'image/png' }); try { if (navigator.canShare && navigator.canShare({ files: [fl] })) { await navigator.share({ files: [fl] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fl.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast('Imagen guardada'); }, 'image/png'); }
   el._ir = (n) => { ir(n); L.final(); }; ir(0);

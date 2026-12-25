@@ -10,15 +10,15 @@
 <meta name="apple-mobile-web-app-title" content="Gym">
 <title>Gym</title>
 <!--MANIFIESTO-->
-<link rel="icon" href="../icono-192.png?v=4" type="image/png">
-<link rel="apple-touch-icon" sizes="180x180" href="../icono-180.png?v=4">
+<link rel="icon" href="../icono-192.png?v=7" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="../icono-180.png?v=7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=2">
+<link rel="stylesheet" href="estilo.css?v=7">
+<link rel="stylesheet" href="estilos.css?v=7">
 </head>
 <body>
-<div id="app"></div>
+<div id="estilos"></div><div id="app"></div>
 <div id="descanso"><button id="dorbe" data-chat aria-label="Hablar"><div class="orbe"></div></button><div class="t" id="dt">1:30</div><button class="btn peq" id="dmas">+15 s</button><button class="btn peq" id="dfin">Saltar</button><div class="bar" id="dbar"></div></div>
 <div id="velo"></div><div id="hoja"></div>
 <div id="toast"></div>
@@ -29,14 +29,15 @@
   <button data-t="mas"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg>Perfil</button>
 </div></nav>
 <div id="bocadillo" role="status"></div><div id="logro" role="status"></div>
-<script src="puntos.js?v=2"></script>
-<script src="orbe.js?v=2"></script>
-<script src="cuerpo.js?v=2"></script>
-<script src="ejercicios.js?v=2"></script>
-<script src="rangos.js?v=2"></script>
-<script src="companero.js?v=2"></script>
-<script src="resumen.js?v=2"></script>
-<script src="pantallas.js?v=3"></script>
+<script src="puntos.js?v=7"></script>
+<script src="estilos.js?v=7"></script>
+<script src="orbe.js?v=7"></script>
+<script src="cuerpo.js?v=7"></script>
+<script src="ejercicios.js?v=7"></script>
+<script src="rangos.js?v=7"></script>
+<script src="companero.js?v=7"></script>
+<script src="resumen.js?v=7"></script>
+<script src="pantallas.js?v=7"></script>
 <script>
 'use strict';
 const avisarBicho = (ev, dato) => { try { window.bicho && window.bicho(ev, dato); } catch {} };
@@ -269,6 +270,7 @@ function confirmar(e, i, card) {
   if (nuevaSesion && new Date().getHours() < 9) { D.madrugador = true; guardar(); }
   if (superado && !esPR) { const extra = kg > objetivo.kg ? `${f(kg - objetivo.kg)} kg más` : `${reps - objetivo.reps} rep${reps - objetivo.reps > 1 ? 's' : ''} más`; avisarBicho('objetivo', `¡Genial! ${f(kg)} × ${reps}: ${extra} de lo que te tocaba.`); }
   if (esPR && !esDrop) avisoRecord(grande ? `Récord: ${f(kg)} kg` : `Récord: ${reps} reps con ${f(kg)} kg`, grande ? `${f(kg - maxAntes)} kg más que nunca` : 'Nunca habías hecho tantas', caja, grande);
+  { const uu = ultima(e.id), mu = uu ? Math.max(...uu.series.map((y) => y.kg)) : 0, mh = Math.max(0, ...r.series.slice(0, -1).map((y) => y.kg)); if (!esDrop && mu > 0 && kg > mu && mh <= mu) { confeti(grande ? 60 : 32, grande ? 2.2 : 1.7); if (!esPR) avisoRecord(`Subes a ${f(kg)} kg`, `${f(kg - mu)} kg más que el último día`, caja, false); } }
   if (!superado || esPR)
     avisarBicho(esPR ? 'pr' : 'serie');
   revisarRango();
@@ -299,7 +301,7 @@ function terminar() {
    <div class="kpis"><div class="card kpi"><div class="v">${min ?? '–'}<small> min</small></div><div class="l">Duración</div></div>
    <div class="card kpi"><div class="v">${ses.series}</div><div class="l">Series</div></div>
    <div class="card kpi"><div class="v">${ses.prs.length}</div><div class="l">Récords</div></div></div>
-   <h2>Lo que has trabajado</h2><div class="card c3d medio" id="c3dHoy"></div>
+   <h2>Lo que has trabajado</h2><div class="card fisico"><div id="c3dHoy"></div></div>
    ${ses.prs.length ? `<h2>Récords</h2><div class="lista">${ses.prs.map((p) => `<div class="item"><div class="c"><b>${esc(p)}</b></div><div class="d sube">★</div></div>`).join('')}</div>` : ''}
    <p class="texto" style="margin:18px 4px">Esta semana llevas <b>${sem} de ${D.rutina.objetivo || 4}</b> entrenos. Próximo día: <b>${esc(siguiente(ses.dia))}</b>.</p>
    <button class="btn pri" onclick="cerrarHoja();pintar();window.scrollTo(0,0);setTimeout(revisarRango,350)">Vale</button>`);
@@ -362,7 +364,7 @@ function abrirHoja(html, { volver = null, alta = false } = {}) {
   h.classList.toggle('alta', alta); $('#velo').classList.add('on'); h.classList.add('on'); h.scrollTop = 0; $('#bocadillo').classList.remove('on');
   h.querySelector('[data-cerrar]').onclick = cerrarHoja; const v = h.querySelector('[data-volver]'); if (v) v.onclick = volver;
 }
-function cerrarHoja() { const h = $('#hoja'), estaba = h.classList.contains('on'); $('#velo').classList.remove('on'); h.classList.remove('on'); if (h.contains(document.activeElement)) document.activeElement.blur(); if (estaba) { colocarOrbe(); colocarCuerpo(); } }
+function cerrarHoja() { const h = $('#hoja'), estaba = h.classList.contains('on'); $('#velo').classList.remove('on'); h.classList.remove('on'); if (h.contains(document.activeElement)) document.activeElement.blur(); if (estaba) { colocarOrbe(); } }
 $('#velo').onclick = cerrarHoja;
 // arrastrar la hoja hacia abajo para cerrarla
 (() => { const h = $('#hoja'); let y0 = null, dy = 0;
@@ -422,11 +424,17 @@ function analisis(rg = null) {
   const general = indice(ejs), desde = todas[0], meses = desde ? Math.max(0.5, dias_(desde, finA) / 30.4) : 1, sube = general.length ? general[general.length - 1].y : 0;
   return { ejs, grupos, general, sube, mes: sube / meses, desde };
 }
+/* cada ejercicio en la escala de los siete rangos: el hueco es tu primer día y el lleno, hoy */
+function reglaProgreso() {
+  if (progEtapa !== 'todo') return ''; if (faltanDatos()) return `<button class="card aviso-g" data-ppeso><span><b>Pon tu peso y verás tu nivel</b><small>Comparo lo que levantas con lo normal en un gimnasio.</small></span>${IC.sigue}</button>`;
+  const l = rangos().ejs.filter((e) => e.dias > 1).sort((a, b) => (b.nota - b.nota0) - (a.nota - a.nota0)).slice(0, 6); if (!l.length) return '';
+  return `<h2 style="margin-top:6px">De tu primer día a hoy</h2><div class="card viaje">${l.map((e) => `<button data-ejh="${esc(e.id)}" data-nom="${esc(e.nombre)}"><span class="v1"><b>${esc(e.nombre)}</b><em>${f(e.v0, 0)} → <b style="color:${RANGOS[e.i].ac}">${f(e.v, 0)}${e.reps ? ' reps' : ' kg'}</b></em></span>${reglaRango(e)}</button>`).join('')}<p class="texto">Tu máximo estimado. Cada tramo es un rango, de ${RANGOS[0].n} a ${RANGOS[6].n}.</p></div>`;
+}
 function vProgresoFuerza(A) {
   if (!A.ejs.length) return `<div class="card"><p class="texto">${progEtapa !== 'todo' ? (fechasEntreno().some((x) => enRango(x, rangoProg())) ? 'Con esta rutina aún hay pocos entrenos: cuando repitas los ejercicios un par de semanas, aquí verás cuánto subes con ella.' : `<b>${esc(etapas()[+progEtapa]?.nombre || '')} acaba de empezar.</b> Todavía no has entrenado con ella: en cuanto apuntes un par de semanas, aquí verás cuánto subes. Lo de antes lo tienes en las otras pestañas de arriba.`) : 'Cuando lleves un par de semanas apuntando, aquí verás cuánto subes en general, por músculo y por ejercicio.'}</p></div>`;
   const mx = Math.max(1, ...A.grupos.map((g) => Math.abs(g.sube))), top = A.grupos[0], bot = A.grupos[A.grupos.length - 1];
   const saltos = [...A.ejs].filter((e) => e.kgMax > e.kg0).sort((a, b) => (b.kgMax / b.kg0) - (a.kgMax / a.kg0)).slice(0, 3);
-  return `<div class="card heroe"><div class="eyebrow">${progEtapa !== 'todo' ? esc(etapas()[+progEtapa]?.nombre || '') + ' · ' : ''}Tu fuerza desde el ${fCorta(fechasEntreno().find((x) => enRango(x, rangoProg())) || A.desde)}</div><div class="big"><div class="grande-p">${pct(A.sube)}</div><span>más fuerte<br>${progEtapa !== 'todo' ? 'con esta rutina' : 'que al empezar'}</span></div>
+  return `${reglaProgreso()}<div class="card heroe"><div class="eyebrow">${progEtapa !== 'todo' ? esc(etapas()[+progEtapa]?.nombre || '') + ' · ' : ''}Tu fuerza desde el ${fCorta(fechasEntreno().find((x) => enRango(x, rangoProg())) || A.desde)}</div><div class="big"><div class="grande-p">${pct(A.sube)}</div><span>más fuerte<br>${progEtapa !== 'todo' ? 'con esta rutina' : 'que al empezar'}</span></div>
      <p class="texto">De media, tus ejercicios han subido un <b>${pct(A.sube)}</b> en lo que puedes levantar (tu máximo estimado). A este ritmo, <b>${pct(A.mes)} al mes</b>.</p>
      ${A.general.length >= 2 ? `<div class="graf">${linea(A.general, 320, 150, true, (v) => pct(v))}</div>` : ''}</div>
    <h2>Por músculo</h2>
@@ -541,7 +549,7 @@ function vCalendario() {
     <p class="texto" style="margin-top:8px;font-size:12px">Toca un día para ver lo que levantaste. El punto blanco es un récord.</p></div>`;
 }
 const moverMes = (k) => { const [y, m] = (calMes || hoy().slice(0, 7)).split('-').map(Number), d = new Date(y, m - 1 + k, 1); calMes = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; pintar(); };
-function aProgreso() {
+function aProgreso() { const pp = $('[data-ppeso]'); if (pp) pp.onclick = () => abrirAjuste('cuerpo');
   atarCargar();
   document.querySelectorAll('[data-et]').forEach((b) => b.onclick = () => { const y = window.scrollY; progEtapa = b.dataset.et; progSem = null; if (progTiempo === 'semana' && progEtapa !== 'todo') { const rg = rangoEtapa(+progEtapa), fs = fechasEntreno().filter((x) => enRango(x, rg)); if (fs.length) progSem = lunes(fs.at(-1)); } pintar(); window.scrollTo(0, Math.min(y, 120)); });
   document.querySelectorAll('[data-tm]').forEach((b) => b.onclick = () => { progTiempo = b.dataset.tm; progSem = null; if (progTiempo === 'semana' && progEtapa !== 'todo') { const fs = fechasEntreno().filter((x) => enRango(x, rangoProg())); if (fs.length) progSem = lunes(fs.at(-1)); } pintar(); });
@@ -559,7 +567,7 @@ function hojaEjercicio(id, nombre, volver = null) {
   const rs = regsDe(id); const m = mejor(id); const sr = serieE1(id);
   const maxKg = rs.length ? Math.max(...rs.flatMap((r) => r.series.map((s) => s.kg))) : 0;
   const pct = [100, 95, 90, 85, 80, 75, 70];
-  abrirHoja(`<div class="eyebrow">${nombreGrupo(grupoDe(id, nombre))}, ${EQUIPO[equipoDe(id, nombre)].toLowerCase()}</div><h1 style="margin-bottom:14px">${esc(nombre)}</h1>${rk ? `<div class="card" style="margin-bottom:12px"><b style="color:${RANGOS[rk.i].ac};font-size:20px">${RANGOS[rk.i].n}</b><p class="texto">${rk.modo === 'peso' ? 'Comparado con lo que pesas.' : `Has subido un ${f(rk.sube, 0)} % desde que empezaste.`}${rk.falta ? ` Para ${RANGOS[rk.i + 1].n}: ${rk.falta}.` : ''}</p></div>` : ''}
+  abrirHoja(`<div class="eyebrow">${nombreGrupo(grupoDe(id, nombre))}, ${EQUIPO[equipoDe(id, nombre)].toLowerCase()}</div><h1 style="margin-bottom:14px">${esc(nombre)}</h1>${rk ? `<div class="card" style="margin-bottom:12px"><b style="color:${RANGOS[rk.i].ac};font-size:20px">${RANGOS[rk.i].n}</b>${reglaRango(rk)}<p class="texto">Nivel ${NIVEL[rk.i].toLowerCase()} para lo que pesas.${rk.falta ? ` Para ${RANGOS[rk.i + 1].n}, ${rk.falta}.` : ''}</p></div>` : ''}
    ${rs.length ? `<div class="kpis"><div class="card kpi"><div class="v">${f(m.e1, 0)}<small> kg</small></div><div class="l">Máximo estimado</div></div><div class="card kpi"><div class="v">${f(maxKg)}<small> kg</small></div><div class="l">Más peso</div></div><div class="card kpi"><div class="v">${new Set(rs.map((r) => r.fecha)).size}</div><div class="l">Sesiones</div></div></div>
    <h2>Tu máximo, sesión a sesión</h2><div class="card">${sr.length >= 2 ? linea(sr) : `<p class="texto">Con dos sesiones ya sale la gráfica.</p>`}</div>
    <h2>Tu tabla de cargas</h2><div class="card"><table class="tabla">${pct.map((p) => `<tr><td>${p} %${p === 100 ? ' · 1 rep' : ''}</td><td>${f(Math.round(m.e1 * p / 100 / 1.25) * 1.25)} kg</td></tr>`).join('')}</table></div>
@@ -717,12 +725,10 @@ function consejo() {
   if (top.length && Math.random() < 0.8) return top[Math.floor(Math.random() * top.length)];
   return gen[Math.floor(Math.random() * gen.length)];
 }
-setTimeout(() => { if (pestana === 'entreno' && window.bichoDecir) window.bichoDecir(consejo(), 7); }, 3200);
 // cada ~6 min, si sigues por aquí, el bicho te dice algo
-setInterval(() => { if (!document.hidden && window.bichoDecir && !$('#hoja').classList.contains('on') && Math.random() < 0.6) window.bichoDecir(consejo(), 6); }, 360000);
 
 // ================= EL BICHO: chat con cerebro propio (sin internet, con tus datos) =================
-const nombreBicho = () => (D.aj.nombreBicho || '').trim() || 'Orbe';
+const nombreBicho = () => (D.aj.nombreBicho || '').trim() || '';
 const azar = (l) => l[Math.floor(Math.random() * l.length)];
 const PALABRAS_VACIAS = new Set('el la los las un una unos unas de del al en y o que me mi mis tu tus te se lo le les por para con como cuanto cuanta cuantos cuantas cual cuales hoy ayer he has ha hemos voy vas va hago hice hizo esta este esto estoy estas eso ese esa muy mas menos pero ya si no yo tú tu es son ser fue era hay oye bicho dime sabes puedes quiero quieres algo cosa cosas tengo tienes mucho poco bien mal tal sobre semana dia dias'.split(' '));
 const MUSCULOS = [['pecho', /pecho|pectoral/], ['espalda', /espalda|dorsal/], ['pierna', /pierna|cuadricep|gluteo|culo|femoral|isquio|gemelo/], ['hombro', /hombro|deltoid/], ['biceps', /bicep/], ['triceps', /tricep/], ['core', /abdom|abs\b|\bcore|tableta/]];
@@ -817,7 +823,7 @@ function responder(txt) {
     const sem = semanaActual(), obj = D.rutina.objetivo || 4;
     return { t: azar([`¡Buenas! Llevas ${sem} de ${obj} esta semana. ¿Qué quieres saber?`, `Hombre, por fin me hablas. Pregúntame lo que quieras del gym.`, `¡Ey! Aquí, esperándote. Hoy toca ${diaPorId(diaDeHoy())?.nombre.toLowerCase() || 'entrenar'}.`]), a: 'feliz' };
   }
-  if (/(como te llamas|tu nombre|quien eres|que eres)/.test(n)) return { t: D.aj.nombreBicho ? `Soy ${nombreBicho()}. Tu entrenador de bolsillo, sin sueldo y sin vacaciones.` : 'Aún no tengo nombre. Pónmelo en Más → Nombre del bicho, que ya va siendo hora.', a: 'feliz' };
+  if (/(como te llamas|tu nombre|quien eres|que eres)/.test(n)) return { t: 'No tengo nombre: soy tu entrenador. De bolsillo, sin sueldo y sin vacaciones.', a: 'feliz' };
   if (/(gracias|grande|crack|maquina|te quiero|eres el mejor)/.test(n)) return { t: azar(['Lo sé. De nada.', 'Para eso estoy. Ahora a entrenar.', 'Ya, ya. Menos piropos y más series.']), a: 'corazon' };
   if (/(tonto|inutil|idiota|gilipollas|callate|pesado|mierda)/.test(n)) return { t: azar(['Habló el que hoy no ha hecho ni una serie.', 'Vale. Pero sigo levantando más ánimo que tú.', 'Me lo apunto. Al lado de tus excusas.']), a: 'enfado' };
   const fe = fechaDeTexto(n); if (fe) return { t: resumenDia(fe), a: 'pensar' };
@@ -847,12 +853,12 @@ let bichoGrande = null;
 const chatHora = (t) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 function vBicho() {
   D.chat = D.chat || [];
-  if (!D.chat.length) D.chat.push({ de: 'b', t: Date.now(), txt: `¡Buenas! Soy ${nombreBicho() === 'Orbe' ? 'tu orbe' : nombreBicho()}. Pregúntame lo que quieras del gym: qué toca hoy, cómo vas en pecho, tu récord en press… Yo me sé todos tus datos.` });
+  if (!D.chat.length) D.chat.push({ de: 'b', t: Date.now(), txt: `¡Buenas! Soy tu entrenador. Pregúntame lo que quieras del gym: qué toca hoy, cómo vas en pecho, tu récord en press… Yo me sé todos tus datos.` });
   const enf = D.enfado && D.enfado.nivel > 0.3;
   return `<div class="chat-vista">
-    <div class="chat-cab"><button class="volver" id="chatVolver" aria-label="Volver">${IC.atras}</button><div class="orbe"></div><div class="chat-nom">${esc(nombreBicho())}</div><div class="chat-est ${enf ? 'rojo' : ''}" id="chatEst">${iaPendiente ? 'Pensando…' : enf ? 'Enfadado contigo' : D.activa ? 'Entrenando contigo' : IA_URL ? 'Con IA · pregúntame lo que quieras' : 'Esperándote'}</div></div>
+    <div class="chat-cab"><button class="volver" id="chatVolver" aria-label="Volver">${IC.atras}</button><div class="orbe"></div><div class="chat-est ${enf ? 'rojo' : ''}" id="chatEst">${iaPendiente ? 'Pensando…' : enf ? 'Enfadado contigo' : D.activa ? 'Entrenando contigo' : IA_URL ? 'Con IA · pregúntame lo que quieras' : 'Esperándote'}</div></div>
     <div class="chat-lista" id="chatLista">${D.chat.slice(-80).map(burbujaChat).join('')}${iaPendiente ? ESCR : ''}</div>
-    <form class="chat-caja" id="chatForm" autocomplete="off"><input id="chatIn" placeholder="Escríbele a ${esc(nombreBicho())}…" enterkeyhint="send"><button aria-label="Enviar"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
+    <form class="chat-caja" id="chatForm" autocomplete="off"><input id="chatIn" placeholder="Pregúntame lo que quieras…" enterkeyhint="send"><button aria-label="Enviar"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
   </div>`;
 }
 const burbujaChat = (m) => `<div class="msg ${m.de === 'yo' ? 'yo' : 'el'}"><div class="txt">${esc(m.txt).replace(/\n/g, '<br>')}</div><small>${chatHora(m.t)}</small></div>`;
@@ -870,7 +876,7 @@ function anadirMsg(de, txt) { D.chat = D.chat || []; D.chat.push({ de, t: Date.n
 const IA_URL = 'https://gym-bicho.gymbicho.workers.dev';
 function contextoIA() {
   const fechas = fechasEntreno(), ult = fechas.slice(-4).reverse();
-  const nom = nombreBicho() === 'Orbe' ? 'el orbe' : nombreBicho();
+  const nom = 'el entrenador';
   return [
     `Eres ${nom}, la mascota de una app de gimnasio: un orbe hecho de puntos de luz que cambia de color y crece con el rango de fuerza del usuario, chulo, con gracia y con ego, pero que en el fondo anima y ayuda. Hablas en español de España, coloquial, tuteando, como un colega del gym.`,
     'Respuestas CORTAS (2-5 frases como mucho, sin listas largas ni títulos, sin emojis). Si te preguntan por sus datos, usa SOLO los datos de abajo y no te inventes cifras. Si algo no está en los datos, dilo.',
@@ -1148,7 +1154,7 @@ async function cargarCodigo(cod, manual = false) {
     // los nombres de los días que había (en el móvil y en el archivo) se guardan para que el historial no cambie de nombre
     const viejos = { ...(D.diasViejos || {}), ...Object.fromEntries((D.rutina.dias || []).map((d) => [d.id, d.nombre])), ...(o.diasViejos || {}) };
     for (const d of o.rutina.dias) for (const e of d.ejercicios) { if (Array.isArray(e.alt)) { const c = new Set(regs.map((x) => x.ej)); const id = [e.id, ...e.alt].find((x) => c.has(x)); if (id) e.id = id; delete e.alt; } }
-    D = { ...nuevo(), ...D, logros: null, prVersion: 3, rutina: o.rutina, regs, sesiones, peso: pesos, cargado: cod, diasViejos: viejos, rutinaDesde: o.rutinaDesde || D.rutinaDesde || null, etapas: o.etapasV === 1 && Array.isArray(o.etapas) ? o.etapas : [], etapasV: o.etapasV === 1 ? 1 : 0, musculos: { ...(D.musculos || {}), ...(o.musculos || {}) }, hoyDia: null, rutinaCargada: o.rutinaCodigo || D.rutinaCargada }; recalcularRecords(); revisarLogros(true); D.rangoVisto = null; cerrarHoja(); guardar(); pintar(); presentarRango(); if (D.rangoPend && !(D.activa && D.activa.fecha === hoy())) revisarRango(); setTimeout(() => cuerpo3d.cargar(), 1500);
+    D = { ...nuevo(), ...D, logros: null, prVersion: 3, rutina: o.rutina, regs, sesiones, peso: pesos, cargado: cod, diasViejos: viejos, rutinaDesde: o.rutinaDesde || D.rutinaDesde || null, etapas: o.etapasV === 1 && Array.isArray(o.etapas) ? o.etapas : [], etapasV: o.etapasV === 1 ? 1 : 0, musculos: { ...(D.musculos || {}), ...(o.musculos || {}) }, hoyDia: null, rutinaCargada: o.rutinaCodigo || D.rutinaCargada }; recalcularRecords(); revisarLogros(true); D.rangoVisto = null; cerrarHoja(); guardar(); pintar(); presentarRango(); if (D.rangoPend && !(D.activa && D.activa.fecha === hoy())) revisarRango(); setTimeout(() => tio.cargar().catch(() => {}), 800);
     toast(`Cargados tus ${fechasEntreno().length} entrenos`); setTimeout(() => window.bichoDecir && window.bichoDecir('¡Ya tengo todo tu historial! Mira en Progreso cuánto has subido.', 7), 2500);
   } catch { limpiar(); toast('No he podido cargar los datos de este enlace'); }
 }
@@ -1171,9 +1177,11 @@ cargarRutina(new URLSearchParams(location.search).get('rutina'));
 if (D.prVersion !== 3) { recalcularRecords(); D.prVersion = 3; D.logros = null; guardar(); }
 if (!D.logros) revisarLogros(true);
 // la primera vez con entrenos dentro, la app te dice en qué rango estás
+if (D.rangoV !== 3) { D.rangoV = 3; D.rangoVisto = null; D.rangosMus = {}; delete D.rangoPend; guardar(); }
 function presentarRango() { if (D.rangoVisto != null) return; const R = rangos(); if (!R.hay) return; revisarRango(true); setTimeout(() => fiestaRango(0, D.rangoVisto, true), 500); }
+{ const q = +new URLSearchParams(location.search).get('estilo'); let g = 0; try { g = +localStorage.getItem('gym.estilo'); } catch {} ponEstilo((q || g || 1) - 1); }
 ponerColor(Math.max(0, D.rangoVisto || 0));
-pintar(); presentarRango(); if (D.rangoPend && !(D.activa && D.activa.fecha === hoy())) revisarRango(); setTimeout(() => cuerpo3d.cargar(), 1500);
+pintar(); presentarRango(); if (D.rangoPend && !(D.activa && D.activa.fecha === hoy())) revisarRango(); setTimeout(() => tio.cargar().catch(() => {}), 800);
 if (!PRUEBA && 'serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

@@ -21,7 +21,7 @@ function puntosDe(dibuja, w, h, paso) {
   let fila = 0; for (let yy = paso / 2; yy < h; yy += paso * .87, fila++) for (let xx = (fila % 2 ? paso : paso / 2); xx < w; xx += paso) if (d[((yy | 0) * c.width + (xx | 0)) * 4 + 3] > 130) out.push([xx, yy]);
   return out;
 }
-const FUENTE = "800 {s}px 'Bricolage Grotesque', system-ui, sans-serif";
+let FUENTE = "800 {s}px 'Bricolage Grotesque', system-ui, sans-serif";
 function puntosTexto(t, ancho, alto, paso) {
   let s = alto; const m = document.createElement('canvas').getContext('2d'); m.font = FUENTE.replace('{s}', s); const w = m.measureText(t).width; if (w > ancho) s *= ancho / w;
   return puntosDe((x, W, H) => { x.font = FUENTE.replace('{s}', s); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, W / 2, H / 2 + s * .04); }, ancho, alto, paso);
@@ -38,7 +38,7 @@ const CUERPO = {
   detras: [['', _eli(50, 15, 9.5, 12)], ['hombro', _eli(74, 42, 8.8, 8.2)], ['espalda', _pol([50, 27], [54, 32], [64, 37], [68, 50], [65.5, 66], [62, 80], [63, 92], [50, 94])], ['pierna', _eli(59, 103, 11, 8.8)], ..._BRAZO('triceps'), ..._PIERNAS],
 };
 const _cuerpoCache = {};
-function puntosCuerpo(vista) { const real = typeof cuerpo3d !== 'undefined' && cuerpo3d.puntos(vista); if (real) return real; if (_cuerpoCache[vista]) return _cuerpoCache[vista]; const out = []; let k = 0; for (let y = 3; y < 211; y += 2.75, k++) for (let u = k % 2 ? 1.6 : 0; u < 50; u += 3.2) { const z = CUERPO[vista].find((s) => s[1](50 + u, y)); if (z) { out.push([50 + u, y, z[0]]); if (u > 0) out.push([50 - u, y, z[0]]); } } return (_cuerpoCache[vista] = out); }
+function puntosCuerpo(vista) { const real = typeof tio !== 'undefined' && tio.puntos(vista); if (real) return real; if (_cuerpoCache[vista]) return _cuerpoCache[vista]; const out = []; let k = 0; for (let y = 3; y < 211; y += 2.75, k++) for (let u = k % 2 ? 1.6 : 0; u < 50; u += 3.2) { const z = CUERPO[vista].find((s) => s[1](50 + u, y)); if (z) { out.push([50 + u, y, z[0]]); if (u > 0) out.push([50 - u, y, z[0]]); } } return (_cuerpoCache[vista] = out); }
 /* colorDe(grupo) -> color CSS. Las zonas sin músculo van apagadas */
 function cuerpoSVG(colorDe, nombre = 'Cuerpo') {
   const mitad = (v, dx) => puntosCuerpo(v).map(([x, y, g]) => `<circle cx="${(x + dx).toFixed(1)}" cy="${y.toFixed(1)}" r="${g ? 1.22 : .8}" ${g ? `data-g="${g}"` : ''} style="fill:${g ? colorDe(g) : 'var(--line)'}"/>`).join('');
