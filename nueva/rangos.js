@@ -20,6 +20,8 @@ const BAREMO_REPS = { 'Dominadas': [1, 4, 8, 12, 17, 23, .5], 'Dominadas supinas
 const _limpio = (n) => sinTilde(n).replace(/\(.*?\)|con lastre|lastrad[oa]s?/g, ' ').trim(); // «Fondos con lastre» se mide como fondos
 const equipoDe = (id, nombre) => { const p = (D.equipo || {})[id]; if (p) return p; const n = sinTilde(nombre); if (/maquina|multipower|smith|placas|disco|hack|convergente|divergente/.test(n)) return 'q'; if (/polea|cable|cuerda/.test(n)) return 'p'; if (/mancuerna/.test(n)) return 'm'; if (/barra/.test(n)) return 'b'; const x = fichaEj(_limpio(nombre)); return x ? x.eq : 'q'; };
 const pesoCorporal = () => { const p = [...(D.peso || [])].sort((a, b) => a.fecha.localeCompare(b.fecha)); return p.length ? p[p.length - 1].kg : null; };
+/* contra ti mismo cuentan hasta 20 repes: pasar de 9 a 15 con el mismo peso es mejorar */
+const e1largo = (kg, reps) => epley(kg, Math.min(reps, 20));
 /* posición continua en la escala: 0 = principio de Barro, 1 = Bronce… 6 = Sol */
 function _nota(v, c) { if (v < c[0]) return Math.max(0, v / c[0]); for (let i = 1; i < 6; i++) if (v < c[i]) return i + (v - c[i - 1]) / (c[i] - c[i - 1]); return Math.min(6.99, 6 + (v - c[5]) / (c[5] * .3)); }
 
@@ -32,7 +34,7 @@ function rangoEj(id) {
     if (BAREMO_REPS[fi.n]) { const v = Math.max(0, ...rs.flatMap((r) => r.series.map((s) => s.kg > 0 ? 30 * ((pc + s.kg) * (1 + Math.min(s.reps, 10) / 30) / pc - 1) : s.reps))), c = fk(BAREMO_REPS[fi.n]), nota = _nota(v, c), i = Math.floor(nota); return { ...base, modo: 'peso', nota, i, v, reps: true, falta: i < 6 ? `${Math.max(1, Math.ceil(c[i] - v))} reps más` : '' }; }
   }
   if (/lastr/.test(sinTilde(nombre))) return null; // sin tu peso, el lastre solo daría una subida inflada
-  const d = new Map(); for (const r of rs) { const v = Math.max(0, ...r.series.filter((s) => s.kg > 0).map((s) => e1rm(s.kg, s.reps))); if (v) d.set(r.fecha, Math.max(d.get(r.fecha) || 0, v)); }
+  const d = new Map(); for (const r of rs) { const v = Math.max(0, ...r.series.filter((s) => s.kg > 0).map((s) => e1largo(s.kg, s.reps))); if (v) d.set(r.fecha, Math.max(d.get(r.fecha) || 0, v)); }
   const ds = [...d].sort((a, b) => a[0].localeCompare(b[0])).map((x) => x[1]); if (ds.length < 2) return null;
   // el punto de partida es lo mejor de los primeros días: así un arranque de tanteo no infla la subida
   const ini = Math.max(...ds.slice(0, ds.length > 4 ? 3 : ds.length > 2 ? 2 : 1)), v = Math.max(...ds), sube = Math.max(0, (v / ini - 1) * 100), nota = Math.min(_nota(sube, CORTES_MEJORA), ds.length < 6 ? 3.99 : 7), i = Math.floor(nota); // de Titanio para arriba, con 6 días o más
@@ -45,4 +47,8 @@ function rangos() {
   const gr = MUS_ORDEN.filter((g) => g !== 'core'), nota = gr.reduce((a, g) => a + (mus[g] ? mus[g].nota : 0), 0) / gr.length;
   return { nota, i: Math.floor(nota), mus, ejs, hay: ejs.length > 0 };
 }
+/* cómo estabas un día concreto, para la máquina del tiempo del perfil */
+function rangosEn(fecha) { const todos = D.regs; D.regs = todos.filter((r) => r.fecha <= fecha); try { return rangos(); } finally { D.regs = todos; } }
+const volumenDe = (R) => (g) => R.mus[g] ? Math.sqrt(Math.min(1, R.mus[g].nota / 6)) : 0;
+const colorRango = (R) => (g) => R.mus[g] ? RANGOS[R.mus[g].i].ac : '#8F99A6';
 const MODO_TXT = { peso: 'comparado con tu peso', mejora: 'por lo que has subido' };

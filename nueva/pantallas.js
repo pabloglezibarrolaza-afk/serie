@@ -23,7 +23,6 @@ function vBienvenida() {
 }
 
 /* ================= HOY ================= */
-let abierto = null; // el ejercicio que has desplegado a mano (si no, el que toca)
 const hechasDe = (e) => (regHoy(e.id)?.series || []).length;
 const estaHecho = (e) => hechasDe(e) >= seriesHoy(e);
 function vEntreno() {
@@ -43,9 +42,11 @@ function vEntreno() {
   html += resu + chips;
   if (cerrada && !hechas) html += `<button class="card aviso-g" data-ses-hoy="${h}"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Entreno de hoy guardado</b><small>${cerrada.series} series${cerrada.prs.length ? ` y ${cerrada.prs.length} récord${cerrada.prs.length > 1 ? 's' : ''}` : ''}. Abajo, lo próximo que toca.</small></span></button>`;
   if (!D.regs.length) html += tarjetaCargar();
-  const act = es.find((e) => e.id === abierto) || es.find((e) => !salt.includes(e.id) && !estaHecho(e));
+  const act = es.find((e) => !salt.includes(e.id) && !estaHecho(e));
+  // todos abiertos a la vez; solo se encogen los que hoy te saltas. Arriba, un mapa para ir de uno a otro
+  if (es.length > 1) html += `<nav class="mapa" aria-label="Ejercicios de hoy">${es.map((e, k) => { const n = hechasDe(e), t = Math.max(1, seriesHoy(e)); return `<button data-ir="${esc(e.id)}" class="${salt.includes(e.id) ? 'salt' : n >= t ? 'ok' : act && act.id === e.id ? 'ahora' : ''}" aria-label="${esc(e.nombre)}: ${n} de ${t}"><i style="--p:${Math.min(1, n / t)}"></i>${k + 1}</button>`; }).join('')}</nav>`;
   let lista = '';
-  es.forEach((e, k) => { const par = e.ss && es[k + 1], ant = k > 0 && es[k - 1].ss, ab = act && (e.id === act.id || (par && es[k + 1].id === act.id) || (ant && es[k - 1].id === act.id)); if (par && ab) lista += '<div class="ss-tag">Superserie: los dos seguidos y descansas al acabar el segundo</div>'; lista += ab ? tarjeta({ ...e, series: seriesHoy(e) }, salt.includes(e.id)) : filaEj({ ...e, series: seriesHoy(e) }, k, salt.includes(e.id)); });
+  es.forEach((e, k) => { if (e.ss && es[k + 1]) lista += '<div class="ss-tag">Superserie: los dos seguidos y descansas al acabar el segundo</div>'; const no = salt.includes(e.id); lista += no ? filaEj({ ...e, series: seriesHoy(e) }, k, true) : tarjeta({ ...e, series: seriesHoy(e), toca: act && act.id === e.id }, false); });
   html += lista || '<div class="vacio">Este día no tiene ejercicios todavía.</div>';
   html += `<div class="stack" style="margin-top:18px">${hechas ? `<button class="btn ${act ? '' : 'pri'}" id="terminar">Terminar entreno</button>` : ''}<button class="btn hueco" id="ejHoy">Añadir ejercicio</button>
    ${hechas ? '' : `<p class="texto" style="text-align:center">Dale al ✓ al acabar cada serie. Si no escribes nada, se guarda lo que sale en gris.</p>`}</div>`;
@@ -58,7 +59,7 @@ function filaEj(e, k, salt) {
 }
 function tarjeta(e, saltado) {
   const u = ultima(e.id), s = sugerir(e, u), r = regHoy(e.id), hechas = r ? r.series : [], b = borr[e.id] || (borr[e.id] = {}), pd = pendDrop[e.id] || 0, base = Math.max(e.series, hechas.length);
-  let out = `<div class="card ej" data-ej="${esc(e.id)}">
+  let out = `<div class="card ej ${hechas.length >= e.series ? 'lista-ok' : ''} ${e.toca ? 'toca' : ''}" data-ej="${esc(e.id)}">
    <div class="ej-h"><div><h3>${esc(e.nombre)}</h3><div class="meta">${e.series} series de ${esc(e.reps)}${e.soloHoy ? ' <span class="etq">Solo hoy</span>' : ''}${e.drop ? ' <span class="etq">Drop set</span>' : ''}</div></div><span class="cuenta ${hechas.length >= e.series ? 'hecho' : ''}">${hechas.length}/${e.series}</span></div>
    ${u || s ? `<div class="obj"><div><small>Última, ${fCorta(u.fecha)}</small><b class="ant">${txtSeries(u.series)}</b></div>${s ? `<div class="hoyt"><small>${s.subir ? 'Hoy subes a' : 'Hoy toca'}</small><b>${s.kg > 0 ? `${f(s.kg)} × ` : ''}${s.reps}${s.kg > 0 ? '' : ' reps'}</b></div>` : ''}</div>` : `<p class="nota">Primera vez: elige un peso con el que llegues justo a las reps.</p>`}
    ${e.notas ? `<div class="nota">${esc(e.notas)}</div>` : ''}<div class="series">`;
@@ -66,7 +67,7 @@ function tarjeta(e, saltado) {
     const h = hechas[i], drop = h ? !!h.drop : i >= base, pk = drop && !h && hechas.length ? hechas[hechas.length - 1].kg : hechas[i - 1] ? hechas[i - 1].kg : null;
     const phK = h ? '' : drop && pk ? f(Math.max(0, Math.round(pk * .8 / 2.5) * 2.5)) : pk != null ? f(pk) : s ? f(s.kg) : u ? f(u.series[Math.min(i, u.series.length - 1)].kg) : '';
     const phR = h ? '' : s ? s.reps : u ? u.series[Math.min(i, u.series.length - 1)].reps : (repsNums(e.reps)[0] || '');
-    out += `<div class="fila ${h ? 'hecha' : ''} ${h && h.pr ? 'pr' : ''}" data-i="${i}" ${drop ? 'data-drop="1"' : ''}><span class="n">${h && h.pr ? '★' : drop ? '↓' : i + 1}</span>
+    out += `<div class="fila ${h ? 'hecha' : i === hechas.length ? 'sig' : ''} ${h && h.pr ? 'pr' : ''}" data-i="${i}" ${drop ? 'data-drop="1"' : ''}><span class="n">${h && h.pr ? '★' : drop ? '↓' : i + 1}</span>
       <div class="campo"><input inputmode="decimal" data-c="kg" aria-label="Kilos, serie ${i + 1}" value="${h ? f(h.kg) : esc(b[i]?.kg ?? '')}" placeholder="${esc(phK)}" ${h ? 'readonly tabindex="-1"' : ''}><span>kg</span></div>
       <div class="campo"><input inputmode="numeric" data-c="reps" aria-label="Repeticiones, serie ${i + 1}" value="${h ? h.reps : esc(b[i]?.reps ?? '')}" placeholder="${esc(phR)}" ${h ? 'readonly tabindex="-1"' : ''}><span>reps</span></div>
       <button class="ok" data-ok="${i}" aria-label="${h ? 'Deshacer serie' : 'Serie hecha'}">${IC.check}</button></div>`;
@@ -76,28 +77,34 @@ function tarjeta(e, saltado) {
 function aEntreno() {
   moverAnillo(); if (!dias().length) { aBienvenida(); return; }
   const app = $('#app'), lista = ejsHoy(diaPorId(diaDeHoy()));
-  app.querySelectorAll('[data-dia]').forEach((b) => b.onclick = () => { abierto = null; D.hoyDia = { fecha: hoy(), dia: b.dataset.dia }; guardar(); pintar(); });
-  app.querySelectorAll('[data-abrir]').forEach((b) => b.onclick = () => { const y = b.getBoundingClientRect().top; abierto = b.dataset.abrir; pintar(); const c = document.querySelector(`.ej[data-ej="${CSS.escape(abierto)}"]`); if (c) scrollBy(0, c.getBoundingClientRect().top - Math.min(y, innerHeight * .4)); });
+  app.querySelectorAll('[data-dia]').forEach((b) => b.onclick = () => { D.hoyDia = { fecha: hoy(), dia: b.dataset.dia }; guardar(); pintar(); });
+  app.querySelectorAll('[data-abrir]').forEach((b) => b.onclick = () => { const h = hoy(); D.saltados = { [h]: (D.saltados[h] || []).filter((x) => x !== b.dataset.abrir) }; guardar(); pintar(); toast('Recuperado'); });
+  app.querySelectorAll('[data-ir]').forEach((b) => b.onclick = () => { const c = app.querySelector(`.ej[data-ej="${CSS.escape(b.dataset.ir)}"]`) || app.querySelector(`[data-abrir="${CSS.escape(b.dataset.ir)}"]`); if (c) scrollTo({ top: c.getBoundingClientRect().top + scrollY - 96, behavior: _quieto() ? 'auto' : 'smooth' }); });
   const sh = app.querySelector('[data-ses-hoy]'); if (sh) sh.onclick = () => hojaSesion(sh.dataset.sesHoy);
   app.querySelectorAll('.ej.card').forEach((card) => {
     const id = card.dataset.ej, e = lista.find((x) => x.id === id), en = (s, fn) => { const b = card.querySelector(s); if (b) b.onclick = fn; };
-    card.querySelectorAll('.fila input').forEach((inp) => { inp.oninput = () => { const i = +inp.closest('.fila').dataset.i; (borr[id][i] ||= {})[inp.dataset.c] = inp.value; }; inp.onkeydown = (ev) => { if (ev.key === 'Enter') inp.blur(); }; });
+    card.querySelectorAll('.fila input').forEach((inp) => { inp.oninput = () => { const i = +inp.closest('.fila').dataset.i; (borr[id][i] ||= {})[inp.dataset.c] = inp.value; seria(e, inp.closest('.fila')); }; inp.onkeydown = (ev) => { if (ev.key === 'Enter') inp.blur(); }; });
     card.querySelectorAll('[data-ok]').forEach((b) => b.onclick = () => confirmar(e, +b.dataset.ok, card));
-    en('[data-mas]', () => { abierto = id; apuntarVacia(e); pintar(); toast('Una serie más, solo hoy'); });
+    en('[data-mas]', () => { apuntarVacia(e); pintar(); toast('Una serie más, solo hoy'); });
     en('[data-menos]', () => { const k = claveExtra(id); extrasO()[k] = (extrasO()[k] || 0) - 1; guardar(); pintar(); toast('Una serie menos, solo hoy'); });
-    en('[data-quitarhoy]', () => { if (regHoy(id)?.series.length) { toast('Primero deshaz sus series'); return; } D.extraHoy.ejercicios = D.extraHoy.ejercicios.filter((x) => x.id !== id); abierto = null; guardar(); pintar(); });
+    en('[data-quitarhoy]', () => { if (regHoy(id)?.series.length) { toast('Primero deshaz sus series'); return; } D.extraHoy.ejercicios = D.extraHoy.ejercicios.filter((x) => x.id !== id); guardar(); pintar(); });
     en('[data-hist]', () => hojaEjercicio(id, e.nombre));
-    en('[data-bajada]', () => { if (!hechasDe(e)) { toast('Primero haz la serie y luego la bajada'); return; } pendDrop[id] = (pendDrop[id] || 0) + 1; abierto = id; pintar(); });
-    en('[data-saltar]', () => { const h = hoy(), l = new Set(D.saltados[h] || []); l.has(id) ? l.delete(id) : l.add(id); D.saltados = { [h]: [...l] }; abierto = null; guardar(); pintar(); });
+    en('[data-bajada]', () => { if (!hechasDe(e)) { toast('Primero haz la serie y luego la bajada'); return; } pendDrop[id] = (pendDrop[id] || 0) + 1; pintar(); });
+    en('[data-saltar]', () => { const h = hoy(), l = new Set(D.saltados[h] || []); l.has(id) ? l.delete(id) : l.add(id); D.saltados = { [h]: [...l] }; guardar(); pintar(); });
   });
   const t = $('#terminar'); if (t) t.onclick = terminar; const eh = $('#ejHoy'); if (eh) eh.onclick = hojaEjHoy;
   atarCargar(); reloj();
 }
+/* mientras escribes: si con esos kilos y reps sería récord, asoma la estrella */
+function seria(e, fila) { const [k, r] = fila.querySelectorAll('input'), kg = num(k.value || k.placeholder), reps = Math.round(num(r.value || r.placeholder) || 0), prev = regsDe(e.id).filter((x) => x.fecha < hoy()).flatMap((x) => x.series), si = kg > 0 && reps > 0 && prev.length > 0 && !!esRecord(prev, kg, reps), n = fila.querySelector('.n'); if (si === fila.classList.contains('seria')) return; fila.classList.toggle('seria', si); n.textContent = si ? '☆' : +fila.dataset.i + 1; }
+/* el cuerpo con lo trabajado: más color cuantas más series */
+const seriesPorMusculo = (rs) => { const o = {}; for (const r of rs) { const g = grupoDe(r.ej, r.nombre); o[g] = (o[g] || 0) + r.series.length; } return o; };
+function cuerpoTrabajo(el, rs) { if (!el) return; const o = seriesPorMusculo(rs), mx = Math.max(1, ...Object.values(o)), i = Math.max(0, D.rangoVisto || 0), R = rangos(), hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''); el.classList.add('c3d'); ponCuerpo(el, { colorDe: (g) => o[g] ? hex(_mez([143, 153, 166], _rgb(RANGOS[i].ac), .4 + .6 * o[g] / mx)) : '#8F99A6', volumen: volumenDe(R), giro: .35, tocar: (g) => { if (!g) { cuerpo3d.enfocar(''); return; } cuerpo3d.enfocar(cuerpo3d.foco === g ? '' : g); toast(`${nombreGrupo(g)}: ${o[g] || 0} series`); } }); }
 function hojaEjHoy() {
   const dia = diaPorId(diaDeHoy()); if (!dia) return; let siempre = false;
   hojaElegir({ titulo: 'Añadir ejercicio', extra: `<div class="chips f"><button class="chip on" data-si="0">Solo hoy</button><button class="chip" data-si="1">Siempre en ${esc(dia.nombre)}</button></div>`,
     puestos: () => ejsHoy(dia).map((x) => x.id), atar: () => document.querySelectorAll('[data-si]').forEach((b) => b.onclick = () => { siempre = b.dataset.si === '1'; document.querySelectorAll('[data-si]').forEach((c) => c.classList.toggle('on', c === b)); }),
-    elegir: (e) => { if (siempre) dia.ejercicios.push(e); else D.extraHoy = { fecha: hoy(), dia: dia.id, ejercicios: [...(D.extraHoy && D.extraHoy.fecha === hoy() && D.extraHoy.dia === dia.id ? D.extraHoy.ejercicios : []), e] }; abierto = e.id; D.hoyDia = { fecha: hoy(), dia: dia.id }; guardar(); pintar(); toast(siempre ? `${e.nombre}, añadido a ${dia.nombre}` : `${e.nombre}, solo hoy`); } });
+    elegir: (e) => { if (siempre) dia.ejercicios.push(e); else D.extraHoy = { fecha: hoy(), dia: dia.id, ejercicios: [...(D.extraHoy && D.extraHoy.fecha === hoy() && D.extraHoy.dia === dia.id ? D.extraHoy.ejercicios : []), e] }; D.hoyDia = { fecha: hoy(), dia: dia.id }; guardar(); pintar(); toast(siempre ? `${e.nombre}, añadido a ${dia.nombre}` : `${e.nombre}, solo hoy`); } });
 }
 
 /* ================= ELEGIR UN EJERCICIO =================
@@ -105,7 +112,8 @@ function hojaEjHoy() {
 function hojaElegir({ titulo, extra = '', elegir, puestos = () => [], atar, cerrarAl = false }) {
   let g = null, q = '', eq = null;
   abrirHoja(`<h1>${titulo}</h1>${extra}<div class="busca">${IC.lupa}<input class="ent" id="bq" placeholder="Busca: press, remo, sentadilla…" autocomplete="off" autocapitalize="off" enterkeyhint="search"></div><div id="bcuerpo"></div><div id="blista"></div>`, { alta: true }); if (atar) atar();
-  const cuerpo = () => { $('#bcuerpo').innerHTML = q ? '' : `${cuerpoSVG((z) => g ? (z === g ? 'var(--ac)' : 'var(--s3)') : 'var(--mu2)', 'Toca un músculo')}${g ? '' : '<p class="texto" style="text-align:center;margin-bottom:10px">Toca un músculo o escribe el nombre</p>'}<div class="chips f" style="justify-content:center">${MUS_ORDEN.map((m) => `<button class="chip ${m === g ? 'on' : ''}" data-m="${m}">${nombreGrupo(m)}</button>`).join('')}</div>`; const s = $('#bcuerpo svg.cuerpo'); if (s) tocarCuerpo(s, pon); $('#bcuerpo').querySelectorAll('[data-m]').forEach((b) => b.onclick = () => pon(b.dataset.m)); };
+  const acc = () => RANGOS[Math.max(0, D.rangoVisto || 0)].ac, opc = (fn, cual) => ({ colorDe: (z) => z === cual() ? acc() : '#8F99A6', volumen: () => .6, giro: .3, nombre: 'Toca un músculo', foco: cual() || '', tocar: (z) => z && fn(z) });
+  const cuerpo = () => { const ya = $('#bcuerpo .c3d'); if (ya && !q) { ponCuerpo(ya, opc(pon, () => g)); $('#bcuerpo').querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === g)); const p = $('#bcuerpo .texto'); if (p) p.hidden = !!g; return; } $('#bcuerpo').innerHTML = q ? '' : `<div class="c3d elegir"></div>${g ? '' : '<p class="texto" style="text-align:center;margin-bottom:10px">Toca un músculo o escribe el nombre</p>'}<div class="chips f" style="justify-content:center">${MUS_ORDEN.map((m) => `<button class="chip ${m === g ? 'on' : ''}" data-m="${m}">${nombreGrupo(m)}</button>`).join('')}</div>`; ponCuerpo($('#bcuerpo .c3d'), opc(pon, () => g)); $('#bcuerpo').querySelectorAll('[data-m]').forEach((b) => b.onclick = () => pon(b.dataset.m)); };
   const pon = (m) => { g = g === m ? null : m; vibrar(10); cuerpo(); lista(); };
   function lista() {
     const ya = new Set(puestos()), mios = ejerciciosConocidos().map((x) => ({ ...x, g: grupoDe(x.id, x.nombre), eq: equipoDe(x.id, x.nombre), mio: true })), qf = _fichas(q);
@@ -120,8 +128,8 @@ function hojaElegir({ titulo, extra = '', elegir, puestos = () => [], atar, cerr
   function crear(nombre) {
     const fi = fichaEj(nombre), rg = GRUPOS.find((x) => x[2].test(sinTilde(nombre))); let m = fi?.g || rg?.[0] || null, e = equipoDe('', nombre); const sabe = !!m; nombre = nombre[0].toUpperCase() + nombre.slice(1);
     $('#bcuerpo').innerHTML = ''; $('.busca').style.display = 'none';
-    const pinta = () => { $('#blista').innerHTML = `<div class="card stack"><div><span class="lab">Nombre</span><input class="ent" id="cnom" value="${esc(nombre)}" maxlength="50"></div><div><span class="lab">${sabe ? 'Músculo: he puesto el que creo que es, cámbialo si no' : 'No sé qué músculo es. Tócalo en el cuerpo'}</span>${cuerpoSVG((z) => z === m ? 'var(--ac)' : 'var(--s3)', 'Elige el músculo')}<div class="chips f">${MUS_ORDEN.map((x) => `<button class="chip ${x === m ? 'on' : ''}" data-m="${x}" style="background:${x === m ? '' : 'var(--s2)'}">${nombreGrupo(x)}</button>`).join('')}</div></div><div><span class="lab">Con qué se hace</span><div class="chips f">${Object.entries(EQUIPO).map(([k, t]) => `<button class="chip ${k === e ? 'on' : ''}" data-e="${k}" style="background:${k === e ? '' : 'var(--s2)'}">${t}</button>`).join('')}</div></div></div><div class="stack" style="margin-top:14px"><button class="btn pri" id="cok">Crear y añadir</button><button class="btn hueco" id="cno">Volver a la lista</button></div>`;
-      const t = (x) => { m = x; nombre = $('#cnom').value; pinta(); }; tocarCuerpo($('#blista svg.cuerpo'), t); $('#blista').querySelectorAll('[data-m]').forEach((b) => b.onclick = () => t(b.dataset.m)); $('#blista').querySelectorAll('[data-e]').forEach((b) => b.onclick = () => { e = b.dataset.e; nombre = $('#cnom').value; pinta(); });
+    const pinta = () => { $('#blista').innerHTML = `<div class="card stack"><div><span class="lab">Nombre</span><input class="ent" id="cnom" value="${esc(nombre)}" maxlength="50"></div><div><span class="lab">${sabe ? 'Músculo: he puesto el que creo que es, cámbialo si no' : 'No sé qué músculo es. Tócalo en el cuerpo'}</span><div class="c3d elegir"></div><div class="chips f">${MUS_ORDEN.map((x) => `<button class="chip ${x === m ? 'on' : ''}" data-m="${x}" style="background:${x === m ? '' : 'var(--s2)'}">${nombreGrupo(x)}</button>`).join('')}</div></div><div><span class="lab">Con qué se hace</span><div class="chips f">${Object.entries(EQUIPO).map(([k, t]) => `<button class="chip ${k === e ? 'on' : ''}" data-e="${k}" style="background:${k === e ? '' : 'var(--s2)'}">${t}</button>`).join('')}</div></div></div><div class="stack" style="margin-top:14px"><button class="btn pri" id="cok">Crear y añadir</button><button class="btn hueco" id="cno">Volver a la lista</button></div>`;
+      const t = (x) => { m = x; nombre = $('#cnom').value; pinta(); }; ponCuerpo($('#blista .c3d'), opc(t, () => m)); $('#blista').querySelectorAll('[data-m]').forEach((b) => b.onclick = () => t(b.dataset.m)); $('#blista').querySelectorAll('[data-e]').forEach((b) => b.onclick = () => { e = b.dataset.e; nombre = $('#cnom').value; pinta(); });
       const vuelve = () => { $('.busca').style.display = ''; $('#bq').value = q = ''; cuerpo(); lista(); }; $('#cno').onclick = vuelve;
       $('#cok').onclick = () => { const n = $('#cnom').value.trim(); if (!n) { toast('Ponle nombre'); return; } if (!m) { toast('Elige qué músculo trabaja'); return; } const ya = ejerciciosConocidos().find((x) => _norm(x.nombre) === _norm(n)); if (ya && puestos().includes(ya.id)) { toast('Ya lo tienes puesto'); return; } vuelve(); tomar({ id: ya ? ya.id : slug(n), nombre: n, g: m, eq: e }); }; };
     pinta();
@@ -180,8 +188,9 @@ function vMas() {
   return `<header class="perfil">${botonOrbe(R.hay ? p : 0)}<h1>${R.hay ? RANGOS[i].n : 'Sin rango'}</h1><p class="sub">${!R.hay ? 'Repite tus ejercicios un par de días y te digo en qué rango estás.' : sig ? `Llevas un ${Math.round(p)} % del camino a ${sig.n}` : 'No hay nada más arriba.'}</p></header>
   <div class="card"><div class="escala">${RANGOS.map((r, k) => `<div class="${R.hay && k <= i ? 'ya' : ''} ${R.hay && k === i ? 'aqui' : ''}"><i style="background:${r.ac}"></i>${r.n}</div>`).join('')}</div></div>
   ${faltan ? `<button class="card aviso-g" data-aj="cuerpo" style="margin-top:12px"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 9.5a5 5 0 0 1 8 0M12 9.5l1.5-2"/></svg></span><span><b>Pon tu peso y tu sexo</b><small>Así mido la barra y las mancuernas comparándolas con lo que pesas.</small></span></button>` : ''}
-  <h2>Fuerza por músculo</h2><div class="card">${cuerpoSVG(col, 'Tu rango en cada músculo')}</div>
-  <div class="lista" style="margin-top:12px">${MUS_ORDEN.map((g) => { const m = R.mus[g]; return `<button class="item" data-rmus="${g}"><div class="c"><b>${nombreGrupo(g)}</b><small>${m ? `${esc(m.top[0].nombre)}, ${MODO_TXT[m.top[0].modo]}` : 'Todavía sin datos'}</small></div><div class="d" style="color:${m ? RANGOS[m.i].ac : 'var(--mu2)'}">${m ? RANGOS[m.i].n : '–'}</div></button>`; }).join('')}</div>
+  <h2>Fuerza por músculo</h2><div class="card fisico"><div class="c3d" id="c3dPerfil"></div><div class="ficha" id="fichaMus" hidden></div>
+   ${fechasEntreno().length > 2 ? `<div class="tiempo"><button id="tPlay" aria-label="Ver tu evolución"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></button><input type="range" id="tBar" min="0" max="${fechasEntreno().length - 1}" value="${fechasEntreno().length - 1}" aria-label="Fecha"><output id="tFe">Hoy</output></div>` : ''}</div>
+  <div class="lista rmus" style="margin-top:12px">${MUS_ORDEN.map((g) => { const m = R.mus[g]; return `<button class="item" data-mus3d="${g}"><b>${nombreGrupo(g)}</b><span class="via"><i style="width:${m ? Math.max(4, 100 * (m.i >= 6 ? 1 : m.nota - m.i)) : 0}%;background:${m ? RANGOS[m.i].ac : 'none'}"></i></span><span class="r" style="color:${m ? RANGOS[m.i].ac : 'var(--mu2)'}">${m ? RANGOS[m.i].n : 'Sin datos'}</span></button>`; }).join('')}</div>
   <button class="btn hueco" data-aj="rangos" style="margin-top:12px">Cómo se calcula</button>
   <h2>Logros, ${nl} de ${LOGROS.length}</h2><div class="logros">${[...LOGROS].sort((a, b) => ((D.logros || {})[b.id] || '').localeCompare((D.logros || {})[a.id] || '')).slice(0, 4).map(cartaLogro).join('')}</div><button class="btn" data-aj="logros" style="margin-top:10px">Ver todos</button>
   <h2>Tus datos</h2><div class="lista">${aj('cuerpo', 'Peso y sexo', pc ? `${f(pc)} kg${D.sexo ? '' : ', falta el sexo'}` : 'Sin poner')}${aj('copia', 'Copia de seguridad', 'Tus entrenos viven solo en este móvil')}${aj('importar', 'Importar notas o Excel')}${aj('enlace', 'Cargar un enlace')}</div>
@@ -201,7 +210,7 @@ const HOJAS = {
     <div class="card" style="margin-top:12px"><span class="lab">Con qué baremo te mido</span><div class="chips f" style="margin:4px 0 0">${[['h', 'Hombre'], ['m', 'Mujer'], ['n', 'Solo contra mí']].map(([k, t]) => `<button class="chip ${D.sexo === k ? 'on' : ''}" data-sexo="${k}" ${D.sexo === k ? '' : 'style="background:var(--s2)"'}>${t}</button>`).join('')}</div></div>`; },
   rangos: () => `<h1>Cómo se calcula</h1><div class="stack" style="margin-top:12px"><div class="card"><h3>Barra, mancuernas y peso corporal</h3><p class="texto" style="margin-top:6px">Comparo tu máximo con lo que pesas y con tu sexo. En mancuernas cuenta lo que pesa una sola. Los cortes son nuestros y orientativos, no una tabla oficial.</p></div>
     <div class="card"><h3>Máquinas y poleas</h3><p class="texto" style="margin-top:6px">Cada máquina pesa distinto, así que aquí compites contigo: cuenta cuánto has subido desde tus primeros días. De Titanio para arriba, además, tienes que haberlo hecho 6 días o más.</p><table class="tabla" style="margin-top:8px">${RANGOS.slice(1).map((r, k) => `<tr><td style="color:${r.ac};font-weight:600">${r.n}</td><td>+${CORTES_MEJORA[k]} %</td></tr>`).join('')}</table></div>
-    <div class="card"><h3>Tu máximo</h3><p class="texto" style="margin-top:6px">Es lo que podrías levantar una sola vez, estimado con la fórmula de Epley. Solo es fiable hasta 10 repeticiones: si haces 15, cuento como si fueran 10 para no regalarte kilos.</p></div>
+    <div class="card"><h3>Tu máximo</h3><p class="texto" style="margin-top:6px">Es lo que podrías levantar una sola vez, estimado con la fórmula de Epley. Solo es fiable hasta 10 repeticiones: si haces 15, cuento como si fueran 10 para no regalarte kilos. En las máquinas, donde compites contigo, las repes de más sí cuentan (hasta 20).</p></div>
     <div class="card"><h3>Rango general</h3><p class="texto" style="margin-top:6px">La media de pecho, espalda, hombro, bíceps, tríceps y pierna. El músculo que no entrenas cuenta cero, así que no vale saltarse la pierna. El rango conseguido no se pierde.</p></div></div>`,
   logros: () => `<h1>Logros</h1><div class="logros" style="margin-top:14px">${LOGROS.map(cartaLogro).join('')}</div>`,
   copia: () => `<h1>Copia de seguridad</h1><p class="texto" style="margin:4px 4px 14px">Todo se guarda <b>solo en este móvil</b>, sin cuentas. Si lo pierdes o borras la app, se va. Mándate una copia de vez en cuando.</p><div class="stack"><button class="btn pri" id="exp">Guardar o enviar copia</button><button class="btn" id="imp">Recuperar una copia</button><input type="file" id="impf" accept="application/json,.json" hidden></div>`,
@@ -228,7 +237,19 @@ function abrirAjuste(k) {
   pon('#impf', 'onchange', async (e) => { const fl = e.target.files[0]; if (!fl) return; try { const o = JSON.parse(await fl.text()); if (!o || !o.rutina || !Array.isArray(o.regs)) throw 0; if (!confirm('Esto cambia todo lo de ahora por la copia. ¿Seguro?')) return; D = { ...nuevo(), ...o }; if (!o.logros) revisarLogros(true); revisarRango(true); guardar(); cerrarHoja(); pintar(); toast(`Copia recuperada: ${fechasEntreno().length} entrenos`); } catch { toast('Ese archivo no es una copia de la app'); } });
   atarCargar();
 }
+/* el cuerpo del perfil: se gira, se toca, y con la barra viaja por tus fechas */
+let tTiempo = 0;
+function aFisico() {
+  const fs = fechasEntreno().slice().sort(), R0 = rangos(), cache = new Map(), fi = $('#fichaMus'), bar = $('#tBar'), pl = $('#tPlay'); let R = R0; clearInterval(tTiempo);
+  const ver = (g) => { cuerpo3d.enfocar(g || ''); document.querySelectorAll('[data-mus3d]').forEach((b) => b.classList.toggle('on', b.dataset.mus3d === g)); if (!g) { fi.hidden = true; return; } const m = R.mus[g]; fi.hidden = false; fi.innerHTML = `<div class="c"><small>${nombreGrupo(g)}</small><b style="color:${m ? RANGOS[m.i].ac : 'var(--mu)'}">${m ? RANGOS[m.i].n : 'Sin datos'}</b><span>${m ? (m.i < 6 ? `${Math.round((m.nota - m.i) * 100)} % para ${RANGOS[m.i + 1].n}` : 'Lo más alto') : 'Repítelo dos días y lo mido'}</span></div>${m ? '<button class="btn peq" id="fMas">Ver por qué</button>' : ''}`; fi.classList.remove('sale'); void fi.offsetWidth; fi.classList.add('sale'); const b = $('#fMas'); if (b) b.onclick = () => hojaRangoMus(g); };
+  const op = () => ({ colorDe: colorRango(R), volumen: volumenDe(R), giro: -.9, foco: cuerpo3d.foco, tocar: (g) => { vibrar(8); ver(g && g !== cuerpo3d.foco ? g : ''); } }); const host = $('#c3dPerfil'); ponCuerpo(host, { ...op(), foco: '' });
+  document.querySelectorAll('[data-mus3d]').forEach((b) => b.onclick = () => { const g = b.dataset.mus3d; vibrar(8); ver(cuerpo3d.foco === g ? '' : g); const r = host.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) scrollTo({ top: r.top + scrollY - 70, behavior: _quieto() ? 'auto' : 'smooth' }); });
+  if (!bar) return; const n = fs.length - 1;
+  const va = () => { const i = +bar.value, x = fs[i]; if (i === n) R = R0; else { if (!cache.has(x)) cache.set(x, rangosEn(x)); R = cache.get(x); } bar.style.setProperty('--p', i / n); $('#tFe').textContent = i === n ? 'Hoy' : fCorta(x); for (const b of document.querySelectorAll('[data-mus3d]')) { const m = R.mus[b.dataset.mus3d], v = b.querySelector('.via i'), t = b.querySelector('.r'), c = m ? RANGOS[m.i].ac : 'var(--mu2)'; v.style.width = (m ? Math.max(4, 100 * (m.i >= 6 ? 1 : m.nota - m.i)) : 0) + '%'; v.style.background = c; t.style.color = c; t.textContent = m ? RANGOS[m.i].n : 'Sin datos'; } host._c3d = op(); cuerpo3d.pinta(colorRango(R), volumenDe(R)); if (cuerpo3d.foco && !fi.hidden) ver(cuerpo3d.foco); };
+  const para = () => { clearInterval(tTiempo); tTiempo = 0; pl.classList.remove('on'); }; bar.oninput = () => { para(); va(); }; bar.style.setProperty('--p', 1);
+  pl.onclick = () => { if (tTiempo) { para(); return; } ver(''); if (+bar.value === n) bar.value = 0; va(); pl.classList.add('on'); tTiempo = setInterval(() => { if (!bar.isConnected) { clearInterval(tTiempo); return; } bar.value = Math.min(n, +bar.value + Math.max(1, Math.round(n / 40))); va(); if (+bar.value >= n) { para(); vibrar(20); } }, Math.max(110, Math.min(420, 6500 / n))); };
+}
 function aMas() {
-  moverAnillo(); document.querySelectorAll('[data-aj]').forEach((b) => b.onclick = () => abrirAjuste(b.dataset.aj)); document.querySelectorAll('[data-rmus]').forEach((b) => b.onclick = () => hojaRangoMus(b.dataset.rmus)); tocarCuerpo($('#app svg.cuerpo'), hojaRangoMus);
-  $('#reset').onclick = () => { if (!confirm('¿Borrar todos tus entrenos, pesos y la rutina?')) return; if (!confirm('¿Seguro del todo? No se puede deshacer.')) return; D = nuevo(); abierto = null; pestana = 'entreno'; guardar(); ponerColor(0); pintar(); scrollTo(0, 0); };
+  moverAnillo(); document.querySelectorAll('[data-aj]').forEach((b) => b.onclick = () => abrirAjuste(b.dataset.aj)); aFisico();
+  $('#reset').onclick = () => { if (!confirm('¿Borrar todos tus entrenos, pesos y la rutina?')) return; if (!confirm('¿Seguro del todo? No se puede deshacer.')) return; D = nuevo(); pestana = 'entreno'; guardar(); ponerColor(0); pintar(); scrollTo(0, 0); };
 }
