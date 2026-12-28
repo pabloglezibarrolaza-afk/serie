@@ -43,22 +43,19 @@ const anilloNivel = (p = avanceNivel()) => `<svg class="anillo" viewBox="0 0 100
 const mascSrc = (e) => `marca/mascota/${ARCHIVOS_M[e - 1]}.webp`;
 const mascAlt = (e) => `Tu escultura, nivel ${NIVELES_M[e - 1]}`;
 const escalaM = (e) => (0.88 + (e - 1) * 0.02).toFixed(2);
-function mascHTML(motion = 'none', etapa = mascEtapa(), cls = '') {
-  return `<span class="v-mascot ${cls}" data-motion="${motion}" style="--v-level-scale:${escalaM(etapa)}"><span class="v-mascot__shadow" aria-hidden="true"></span><span class="v-mascot__figure"><img src="${mascSrc(etapa)}" alt="${mascAlt(etapa)}" draggable="false" decoding="async"></span></span>`;
+function mascHTML(etapa = mascEtapa(), cls = '') {
+  return `<span class="v-mascot ${cls}" style="--v-level-scale:${escalaM(etapa)}"><span class="v-mascot__shadow" aria-hidden="true"></span><span class="v-mascot__figure"><img src="${mascSrc(etapa)}" alt="${mascAlt(etapa)}" draggable="false" decoding="async"></span></span>`;
 }
 
 function crearMascota() {
-  const t = document.createElement('template'); t.innerHTML = mascHTML('idle', 1, 'viva');
+  const t = document.createElement('template'); t.innerHTML = mascHTML(1, 'viva');
   const cv = t.content.firstChild, img = cv.querySelector('img');
-  let base = 'esfera', tV = 0, puesta = 0, fiesta = false;
-  const quietaAqui = () => !!cv.closest('[data-quieta]');
-  const mueve = () => { cv.dataset.motion = fiesta ? 'celebrate' : quietaAqui() ? 'none' : 'idle'; };
-  function pinta() { const e = mascEtapa(); if (e !== puesta) { puesta = e; img.src = mascSrc(e); img.alt = mascAlt(e); cv.style.setProperty('--v-level-scale', escalaM(e)); } mueve(); }
-  const celebra = () => { clearTimeout(tV); fiesta = true; cv.dataset.motion = 'none'; void cv.offsetWidth; mueve(); tV = setTimeout(() => { fiesta = false; mueve(); }, 800); };
+  let base = 'esfera', puesta = 0; // la escultura no se mueve: es una imagen fija
+  function pinta() { const e = mascEtapa(); if (e !== puesta) { puesta = e; img.src = mascSrc(e); img.alt = mascAlt(e); cv.style.setProperty('--v-level-scale', escalaM(e)); } }
   return {
     cv, get base() { return base; },
-    montar(el) { if (!el) return; if (cv.parentNode !== el) { if (vida.host === cv) vida.para(); el.append(cv); } pinta(); },
-    forma(k) { if (k === 'corona') { celebra(); return; } base = k === 'rayo' ? 'esfera' : k; pinta(); },
-    golpe() {}, salta: celebra, revienta: celebra, cara() {}, enfado() {}, mirar() {}, rango() { pinta(); }, frac() {}, color() { puesta = 0; pinta(); },
+    montar(el) { if (!el) return; if (cv.parentNode !== el) el.append(cv); pinta(); },
+    forma(k) { if (k === 'corona') return; base = k === 'rayo' ? 'esfera' : k; pinta(); },
+    golpe() {}, salta() {}, revienta() {}, cara() {}, enfado() {}, mirar() {}, rango() { pinta(); }, frac() {}, color() { puesta = 0; pinta(); },
   };
 }

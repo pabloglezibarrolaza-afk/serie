@@ -4,8 +4,10 @@
 const ICO = (n, c = '') => `<svg class="i ${c}" aria-hidden="true"><use href="marca/iconos.svg#${n}"/></svg>`;
 const IC = { check: ICO('hecho'), x: ICO('mas', 'x45'), atras: ICO('atras'), mas: ICO('mas'), lupa: ICO('buscar'), sigue: ICO('atras', 'sigue') };
 const nivelTxt = () => `Nivel ${mascEtapa()} · ${NIVELES_M[mascEtapa() - 1]}`;
-/* la escultura dentro de su anillo de avance; al tocarla se mueve (vida.js) */
-const figura = (cls = '') => `<button class="figura ${cls}" data-toca aria-label="Tu escultura, nivel ${NIVELES_M[mascEtapa() - 1]}">${anilloNivel()}<span class="orbe"></span></button>`;
+/* la escultura dentro de su anillo de avance; en Hoy lleva al Perfil */
+const figura = (cls = '') => { const t = cls.includes('hv-fig') ? 'button' : 'div'; return `<${t} class="figura ${cls}" ${t === 'button' ? 'aria-label="Ver tu perfil"' : ''}>${anilloNivel()}<span class="orbe"></span></${t}>`; };
+/* claro u oscuro, a mano en las cuatro pestañas: el icono lo decide el CSS */
+const botonTema = () => `<button class="b-chat b-tema" data-cambia-tema aria-label="Cambiar entre claro y oscuro">${ICO('sol', 'sol')}${ICO('luna', 'luna')}</button>`;
 const botonChat = () => `<button class="b-chat ${(D.chatNoLeido || 0) > 0 ? 'aviso' : ''}" data-chat aria-label="Preguntar">${ICO('chat')}</button>`;
 
 /* ================= BIENVENIDA (app sin rutina) ================= */
@@ -29,7 +31,7 @@ function vBienvenida() {
 /* La pantalla Hoy, el entreno y el cierre están en hoy.js */
 /* el cuerpo con lo trabajado: más color cuantas más series */
 const seriesPorMusculo = (rs) => { const o = {}; for (const r of rs) { const g = grupoDe(r.ej, r.nombre); o[g] = (o[g] || 0) + normales(r).length; } return o; };
-function cuerpoTrabajo(el, rs) { if (!el) return; const o = seriesPorMusculo(rs), mx = Math.max(1, ...Object.values(o)), ac = _rgb(_css('--dorado')), base = _rgb('#6E4A26'); ponCuerpo(el, { colorDe: (g) => o[g] ? _aHex(_mez(base, ac, .35 + .65 * o[g] / mx)) : '', tocar: (g) => toast(`${nombreGrupo(g)}: ${plur(o[g] || 0, 'serie')}`) }); }
+function cuerpoTrabajo(el, rs) { if (!el) return; const o = seriesPorMusculo(rs), mx = Math.max(1, ...Object.values(o)), ac = _rgb(_css('--musculo')), base = _rgb('#8A6A2C'); ponCuerpo(el, { colorDe: (g) => o[g] ? _aHex(_mez(base, ac, .35 + .65 * o[g] / mx)) : '', tocar: (g) => toast(`${nombreGrupo(g)}: ${plur(o[g] || 0, 'serie')}`) }); }
 function hojaEjHoy() {
   const dia = diaPorId(diaDeHoy()); if (!dia) return; let siempre = false;
   hojaElegir({ titulo: 'Añadir ejercicio', extra: `<div class="chips f"><button class="chip on" data-si="0">Solo hoy</button><button class="chip" data-si="1">Siempre en ${esc(dia.nombre)}</button></div>`,

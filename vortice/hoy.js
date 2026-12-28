@@ -64,7 +64,7 @@ function vEntreno() {
       + '<button class="hoy-enlace centro" data-cambiar>Entrenar otra vez hoy</button>';
   }
   const resu = pend && !a ? `<button class="res-card" data-res="${pend}"><div class="c"><b>${pend.length === 4 ? `Tu ${pend} en un minuto` : `Tu ${nomPeriodo(pend)} en un minuto`}</b><small>Tu resumen ya está listo</small></div>${IC.sigue}</button>` : '';
-  return `<div class="hv ${entra ? 'entra' : ''}" data-estado="${estado}"><header class="hv-top"><div><h1>Hoy</h1><p>${esc(hoyMayus(diaLargo(h)))}</p></div>${botonChat()}</header>${cuerpo}${resu}</div>`;
+  return `<div class="hv ${entra ? 'entra' : ''}" data-estado="${estado}"><header class="hv-top"><div><h1>Hoy</h1><p>${esc(hoyMayus(diaLargo(h)))}</p></div><div class="b-cab">${botonTema()}${botonChat()}</div></header>${cuerpo}${resu}</div>`;
 }
 /* tarjeta principal: a la izquierda qué toca y el botón; a la derecha, la escultura en su anillo */
 function heroe(titulo, sub, accion, conFigura) {
@@ -143,7 +143,7 @@ function vEntrenando() {
   return `<div class="en"><header class="en-cab"><div class="f1"><button class="en-atras" id="enAtras" aria-label="Volver a Hoy">${IC.atras}</button><h1>${esc(dia.nombre)}</h1>${a.sinReloj ? '' : '<span id="crono" class="cifra">0:00</span>'}${botonChat()}</div>
       <div class="en-av" role="progressbar" aria-label="Avance del entreno" aria-valuemin="0" aria-valuemax="${c.prev}" aria-valuenow="${c.hechas}"><i data-p="${p}" style="transform:scaleX(${H.p})"></i></div>
       <div class="f2"><span>${c.hechas} de ${plur(c.prev, 'serie')} · ${c.ejOk}/${plur(c.ejTot, 'ejercicio')}</span><button class="hoy-enlace" id="terminar">${c.hechas ? 'Terminar' : 'Cancelar'}</button></div></header>
-    ${todoHecho ? '<div class="card en-listo nicho">' + mascHTML('celebrate') + '<b>Todo hecho</b><button class="btn pri" id="guardarEnt">Guardar entreno</button></div>' : ''}${cuerpo}
+    ${todoHecho ? '<div class="card en-listo nicho">' + mascHTML() + '<b>Todo hecho</b><button class="btn pri" id="guardarEnt">Guardar entreno</button></div>' : ''}${cuerpo}
     <div class="stack en-pie">${c.hechas && !todoHecho ? '<button class="btn hueco" id="guardarEnt">Guardar entreno</button>' : ''}<button class="btn hueco" id="ejHoy">Añadir ejercicio</button>
     ${c.hechas ? '' : '<button class="hoy-enlace centro" data-cambiar>Cambiar de entreno</button>'}</div></div>`;
 }
@@ -365,7 +365,7 @@ function cierre(ses, fiesta) {
   const n = ses.hechas ?? ses.series, sem = semanaActual(), o = D.rutina.objetivo || 4;
   // una línea por ejercicio con récord (lo mismo que cuenta la cifra de arriba)
   const prs = rs.filter((r) => r.series.some((s) => s.pr)).map((r) => ({ n: r.nombre, t: r.series.filter((s) => s.pr).map((s) => (s.kg > 0 ? `${f(s.kg)} kg × ${s.reps}` : `${s.reps} reps`)).join(' · ') }));
-  abrirHoja(`<div class="fin-c ${fiesta ? 'fiesta' : ''}"><div class="halo nicho">${mascHTML(fiesta && !et && (ses.prs.length || logros.length) ? 'celebrate' : 'none', sube ? et[0] : mascEtapa(), 'grande')}${et ? `<p class="nivel-n">Nivel nuevo: <b>${NIVELES_M[et[1] - 1]}</b></p>` : ''}</div>
+  abrirHoja(`<div class="fin-c ${fiesta ? 'fiesta' : ''}"><div class="halo nicho">${mascHTML(sube ? et[0] : mascEtapa(), 'grande')}${et ? `<p class="nivel-n">Nivel nuevo: <b>${NIVELES_M[et[1] - 1]}</b></p>` : ''}</div>
     <h1>Entreno guardado</h1><p class="texto">${esc(nombreDia(ses.dia, ses.fecha))}</p></div>
    <div class="kpis"><div class="card kpi"><div class="v">${n}<small>/${ses.prev ?? n}</small></div><div class="l">Series</div></div>
    <div class="card kpi"><div class="v">${ses.min ?? '–'}${ses.min != null ? '<small> min</small>' : ''}</div><div class="l">Tiempo</div></div>
@@ -380,7 +380,7 @@ function cierre(ses, fiesta) {
   cuerpoTrabajo($('#c3dHoy'), rs);
   if (et && fiesta) {
     const m = $('#hoja .halo .v-mascot'), img = m.querySelector('img'), pone = () => { img.src = mascSrc(et[1]); img.alt = mascAlt(et[1]); m.style.setProperty('--v-level-scale', escalaM(et[1])); };
-    if (!sube) pone(); else setTimeout(() => { if (!m.isConnected) return; pone(); m.classList.add('is-changing'); setTimeout(() => { m.classList.remove('is-changing'); m.dataset.motion = 'celebrate'; }, 440); }, 700);
+    if (!sube) pone(); else setTimeout(() => { if (!m.isConnected) return; pone(); m.classList.add('is-changing'); setTimeout(() => { m.classList.remove('is-changing'); }, 440); }, 700);
   }
   if (fiesta) vibrar([40, 60, 40]);
 }

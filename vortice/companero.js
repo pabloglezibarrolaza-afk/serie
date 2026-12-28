@@ -41,11 +41,11 @@ function fiestaRango(antes, ahora, primera) {
 }
 /* nivel nuevo: aparece el anterior, se revela el nuevo (reveal del paquete) y lo celebra una vez */
 function fiestaEtapa(antes, ahora, seguir) {
-  const p = abrirPantalla(`<div class="centro"><div class="revela">${mascHTML('none', antes, 'grande')}</div>
+  const p = abrirPantalla(`<div class="centro"><div class="revela">${mascHTML(antes, 'grande')}</div>
     <div class="rotulo"><div class="sub-r">Nivel ${antes} de 7</div><div class="g">${NIVELES_M[antes - 1]}</div></div><p class="luego">Antes, ${NIVELES_M[antes - 1]}. Lo ganado no se pierde.</p></div><div class="pie"><button class="btn pri">Seguir</button></div>`, 'momento nicho');
   const m = p.querySelector('.v-mascot'), img = m.querySelector('img'), pone = () => { img.src = mascSrc(ahora); img.alt = mascAlt(ahora); m.style.setProperty('--v-level-scale', escalaM(ahora)); p.querySelector('.sub-r').textContent = `Nivel ${ahora} de 7`; p.querySelector('.g').textContent = NIVELES_M[ahora - 1]; p.classList.add('llega'); };
   if (_quieto()) pone();
-  else setTimeout(() => { pone(); m.classList.add('is-changing'); setTimeout(() => { m.classList.remove('is-changing'); m.dataset.motion = 'celebrate'; setTimeout(() => { m.dataset.motion = 'none'; }, 800); }, 440); }, 650);
+  else setTimeout(() => { pone(); m.classList.add('is-changing'); setTimeout(() => { m.classList.remove('is-changing'); }, 440); }, 650);
   vibrar([40, 60, 40]);
   p.querySelector('.btn.pri').onclick = () => { const fuera = () => { p.remove(); pintar(); if (seguir) seguir(); }; if (_quieto()) fuera(); else p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' }).onfinish = fuera; };
 }

@@ -1,7 +1,7 @@
 /* ===== Progreso: cuatro pestañas y logros ===== */
 .pg-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--e2);margin:0 0 var(--e3)}
 .pg-tabs button{min-height:44px;min-width:0;padding:0 2px;border-radius:var(--r1);background:var(--sup2);color:var(--tx2);font-weight:600;font-size:14px;text-align:center}
-.pg-tabs button.on{background:var(--ac);color:var(--ac-tx)}
+.pg-tabs button.on{box-shadow:inset 0 0 0 1px var(--ac-lin);background:var(--ac);color:var(--ac-tx)}
 .pg-per{display:flex;align-items:center;justify-content:space-between;gap:var(--e3);margin:0 4px var(--e1);color:var(--tx2);font-size:15px}
 .pg-per>span{min-width:0;overflow-wrap:anywhere}
 .pg-link{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--ac-letra);font-weight:600;font-size:14px;flex:none}
@@ -18,7 +18,7 @@ button.card.pg-rec{display:flex;align-items:center;gap:var(--e3);margin-top:var(
 .pg-med{width:56px;height:56px;flex:none;border-radius:var(--r1);background:var(--sup);display:grid;place-items:center}.pg-med img{width:48px;height:48px;object-fit:contain}
 .pg-rec .c{min-width:0;overflow-wrap:anywhere}.pg-rec small,.pg-prox small{display:block;color:var(--tx2);font-size:13px}.pg-rec b,.pg-prox b{display:block;font-weight:600}
 button.card.pg-prox{margin-top:var(--e3);text-align:left}.pg-prox .pg-barra{margin:var(--e2) 0 var(--e1)}.pg-prox .cifra{display:block;text-align:right;font-size:13px;color:var(--ac-letra)}
-.pg-barra{display:block;height:6px;border-radius:3px;background:var(--linea);overflow:hidden}.pg-barra i{display:block;height:100%;border-radius:3px;background:var(--ac)}
+.pg-barra{display:block;height:6px;border-radius:3px;background:var(--linea);overflow:hidden}.pg-barra i{display:block;height:100%;border-radius:3px;background:var(--ac-lin)}
 
 .pg-busca{position:relative;margin-bottom:var(--e2)}.pg-busca .ent{padding-left:46px;background:var(--sup);font-size:16px}.pg-busca svg{position:absolute;left:14px;top:50%;translate:0 -50%;color:var(--tx2);width:20px;height:20px;pointer-events:none}
 .pg-chips{display:flex;gap:var(--e2);overflow-x:auto;scrollbar-width:none;margin:0 0 var(--e3)}.pg-chips::-webkit-scrollbar{display:none}
@@ -45,7 +45,7 @@ button.card.pg-prox{margin-top:var(--e3);text-align:left}.pg-prox .pg-barra{marg
 .pg-sig .f{display:block;font-size:14px;color:var(--tx2);margin:2px 0 var(--e2)}.pg-sig .cifra{display:block;text-align:right;font-size:13px;margin-top:4px;color:var(--ac-letra)}
 .pg-rejilla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e2)}
 .pg-logro{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:var(--e3) 6px var(--e3);border-radius:var(--r2);background:var(--sup);border:1px solid var(--linea);color:var(--tx);text-align:center}
-.pg-logro.si{border-color:var(--ac)}
+.pg-logro.si{border-color:var(--ac-lin)}
 .pg-logro b{font-size:12.5px;font-weight:600;line-height:1.25;min-height:2.5em;display:flex;align-items:center;justify-content:center;hyphens:auto}
 .pg-logro.no b{color:var(--tx2)}
 .pg-logro .cifra{font-size:13px}.pg-logro.si .cifra{color:var(--ac-letra)}
@@ -56,10 +56,10 @@ button.card.pg-prox{margin-top:var(--e3);text-align:left}.pg-prox .pg-barra{marg
 .pg-medalla.n2{box-shadow:0 0 0 2px var(--sup),0 0 0 3px var(--linea)}
 .pg-medalla.n3{border-width:4px}
 .pg-medalla.n0{border-style:dashed}
-.si .pg-medalla{border-color:var(--ac)}.si .pg-medalla.n2{box-shadow:0 0 0 2px var(--sup),0 0 0 3px var(--ac)}
+.si .pg-medalla{border-color:var(--ac-lin)}.si .pg-medalla.n2{box-shadow:0 0 0 2px var(--sup),0 0 0 3px var(--ac-lin)}
 .no .pg-medalla img{opacity:.4}
 .pg-medalla em{position:absolute;bottom:-9px;left:50%;translate:-50% 0;white-space:nowrap;font-style:normal;font-size:11.5px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;background:var(--sup2);border:1px solid var(--linea);color:var(--tx);font-variant-numeric:tabular-nums}
-.si .pg-medalla em{background:var(--ac);border-color:var(--ac);color:var(--ac-tx)}
+.si .pg-medalla em{background:var(--ac);border-color:var(--ac-lin);color:var(--ac-tx)}
 .pg-medalla.grande{width:88px;height:88px}.pg-medalla.grande img{width:76px;height:76px}
 .lg .pg-medalla{margin:0 auto 14px}
 .pg-ficha{display:flex;flex-direction:column;align-items:center;gap:var(--e2);padding:var(--e5) var(--e4) var(--e4);border-radius:var(--r3);background:var(--sup);text-align:center;color:var(--tx)}
@@ -73,3 +73,11 @@ button.card.pg-prox{margin-top:var(--e3);text-align:left}.pg-prox .pg-barra{marg
 
 .pg-rejilla.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pg-nota{margin:4px 0 0;color:var(--tx2);font-size:12px;line-height:1.4}
+
+/* marca de luz (arco de 110°) */
+.arco{position:absolute;left:50%;top:50%;width:120%;height:120%;translate:-50% -50%;overflow:visible;fill:none;stroke:var(--ac);stroke-width:1.5;stroke-linecap:round;opacity:.6;pointer-events:none}
+.pg-med.rec{position:relative;width:64px;height:64px}.pg-med.rec img{width:44px;height:44px}.pg-med.rec .arco{width:53px;height:53px}
+.pg-medalla.grande{margin-top:10px}
+#hoja .arco path{stroke-dasharray:1;animation:arco .6s .12s cubic-bezier(.2,.8,.25,1) both}
+@keyframes arco{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#hoja .arco path{animation:none}}

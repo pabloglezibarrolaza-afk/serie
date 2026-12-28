@@ -36,11 +36,11 @@ function _calendario(S) {
 const _pila = (n, on) => `<div class="r-pila ${on ? 'on' : ''}">${'<i></i>'.repeat(n)}</div>`;
 function paginasResumen(S, R) {
   const an = S.p.length === 4, ri = Math.max(0, D.rangoVisto || 0), P = [], nom = an ? S.p : nomPeriodo(S.p), dia = S.sem.indexOf(Math.max(...S.sem));
-  P.push({ a: `<div class="g">${an ? 'Este ha sido tu año' : `Así ha ido ${nom}`}</div>`, m: mascHTML('idle', mascEtapa(), 'grande'), b: `<p><b>${plur(S.fechas.length, 'entreno')}</b> y <b>${plur(S.series, 'serie')}</b>.${an && S.p === hoy().slice(0, 4) && hoy().slice(5) < '12-31' ? ' Y aún no ha terminado.' : ''}</p>` });
+  P.push({ a: `<div class="g">${an ? 'Este ha sido tu año' : `Así ha ido ${nom}`}</div>`, m: mascHTML(mascEtapa(), 'grande'), b: `<p><b>${plur(S.fechas.length, 'entreno')}</b> y <b>${plur(S.series, 'serie')}</b>.${an && S.p === hoy().slice(0, 4) && hoy().slice(5) < '12-31' ? ' Y aún no ha terminado.' : ''}</p>` });
   P.push({ a: `<div class="g">${S.racha > 1 ? `${S.racha} semanas seguidas viniendo` : 'Cada bloque, un día que fuiste'}</div>`, m: _calendario(S), b: `<p>${S.racha > 1 ? (an ? 'En todas entrenaste al menos un día. ' : 'En todas viniste al menos un día. ') : ''}Tu día es el <b>${['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'][dia]}</b>: ${S.sem[dia]} de tus ${plur(S.fechas.length, 'entreno')}.</p>` });
   if (S.mo.length) P.push({ a: `<div class="g">Lo tuyo: ${nombreGrupo(S.mo[0][0]).toLowerCase()}</div>`, m: _barras(S.mo.map(([g, n]) => [nombreGrupo(g), n])), b: '<p>Series por músculo.</p>' });
   if (an && S.ej.length >= 3) P.push({ a: '<div class="g">Los que más has repetido</div>', m: _barras(S.ej.slice(0, 5).map((e) => [e.nombre, e.n])), b: '<p>Series de cada ejercicio.</p>' });
-  if (S.prs || S.saltos.length) { const s = S.saltos[0]; P.push({ a: `<div class="g">${S.prs ? `${S.prs} récord${S.prs > 1 ? 's' : ''}` : 'Tu mayor salto'}</div>`, m: s ? `<div class="r-salto"><small>${esc(s.nombre)}</small><span class="cifra">${f(s.a.kg)} × ${s.a.reps}</span><b class="cifra">${f(s.b.kg)} × ${s.b.reps}</b></div>` : mascHTML('celebrate', mascEtapa(), 'grande'), b: s ? '<p>Tu mayor salto: de los primeros días a tu mejor serie.</p>' : '<p>Tantas veces mejor que nunca.</p>' }); }
+  if (S.prs || S.saltos.length) { const s = S.saltos[0]; P.push({ a: `<div class="g">${S.prs ? `${S.prs} récord${S.prs > 1 ? 's' : ''}` : 'Tu mayor salto'}</div>`, m: s ? `<div class="r-salto"><small>${esc(s.nombre)}</small><span class="cifra">${f(s.a.kg)} × ${s.a.reps}</span><b class="cifra">${f(s.b.kg)} × ${s.b.reps}</b></div>` : mascHTML(mascEtapa(), 'grande'), b: s ? '<p>Tu mayor salto: de los primeros días a tu mejor serie.</p>' : '<p>Tantas veces mejor que nunca.</p>' }); }
   if (!an) { const [y, m] = S.p.split('-').map(Number), ant = datosResumen(m === 1 ? `${y - 1}-12` : `${y}-${pad(m - 1)}`); if (ant) { const dif = S.fechas.length - ant.fechas.length; P.push({ a: `<div class="g">${dif > 0 ? `${dif} entreno${dif > 1 ? 's' : ''} más que en ${nomPeriodo(ant.p)}` : dif < 0 ? `${-dif} entreno${dif < -1 ? 's' : ''} menos que en ${nomPeriodo(ant.p)}` : `Igual que en ${nomPeriodo(ant.p)}`}</div>`, m: `<div class="r-pilas">${_pila(ant.fechas.length)}${_pila(S.fechas.length, true)}</div>`, b: `<p>${plur(S.fechas.length, 'entreno')} contra ${ant.fechas.length}. Series: <b>${S.series}</b> contra ${ant.series}.</p>` }); } }
   if (R.hay) P.push({ a: `<div class="g">${an ? 'Acabas en' : 'Ahora mismo eres'} ${RANGOS[ri].n}</div>`, m: capasRango(ri), b: `<p>${(() => { const m = MUS_ORDEN.filter((g) => R.mus[g]).sort((a, b) => R.mus[b].nota - R.mus[a].nota)[0]; return m ? `Tu músculo más avanzado es <b>${nombreGrupo(m).toLowerCase()}</b>, en ${RANGOS[R.mus[m].i].n}.` : ''; })()}${ri < 6 ? ` Lo siguiente es ${RANGOS[ri + 1].n}.` : ''}</p>` });
   P.push({ a: `<div class="g">${an ? `Mi ${S.p}` : `Mi ${nom}`} en el gym</div>`, m: _calendario(S), b: `<p><b>${S.fechas.length}</b> ${S.fechas.length === 1 ? 'entreno' : 'entrenos'} · <b>${S.series}</b> ${S.series === 1 ? 'serie' : 'series'} · <b>${S.prs}</b> ${S.prs === 1 ? 'récord' : 'récords'}</p><button class="btn pri" data-compartir>Compartir</button>`, fin: true });
@@ -62,11 +62,11 @@ function abrirResumen(p) {
   const tecla = (e) => { if (e.key === 'Escape') cerrar(); if (e.key === 'ArrowRight') ir(i + 1); if (e.key === 'ArrowLeft') ir(i - 1); }; addEventListener('keydown', tecla); el.querySelector('.cerrar').onclick = cerrar;
   /* la imagen para stories se dibuja aparte, a 1080 × 1920, siempre sobre carbón: la piedra lo necesita */
   async function imagen() {
-    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'), marfil = '#F1D9B6', arena = '#E0B986', suave = '#C0AD9B';
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'), marfil = '#F8F3EB', arena = '#F2C98F', suave = '#BEB8AF';
     try { await document.fonts.ready; await document.fonts.load('700 100px Sora'); await document.fonts.load('600 60px Inter'); } catch {}
     const carga = async (src) => { const i = new Image(); i.src = src; try { await i.decode(); return i; } catch { return null; } };
     x.fillStyle = '#171513'; x.fillRect(0, 0, 1080, 1920);
-    const luz = x.createRadialGradient(540, 840, 0, 540, 840, 760); luz.addColorStop(0, '#5C4433'); luz.addColorStop(.4, '#33271F'); luz.addColorStop(1, '#171513'); x.fillStyle = luz; x.fillRect(0, 0, 1080, 1920);
+    const luz = x.createRadialGradient(540, 840, 0, 540, 840, 760); luz.addColorStop(0, '#362C20'); luz.addColorStop(1, '#171513'); x.fillStyle = luz; x.fillRect(0, 0, 1080, 1920);
     const t = (s, xx, y, z, col, w = 700, fam = 'Sora') => { x.font = `${w} ${z}px ${fam}, sans-serif`; x.fillStyle = col; x.fillText(s, xx, y); };
     const logo = await carga('marca/logo-piedra.webp'); if (logo) x.drawImage(logo, 80, 76, 96 * logo.width / logo.height, 96);
     x.letterSpacing = '12px'; t('LABRA', 204, 144, 44, marfil, 600); x.letterSpacing = '0px';
@@ -76,7 +76,7 @@ function abrirResumen(p) {
     // una barra por semana con entrenos
     const sem = new Map(); for (const d of S.fechas) sem.set(lunes(d), (sem.get(lunes(d)) || 0) + 1);
     const l = [...sem.values()].slice(-52), mx = Math.max(...l), paso = 920 / l.length, ancho = Math.min(120, paso * .66);
-    l.forEach((n, k) => { const h = 200 * n / mx; x.fillStyle = ['#E0B986', '#B79574', '#8D745E'][k % 3]; x.beginPath(); x.roundRect(80 + k * paso + (paso - ancho) / 2, 1600 - h, ancho, h, Math.min(8, ancho / 2)); x.fill(); });
+    l.forEach((n, k) => { const h = 200 * n / mx; x.fillStyle = ['#F2C98F', '#BEB8AF', '#857E73'][k % 3]; x.beginPath(); x.roundRect(80 + k * paso + (paso - ancho) / 2, 1600 - h, ancho, h, Math.min(8, ancho / 2)); x.fill(); });
     [[S.fechas.length, S.fechas.length === 1 ? 'entreno' : 'entrenos'], [S.series, S.series === 1 ? 'serie' : 'series'], [S.prs, S.prs === 1 ? 'récord' : 'récords']].forEach(([a, b], k) => { const xx = [80, 420, 760][k]; t(String(a), xx, 1750, 92, marfil, 700, 'Inter'); t(b, xx, 1808, 40, suave, 500, 'Inter'); });
     return c;
   }

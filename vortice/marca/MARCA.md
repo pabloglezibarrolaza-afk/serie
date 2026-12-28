@@ -26,7 +26,7 @@ Puntos = entrenos + 2 × semanas cumplidas + récords ÷ 10.
 Los rangos de fuerza (Barro a Sol) son otra cosa y van aparte, con color mineral.
 
 ## Movimiento
-Un solo elemento animado a la vez. Reposo en Hoy y Perfil; celebración en récord, logro o nivel; nada durante el entreno. Con «reducir movimiento», quieto.
+La escultura es una imagen fija: no se anima nunca.
 
 ## No hacer
 Negro o blanco puros, neones, cristal, degradados fuera de las escenas de la escultura, antetítulos en mayúsculas pequeñas, emojis, rayas largas.
@@ -38,5 +38,12 @@ Negro o blanco puros, neones, cristal, degradados fuera de las escenas de la esc
 - La anatomía no es interactiva (el mapa de músculos sigue siendo el muñeco).
 - El nombre no está comprobado en el registro de marcas.
 
-## Color: Arena dorada (definitiva, 26-dic)
-Variables en `marca.css`: `--dorado` #E0B986 (botones, pestañas, tics, progreso, gráficas, iconos activos), `--marfil-dest` #F1D9B6 (textos destacados en oscuro), `--tostado` #956A43 (selección en claro), `--mineral` #F5D9B1 (referencia). Fondos, tarjetas y textos secundarios no cambian. `--ac-letra` #7D5633: mismo tostado algo más oscuro, solo para letra pequeña en claro (contraste). Mascotas: PNG/webp originales, sin filtros.
+## Color y ambiente (28-dic-2026)
+- **Arena de luz**, elegida por Pablo el 28-dic entre cuatro tonos de ChatGPT. Acento `#F2C98F` en botones, tics, anillo, músculos y seleccionados. En claro, letra, iconos, líneas y gráficas en `#7D531F`. Descartados: `#E0B986` (apagado), `#FFC857` y `#FFD044` (demasiado amarillos), naranja tostado y coral.
+- Oscuro: `#171513` fondo, `#222120` tarjeta, `#2C2B29` campo, `#46443F` borde, `#F8F3EB` y `#BEB8AF` textos. Claro: `#F3EDE3`, `#FBF7EF`, `#ECE5D9`, `#D0C8BB`, `#211E19`, `#62594E`.
+- Negros y grises limpios: ni fondos ni tarjetas teñidos. Las tarjetas de la escultura y del cuerpo son oscuras también en claro.
+- Aire de desierto, sin referencias directas: una duna con la cresta iluminada y un sol fijo en la portada, ondas de arena en la portada y en la esquina de la tarjeta de Perfil, y un arco de luz de 110° en el último récord y en los logros conseguidos.
+- La pantalla de entreno, los mapas del cuerpo, las gráficas y la navegación no llevan adornos.
+- **La escultura no se mueve nunca**: ni sola, ni al tocarla, ni en los récords.
+
+**28-dic, desierto montado (v21 local, sin publicar):** tres paisajes de ChatGPT en `v4 vortice/desierto/` (A, B, C.png) → `portada/duna-pc.webp`, `portada/duna-movil.webp` y `marca/duna.webp` (tarjetas de Hoy y Perfil). La escultura va encima, sin tocar. El entreno, sin paisaje.

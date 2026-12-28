@@ -47,9 +47,9 @@ function vResumen() {
     cuerpo = `<div class="kpis pg-kpis"><div class="card kpi"><div class="v">${dias}</div><div class="l">${dias === 1 ? 'Día' : 'Días'}</div></div><div class="card kpi"><div class="v">${nRecords(rs)}</div><div class="l">Récords</div></div><div class="card kpi"><div class="v">${sx}/${sy}</div><div class="l">Semanas</div></div></div>
     <div class="card pg-fuerza">${n ? `<div class="pg-pct">${plano(A.sube) ? '0 %' : pct(A.sube)}</div><b class="pg-sub">Índice de fuerza estimado</b><p class="texto">${n === 1 ? '1 ejercicio comparable' : `${n} ejercicios comparables`}</p>${curva.length >= 2 ? `<div class="graf">${linea(curva, 320, 128, true, (v) => (plano(v) ? '0 %' : pct(v)), true)}</div><p class="pg-nota">El 0 % es la mejor marca de tus primeros días con cada ejercicio.</p>` : ''}` : '<b class="pg-sub">Fuerza</b><p class="texto">Aún no hay datos suficientes: hace falta repetir un ejercicio en dos días separados al menos una semana.</p>'}<button class="pg-link" data-pg="fuerza">Ver detalle de fuerza</button></div>`;
   }
-  const silex = `<button class="card pg-silex nicho" data-pg="silex">${mascHTML('none')}<span class="c"><b>${NIVELES_M[mascEtapa() - 1]}</b><small>${textoFalta()}</small>${pgBarra(avanceNivel())}</span></button>`;
+  const silex = `<button class="card pg-silex nicho" data-pg="silex">${mascHTML()}<span class="c"><b>${NIVELES_M[mascEtapa() - 1]}</b><small>${textoFalta()}</small>${pgBarra(avanceNivel())}</span></button>`;
   return `${cab}${cuerpo}${silex}
-  ${rec ? `<button class="card pg-rec" data-ejh="${esc(rec.r.ej)}" data-nom="${esc(nomEj(rec.r.ej, rec.r.nombre))}"><span class="pg-med nicho"><img src="marca/insignias/record.webp" alt=""></span><span class="c"><small>Último récord, ${fCorta(rec.r.fecha)}</small><b>${esc(nomEj(rec.r.ej, rec.r.nombre))} · ${marca(rec.x)}</b></span></button>` : ''}
+  ${rec ? `<button class="card pg-rec" data-ejh="${esc(rec.r.ej)}" data-nom="${esc(nomEj(rec.r.ej, rec.r.nombre))}"><span class="pg-med nicho rec"><img src="marca/insignias/record.webp" alt="">${ARCO}</span><span class="c"><small>Último récord, ${fCorta(rec.r.fecha)}</small><b>${esc(nomEj(rec.r.ej, rec.r.nombre))} · ${marca(rec.x)}</b></span></button>` : ''}
   ${prox ? `<button class="card pg-prox" data-pg="logros"><small>Próximo logro</small><b>${esc(prox.l.t)}</b>${pgBarra(prox.p)}<span class="cifra">${prox.txt}</span></button>` : ''}`;
 }
 function hojaPeriodo() {
@@ -222,7 +222,7 @@ function vHistorial() {
 /* ---------- pantalla ---------- */
 function vProgreso() {
   if (!PG_TABS.some(([k]) => k === progTiempo)) progTiempo = 'resumen';
-  return `<header class="top"><h1>Progreso</h1></header><div class="pg-tabs" role="tablist">${PG_TABS.map(([k, t]) => `<button role="tab" aria-selected="${progTiempo === k}" class="${progTiempo === k ? 'on' : ''}" data-tm="${k}">${t}</button>`).join('')}</div>
+  return `<header class="top perfil-cab"><h1>Progreso</h1>${botonTema()}</header><div class="pg-tabs" role="tablist">${PG_TABS.map(([k, t]) => `<button role="tab" aria-selected="${progTiempo === k}" class="${progTiempo === k ? 'on' : ''}" data-tm="${k}">${t}</button>`).join('')}</div>
   ${D.regs.length || progTiempo === 'logros' ? '' : tarjetaCargar()}${({ resumen: vResumen, fuerza: vFuerza, historial: vHistorial, logros: vLogros })[progTiempo]()}`;
 }
 function aProgreso() {
@@ -329,10 +329,12 @@ function revisarLogros(silencio = false) {
 }
 addEventListener('DOMContentLoaded', () => { if (D.logrosV !== 2) { revisarLogros(true); if (pestana === 'progreso' || pestana === 'mas') pintar(); } });
 
-const medalla = (l, grande = false) => `<span class="pg-medalla n${l.n ?? 1}${grande ? ' grande' : ''}"><img src="${insigniaDe(l)}" alt=""><em>${l.cif}</em></span>`;
+/* marca de luz: arco de 110° alrededor de la insignia; solo en el último récord y en un logro conseguido */
+const ARCO = '<svg class="arco" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" vector-effect="non-scaling-stroke" d="M41.5 1.7A49 49 0 0 1 98.3 58.5"/></svg>';
+const medalla = (l, grande = false) => `<span class="pg-medalla n${l.n ?? 1}${grande ? ' grande' : ''}"><img src="${insigniaDe(l)}" alt="">${grande && (D.logros || {})[l.id] ? ARCO : ''}<em>${l.cif}</em></span>`;
 const fechaLogro = (h) => h === '-' ? 'Fecha desconocida' : new Date(h + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 /* la que sale al terminar un entreno */
-const cartaLogro = (l) => { const h = (D.logros || {})[l.id]; return `<div class="lg ${h ? 'si' : 'no'}">${medalla(l)}<b>${esc(l.t)}</b><small>${h ? (h === '-' ? 'Conseguido' : fechaLarga(h)) : esc(l.d)}</small></div>`; };
+const cartaLogro = (l) => { const h = (D.logros || {})[l.id]; return `<div class="lg ${h ? 'si' : 'no'}">${medalla(l, true)}<b>${esc(l.t)}</b><small>${h ? (h === '-' ? 'Conseguido' : fechaLarga(h)) : esc(l.d)}</small></div>`; };
 function vLogros() {
   const s = statsLogros(), tiene = D.logros || {}, sig = cercaLogros()[0], viejos = Object.keys(RETIRADOS).filter((k) => tiene[k]);
   const teja = (l) => { const h = tiene[l.id], a = avanceLogro(l, s), txt = h ? `${l.m}/${l.m}${l.u}` : a.txt; return `<button class="pg-logro nicho ${h ? 'si' : 'no'}" data-logro="${l.id}" aria-label="${esc(l.t)}, ${h ? 'conseguido' : `llevas ${txt}`}">${medalla(l)}<b>${esc(l.t)}</b><span class="cifra">${txt}</span>${pgBarra(h ? 1 : a.p)}</button>`; };

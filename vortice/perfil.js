@@ -38,10 +38,10 @@ function vLogrosPerfil() {
 }
 function vMas() {
   const e = mascEtapa(), c = etapaMascota(D), obj = D.rutina.objetivo || 4, pc = pesoCorporal(), dn = fechasEntreno().length;
-  return `<header class="top perfil-cab"><h1>${D.quien ? esc(D.quien) : 'Perfil'}</h1><button class="pf-ajustes" data-aj="ajustes">Ajustes</button></header>
+  return `<header class="top perfil-cab"><h1>${D.quien ? esc(D.quien) : 'Perfil'}</h1><div class="b-cab">${botonTema()}<button class="pf-ajustes" data-aj="ajustes">Ajustes</button></div></header>
   <section class="pf-hero nicho ${pfEntra ? 'entra' : ''}" aria-label="Tu escultura">${figura('grande')}<h2 class="pf-nivel">${NIVELES_M[e - 1]}</h2><p class="pf-de cifra">Nivel ${e} de 7 · ${puntosNivel()}</p></section>
   <h2>Niveles</h2>
-  <div class="pf-formas nicho" role="group" aria-label="Los siete niveles">${NIVELES_M.map((n, k) => `<button data-forma="${k + 1}" class="${k + 1 === e ? 'aqui sel' : k + 1 > e ? 'falta' : ''}" aria-pressed="${k + 1 === e}">${mascHTML('none', k + 1)}<b>${n}</b></button>`).join('')}</div>
+  <div class="pf-formas nicho" role="group" aria-label="Los siete niveles">${NIVELES_M.map((n, k) => `<button data-forma="${k + 1}" class="${k + 1 === e ? 'aqui sel' : k + 1 > e ? 'falta' : ''}" aria-pressed="${k + 1 === e}">${mascHTML(k + 1)}<b>${n}</b></button>`).join('')}</div>
   <p class="pf-falta" id="pfInfo" aria-live="polite">${textoFalta()}</p>
   <button class="btn hueco" id="pfCmp">Comparar</button>
   <button class="btn pf-preg" data-chat>Preguntar</button>
@@ -57,7 +57,7 @@ function compararFormas(k) {
   const par = [e, k].sort((a, b) => a - b), p = document.createElement('div'); p.className = 'pantalla pf-cmp nicho';
   p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Comparar');
   p.innerHTML = `<div class="pf-cmp-cab"><button class="pf-atras" aria-label="Volver">${IC.atras}</button><b>Comparar</b><span></span></div>
-    <div class="pf-cmp-par">${par.map((n) => `<button data-una aria-label="Ver ${NIVELES_M[n - 1]} en grande">${mascHTML('none', n)}<b>${NIVELES_M[n - 1]}</b><small>${n === e ? 'Ahora' : `Nivel ${n}`}</small></button>`).join('')}</div>
+    <div class="pf-cmp-par">${par.map((n) => `<button data-una aria-label="Ver ${NIVELES_M[n - 1]} en grande">${mascHTML(n)}<b>${NIVELES_M[n - 1]}</b><small>${n === e ? 'Ahora' : `Nivel ${n}`}</small></button>`).join('')}</div>
     <p>${textoForma(k)}</p><small class="pf-pista">Toca una para ampliarla</small>`;
   document.body.append(p);
   p.querySelector('.pf-atras').onclick = () => p.remove();
@@ -82,17 +82,13 @@ function aMas() {
 }
 
 /* ================= AJUSTES ================= */
-const textoIA = () => D.aj.ia === true ? 'Activado' : D.aj.ia === false ? 'Solo en tu móvil' : 'Sin decidir';
-const QUE_SE_ENVIA = 'Tu pregunta y los últimos mensajes del chat, tu rutina, tus entrenos recientes, récords, lo que has subido y tu nivel de fuerza. No se envían tu peso ni tus enlaces, salvo que salgan en esos mensajes.';
 HOJAS.ajustes = () => {
   const pc = pesoCorporal(), aj = (k, tt, s) => `<button class="item" data-aj2="${k}"><div class="c"><b>${tt}</b>${s ? `<small>${s}</small>` : ''}</div>${IC.sigue}</button>`;
   return `<h1>Ajustes</h1><h2>Tú</h2><div class="lista">${aj('nombre', 'Nombre de usuario', D.quien ? esc(D.quien) : 'Sin poner')}${aj('cuerpo', 'Peso y sexo', pc ? `${f(pc)} kg${D.sexo ? '' : ', falta el sexo'}` : 'Sin poner')}${aj('fuerza', 'Tu fuerza comparada', 'Lo que levantas para lo que pesas')}</div>
-  <h2>La app</h2><div class="lista">${aj('descanso', 'Descanso entre series', D.aj.descanso ? `${Math.floor(D.aj.descanso / 60)}:${pad(D.aj.descanso % 60)} min` : 'Sin temporizador')}${aj('tema', 'Claro u oscuro', TEMAS[D.aj.tema || 'oscuro'])}${aj('avisos', 'Avisos', 'Notification' in window && Notification.permission === 'granted' ? 'Activados' : 'Apagados')}${aj('ia', 'Chat con IA', textoIA())}</div>
+  <h2>La app</h2><div class="lista">${aj('descanso', 'Descanso entre series', D.aj.descanso ? `${Math.floor(D.aj.descanso / 60)}:${pad(D.aj.descanso % 60)} min` : 'Sin temporizador')}${aj('tema', 'Claro u oscuro', TEMAS[D.aj.tema || 'oscuro'])}${aj('avisos', 'Avisos', 'Notification' in window && Notification.permission === 'granted' ? 'Activados' : 'Apagados')}</div>
   <h2>Tus entrenos</h2><div class="lista">${aj('copia', 'Copia de seguridad', 'Viven solo en este móvil')}${aj('importar', 'Importar notas o Excel')}${aj('enlace', 'Cargar un enlace')}</div><h2>Herramientas</h2><div class="lista">${aj('calc', 'Calculadoras', 'Tu máximo y los discos por lado')}${aj('instalar', 'Instalarla en el móvil')}${aj('guia', 'Cómo funciona')}<a class="item" href="index.html"><div class="c"><b>Ver la portada</b></div>${IC.sigue}</a></div><button class="btn peligro" id="reset" style="margin-top:14px">Borrar todo y empezar de cero</button>`;
 };
 HOJAS.nombre = () => `<h1>Nombre de usuario</h1><p class="texto sangria">Sale al abrir la app y en tu perfil. Se guarda en este móvil, sin cuenta ni correo.</p><input class="ent" id="ajNom" maxlength="24" autocomplete="nickname" aria-label="Nombre de usuario" value="${esc(D.quien || '')}"><button class="btn pri" id="ajNomOk" style="margin-top:12px">Guardar</button>`;
-HOJAS.ia = () => `<h1>Chat con IA</h1><p class="texto" style="margin:4px 4px 10px">Si está activado, para contestarte se manda a un servidor:</p><p class="texto" style="margin:0 4px 14px">${QUE_SE_ENVIA}</p><p class="texto" style="margin:0 4px 14px">Si está apagado, contesta tu móvil y no sale nada.</p>
-  <div class="lista">${[[true, 'Con IA'], [false, 'Solo en mi móvil']].map(([v, t]) => `<button class="item" data-ia="${v}"><div class="c"><b>${t}</b></div>${D.aj.ia === v ? '<span class="etq">Puesto</span>' : ''}</button>`).join('')}</div>`;
 /* la comparación de fuerza: otra cosa distinta del nivel, por eso vive aquí */
 HOJAS.fuerza = () => {
   const R = rangos(), i = Math.max(0, D.rangoVisto || 0), pc = pesoCorporal(), sig = i < 6 ? RANGOS[i + 1] : null, p = i < 6 ? Math.max(3, Math.min(97, (R.nota - i) * 100)) : 100;
@@ -105,7 +101,6 @@ HOJAS.fuerza = () => {
 };
 /* lo que hay que enganchar en esas hojas (abrirAjuste lo llama al abrirlas) */
 const ATAR_AJUSTE = {
-  ia: () => document.querySelectorAll('#hoja [data-ia]').forEach((b) => b.onclick = () => { D.aj.ia = b.dataset.ia === 'true'; iaFallo = false; guardar(); abrirAjuste('ia'); }),
   fuerza: () => {
     const volver = () => { deAjustes = true; abrirAjuste('fuerza'); };
     const h = $('#c3dPerfil'); if (h) ponCuerpo(h, { colorDe: colorRango(rangos()), tocar: (g) => { vibrar(8); hojaRangoMus(g, volver); } });
@@ -123,7 +118,7 @@ const cuerpoSesion = (d, chips = true) => { if (!d.ejercicios.length) return '';
   return `<div class="mus-ses nicho"><div class="rut-cuerpo"><div class="c3d"></div><div class="rut-lados" aria-hidden="true"><span>Frente</span><span>Espalda</span></div></div>${chips && m.length ? `<div class="rut-mus">${m.map(([g, k]) => `<button data-mus="${g}"><b>${nombreGrupo(g)}</b> ${k}<span class="solo-voz"> series, ver ejercicios</span></button>`).join('')}</div>` : ''}</div>`; };
 function pintaSesion(el, d, tocar) {
   if (!el) return; const m = Object.fromEntries(musSesion(d)), mx = Math.max(1, ...Object.values(m));
-  ponCuerpo(el, { nombre: Object.keys(m).length ? `Trabaja ${Object.keys(m).map((g) => nombreGrupo(g).toLowerCase()).join(', ')}` : 'Sin músculos asignados', colorDe: (g) => m[g] ? _aHex(_mez(_rgb('#A8743F'), _rgb(_css('--dorado')), m[g] / mx)) : '', tocar: tocar || ((g) => toast(m[g] ? `${nombreGrupo(g)}: ${plur(m[g], 'serie')}` : `${nombreGrupo(g)}: en esta sesión no`)) });
+  ponCuerpo(el, { nombre: Object.keys(m).length ? `Trabaja ${Object.keys(m).map((g) => nombreGrupo(g).toLowerCase()).join(', ')}` : 'Sin músculos asignados', colorDe: (g) => m[g] ? _aHex(_mez(_rgb('#B58A35'), _rgb(_css('--musculo')), m[g] / mx)) : '', tocar: tocar || ((g) => toast(m[g] ? `${nombreGrupo(g)}: ${plur(m[g], 'serie')}` : `${nombreGrupo(g)}: en esta sesión no`)) });
 }
 /* el siguiente día con entreno contando desde el que se está mirando */
 function siguienteDesde(w) { const sem = semanaRut(); if (!sem) return null; for (let k = 1; k <= 7; k++) { const x = (w + k) % 7, d = sem[x] && diaPorId(sem[x]); if (d) return { d, w: x, k }; } return null; }
@@ -136,7 +131,7 @@ function vRutina() {
   if (rutD && !diaPorId(rutD)) rutD = null;
   const d = rutD && diaPorId(rutD), di = d ? ds.indexOf(d) : -1, nom = D.rutina.nombre || l[l.length - 1].nombre;
   const nSem = hayS ? sem.filter((x) => x && diaPorId(x)).length : D.rutina.objetivo || 4;
-  const cab = `<header class="top rut-cab"><div><h1>Mi rutina</h1>${ds.length ? `<p class="sub">${esc(nom)} · ${plur(nSem, 'día')} por semana${hayS && nSem !== (D.rutina.objetivo || 4) ? `, objetivo ${D.rutina.objetivo || 4}` : ''}</p>` : ''}</div>${ds.length ? `<button class="rut-modo ${rutEditar ? 'on' : ''}" id="rutModo">${rutEditar ? 'Listo' : 'Editar'}</button>` : ''}</header>`;
+  const cab = `<header class="top rut-cab"><div><h1>Mi rutina</h1>${ds.length ? `<p class="sub">${esc(nom)} · ${plur(nSem, 'día')} por semana${hayS && nSem !== (D.rutina.objetivo || 4) ? `, objetivo ${D.rutina.objetivo || 4}` : ''}</p>` : ''}</div><div class="b-cab">${botonTema()}${ds.length ? `<button class="rut-modo ${rutEditar ? 'on' : ''}" id="rutModo">${rutEditar ? 'Listo' : 'Editar'}</button>` : ''}</div></header>`;
   if (!ds.length) return `${cab}<div class="card stack rut-vacia"><h3>Todavía no hay rutina</h3><p class="texto">Crea un día (Pierna, Pecho…), mete sus ejercicios y di qué días de la semana toca.</p><button class="btn pri" id="addDia">Crear mi primer día</button><button class="btn hueco" id="rutEjemplo">Elegir una de ejemplo</button></div>${l.length > 1 ? vRutinas(l) : ''}`;
 
   const semana = hayS || rutEditar ? `<div class="semana7" role="group" aria-label="Día de la semana">${DOW.map((w) => { const x = sem[w] && diaPorId(sem[w]); return `<button data-dsem="${w}" class="${rutW === w ? 'on' : ''} ${x ? 'entrena' : ''}" aria-pressed="${rutW === w}" aria-label="${NOM_SEM[w]}: ${x ? esc(x.nombre) : 'descanso'}">${'DLMXJVS'[w]}<i></i></button>`; }).join('')}</div>` : '';
@@ -146,7 +141,7 @@ function vRutina() {
   let cuerpo;
   if (!d) {
     const px = rutW != null ? siguienteDesde(rutW) : null;
-    cuerpo = `<section class="card rut-desc"><div class="rut-desc-t"><div><p class="sub">${titulo}</p><h2>Descanso</h2>${px ? `<p class="texto">Después toca <b>${esc(px.d.nombre)}</b>, ${px.k === 1 && rutW === hw ? 'mañana' : 'el ' + NOM_SEM[px.w]}.</p>` : '<p class="texto">No hay ningún día con sesión puesta.</p>'}</div><span class="rut-desc-m nicho" aria-hidden="true">${mascHTML('none')}</span></div>
+    cuerpo = `<section class="card rut-desc"><div class="rut-desc-t"><div><p class="sub">${titulo}</p><h2>Descanso</h2>${px ? `<p class="texto">Después toca <b>${esc(px.d.nombre)}</b>, ${px.k === 1 && rutW === hw ? 'mañana' : 'el ' + NOM_SEM[px.w]}.</p>` : '<p class="texto">No hay ningún día con sesión puesta.</p>'}</div><span class="rut-desc-m nicho" aria-hidden="true">${mascHTML()}</span></div>
       <button class="btn pri" id="rutAsignar">Asignar sesión</button></section>`;
   } else {
     const otros = sinMusculo(d), n = d.ejercicios.length;
@@ -239,11 +234,8 @@ function hojaEditar(d, i) {
 }
 
 /* ================= CHAT: PREGUNTAR ================= */
-let iaFallo = false, iaPorContestar = null;
 const conRed = () => navigator.onLine !== false;
-const estadoIA = () => !conRed() || (D.aj.ia === true && iaFallo) ? 'Sin conexión' : D.aj.ia === true && IA_URL ? 'Con IA' : 'Solo en tu móvil';
-const ponEstado = () => { const e = $('#chatEst'); if (e) e.textContent = iaPendiente ? 'Pensando…' : estadoIA(); };
-addEventListener('online', () => { iaFallo = false; ponEstado(); }); addEventListener('offline', ponEstado);
+const ponEstado = () => { const e = $('#chatEst'); if (e) e.textContent = iaPendiente ? 'Pensando…' : ''; };
 /* la sesión que viene: la de hoy si aún no está hecha */
 function sesionQueViene() { if (!dias().length) return null; const px = hoyDescanso() ? proximoDiaSemana(1) : null; return diaPorId(px ? px.dia : diaDeHoy()); }
 /* tres preguntas según lo que hay apuntado */
@@ -278,15 +270,11 @@ function vBicho() {
   D.chat = D.chat || [];
   if (/^(Buenas|Hola)?,? ?soy /i.test(D.chat[0]?.txt || '')) D.chat.shift(); // el saludo de versiones de antes
   return `<div class="chat-vista">
-    <div class="chat-cab"><button class="volver" id="chatVolver" aria-label="Volver">${IC.atras}</button><span class="chat-figura nicho" data-quieta aria-hidden="true"><span class="orbe"></span></span><div class="chat-tit"><h1>Preguntar</h1><p class="chat-est" id="chatEst" role="status">${iaPendiente ? 'Pensando…' : estadoIA()}</p></div></div>
-    <div class="chat-lista" id="chatLista">${D.chat.length ? D.chat.slice(-80).map(burbujaChat).join('') : '<p class="texto chat-nada">Contesta con lo que tienes apuntado: qué toca, qué peso poner o cómo vas.</p>'}${iaPendiente ? ESCR : ''}${iaPorContestar ? vPermiso() : ''}</div>
+    <div class="chat-cab"><button class="volver" id="chatVolver" aria-label="Volver">${IC.atras}</button><span class="chat-figura nicho" aria-hidden="true"><span class="orbe"></span></span><div class="chat-tit"><h1>Preguntar</h1><p class="chat-est" id="chatEst" role="status">${iaPendiente ? 'Pensando…' : ''}</p></div></div>
+    <div class="chat-lista" id="chatLista">${D.chat.length ? D.chat.slice(-80).map(burbujaChat).join('') : '<p class="texto chat-nada">Contesta con lo que tienes apuntado: qué toca, qué peso poner o cómo vas.</p>'}${iaPendiente ? ESCR : ''}</div>
     <div class="chat-sug" id="chatSug">${sugerencias().map((s) => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>
     <form class="chat-caja" id="chatForm" autocomplete="off"><input id="chatIn" aria-label="Escribe tu pregunta" placeholder="Escribe tu pregunta" enterkeyhint="send"><button aria-label="Enviar">${ICO('atras', 'sube-i')}</button></form>
   </div>`;
-}
-const vPermiso = () => `<div class="chat-permiso" id="permiso"><b>¿Contesto con IA?</b><p>Para eso se manda a un servidor: ${QUE_SE_ENVIA.charAt(0).toLowerCase()}${QUE_SE_ENVIA.slice(1)}</p><div><button class="btn pri" data-permiso="1">Sí, con IA</button><button class="btn" data-permiso="0">No, solo en mi móvil</button></div><small>Se cambia cuando quieras en Ajustes.</small></div>`;
-function atarPermiso() {
-  document.querySelectorAll('[data-permiso]').forEach((b) => b.onclick = () => { D.aj.ia = b.dataset.permiso === '1'; guardar(); const v = iaPorContestar; iaPorContestar = null; $('#permiso')?.remove(); contesta(v); });
 }
 function aBicho() {
   document.body.classList.add('en-chat'); D.chatNoLeido = 0; guardar(); marcarNoLeido();
@@ -294,36 +282,35 @@ function aBicho() {
   bichoGrande = orbe; orbe.forma(iaPendiente ? 'pensar' : 'esfera');
   $('#chatVolver').onclick = () => { salirBicho(); pestana = vuelta; pintar(); window.scrollTo(0, 0); };
   $('#chatForm').onsubmit = (ev) => { ev.preventDefault(); const inp = $('#chatIn'), v = inp.value.trim(); if (!v) return; if (enviarChat(v)) inp.value = ''; };
-  document.querySelectorAll('[data-sug]').forEach((b) => b.onclick = () => enviarChat(b.dataset.sug));
-  atarPermiso();
+  document.querySelectorAll('[data-sug]').forEach((b) => b.onclick = () => enviarChat(b.dataset.sug, true));
 }
 function respuestaBicho(t, a) {
   iaPendiente = false; $('#escr')?.remove(); anadirMsg('b', t); animGrande(a); ponEstado();
-  const s = $('#chatSug'); if (s) { s.innerHTML = sugerencias().map((x) => `<button type="button" data-sug="${esc(x)}">${esc(x)}</button>`).join(''); s.querySelectorAll('[data-sug]').forEach((b) => b.onclick = () => enviarChat(b.dataset.sug)); }
+  const s = $('#chatSug'); if (s) { s.innerHTML = sugerencias().map((x) => `<button type="button" data-sug="${esc(x)}">${esc(x)}</button>`).join(''); s.querySelectorAll('[data-sug]').forEach((b) => b.onclick = () => enviarChat(b.dataset.sug, true)); }
   if (pestana !== 'bicho') { D.chatNoLeido = (D.chatNoLeido || 0) + 1; guardar(); marcarNoLeido(); toast('Ya tienes la respuesta en Preguntar'); }
 }
-function enviarChat(v) {
+/* rapida: las preguntas sugeridas se contestan al momento con lo apuntado, sin IA */
+function enviarChat(v, rapida) {
   if (iaPendiente) { toast('Espera, que aún estoy con lo de antes'); return false; }
-  if (iaPorContestar) { toast('Primero dime si quieres usar la IA'); $('#permiso')?.scrollIntoView({ block: 'nearest' }); return false; }
   $('.chat-nada')?.remove(); anadirMsg('yo', v); D.ultHablado = Date.now(); calmarBicho(false);
-  if (D.aj.ia === undefined && IA_URL && conRed()) { iaPorContestar = v; const l = $('#chatLista'); if (l) { l.insertAdjacentHTML('beforeend', vPermiso()); l.scrollTop = l.scrollHeight; atarPermiso(); } return true; }
-  contesta(v); return true;
+  contesta(v, rapida); return true;
 }
-function contesta(v) {
+function contesta(v, rapida) {
   iaPendiente = true; const l = $('#chatLista'); if (l) { l.insertAdjacentHTML('beforeend', ESCR); l.scrollTop = l.scrollHeight; } ponEstado();
   try { bichoGrande && orbe.forma('pensar'); } catch {}
-  const local = (fallo) => { const r = responder(v); setTimeout(() => respuestaBicho(fallo && r.def ? 'No he podido conectar y eso no sé contestarlo desde el móvil. Prueba otra vez en un momento.' : r.t, fallo && r.def ? 'pensar' : r.a), 400); };
-  if (D.aj.ia !== true || !IA_URL || !conRed()) { local(false); return; }
+  const local = () => { const r = responder(v); setTimeout(() => respuestaBicho(r.t, r.a), 400); };
+  /* siempre la IA; sin red (o si falla), lo que sepa el móvil, sin decir nada */
+  if (!IA_URL || !conRed() || (rapida && !responder(v).def)) { local(); return; }
   const animDe = (t) => /(récord|brutal|bestia|genial|enhorabuena|bien hecho)/i.test(t) ? 'estrella' : /(dolor|lesión|para)/i.test(t) ? 'pensar' : 'feliz';
   preguntarIA().catch(() => new Promise((ok) => setTimeout(ok, 1500)).then(() => preguntarIA())) // un segundo intento por si fue la cobertura
-    .then((t) => { iaFallo = false; respuestaBicho(t, animDe(t)); }).catch(() => { iaFallo = true; local(true); });
+    .then((t) => { respuestaBicho(t, animDe(t)); }).catch(() => local());
 }
 
 /* ================= ENTRADA: tres pasos, se desliza o se pulsa, y siempre se puede saltar ================= */
 const PASOS_INTRO = [['Apunta cada serie', 'La app te propone el peso y las repeticiones según tu último entreno. Si lo has hecho, tocas el ✓; si no, lo cambias.'], ['Mira si mejoras', 'En Progreso tienes tus récords, cuánto sube cada ejercicio y qué músculos has trabajado.'], ['Tu escultura', 'Gana forma con tus entrenos: siete niveles. Descansar no resta.']];
 function vIntro() {
   const art = ['<div class="card ej i-ej" aria-hidden="true"><div class="ej-h"><h3>Press banca</h3><span class="cuenta">1/3</span></div><div class="series">' + [[60, 10, 1], [60, 10, 0], [60, 10, 0]].map(([k, r, h], i) => `<div class="fila ${h ? 'hecha' : i === 1 ? 'sig' : ''}"><span class="n">${i + 1}</span><div class="campo"><input disabled value="${k}"><span>kg</span></div><div class="campo"><input disabled value="${r}"><span>reps</span></div><span class="ok">${IC.check}</span></div>`).join('') + '</div></div>', '<div class="intro-cuerpo"></div>',
-    `<div class="intro-niveles">${NIVELES_M.map((n, k) => `<figure>${mascHTML('none', k + 1)}<figcaption>${n}</figcaption></figure>`).join('')}</div>`];
+    `<div class="intro-niveles">${NIVELES_M.map((n, k) => `<figure>${mascHTML(k + 1)}<figcaption>${n}</figcaption></figure>`).join('')}</div>`];
   return `<section class="intro nicho" aria-label="Introducción"><div class="i-top"><button class="i-atras" aria-label="Paso anterior" disabled>${IC.atras}</button>${logoLinea()}<button class="i-saltar">Saltar</button></div>
     <div class="i-pista">${PASOS_INTRO.map(([t, p], k) => `<div class="i-paso"><div class="i-arte">${art[k]}</div><h1>${t}</h1><p>${p}</p></div>`).join('')}</div>
     <div class="i-puntos" aria-hidden="true"><i class="on"></i><i></i><i></i></div><button class="btn pri i-sig">Siguiente</button></section>`;
@@ -339,5 +326,5 @@ function aIntro(cierra) {
   let t; pista.onscroll = () => { clearTimeout(t); t = setTimeout(() => { const n = Math.round(pista.scrollLeft / pista.clientWidth); if (n !== k) pon(n); }, 90); };
   sig.onclick = () => k === 2 ? fin() : ir(k + 1); atras.onclick = () => ir(Math.max(0, k - 1)); $('.i-saltar').onclick = fin;
   /* el cuerpo de ejemplo: un día de pecho y espalda */
-  const c = $('.intro-cuerpo'); if (c) ponCuerpo(c, { nombre: 'Cuerpo de frente y de espaldas con pecho y espalda marcados', colorDe: (g) => g === 'pecho' || g === 'espalda' ? _css('--dorado') : '' });
+  const c = $('.intro-cuerpo'); if (c) ponCuerpo(c, { nombre: 'Cuerpo de frente y de espaldas con pecho y espalda marcados', colorDe: (g) => g === 'pecho' || g === 'espalda' ? _css('--musculo') : '' });
 }

@@ -15,12 +15,12 @@
 <link rel="apple-touch-icon" sizes="180x180" href="marca/icono-180.png">
 <link rel="preload" href="marca/letras/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="marca/letras/sora.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="marca/marca.css?v=20">
-<link rel="stylesheet" href="estilo.css?v=20">
-<link rel="stylesheet" href="hoy.css?v=20">
-<link rel="stylesheet" href="progreso.css?v=20">
-<link rel="stylesheet" href="perfil.css?v=20">
-<link rel="stylesheet" href="entrada.css?v=20">
+<link rel="stylesheet" href="marca/marca.css?v=21">
+<link rel="stylesheet" href="estilo.css?v=21">
+<link rel="stylesheet" href="hoy.css?v=21">
+<link rel="stylesheet" href="progreso.css?v=21">
+<link rel="stylesheet" href="perfil.css?v=21">
+<link rel="stylesheet" href="entrada.css?v=21">
 <script>try { const t = JSON.parse(localStorage.getItem('serie.prueba.vortice')).aj.tema; if (t === 'claro' || t === 'sistema') document.documentElement.dataset.tema = t; } catch {}</script>
 </head>
 <body>
@@ -34,20 +34,19 @@
   <button data-t="progreso"><svg class="i"><use href="marca/iconos.svg#progreso"/></svg>Progreso</button>
   <button data-t="mas"><svg class="i"><use href="marca/iconos.svg#perfil"/></svg>Perfil</button>
 </div></nav>
-<script src="puntos.js?v=20"></script>
-<script src="mascota.js?v=20"></script>
-<script src="vida.js?v=20"></script>
-<script src="cuerpo.js?v=20"></script>
-<script src="ejercicios.js?v=20"></script>
-<script src="rangos.js?v=20"></script>
-<script src="companero.js?v=20"></script>
-<script src="resumen.js?v=20"></script>
-<script src="comparar.js?v=20"></script>
-<script src="pantallas.js?v=20"></script>
-<script src="entrada.js?v=20"></script>
-<script src="hoy.js?v=20"></script>
-<script src="progreso.js?v=20"></script>
-<script src="perfil.js?v=20"></script>
+<script src="puntos.js?v=21"></script>
+<script src="mascota.js?v=21"></script>
+<script src="cuerpo.js?v=21"></script>
+<script src="ejercicios.js?v=21"></script>
+<script src="rangos.js?v=21"></script>
+<script src="companero.js?v=21"></script>
+<script src="resumen.js?v=21"></script>
+<script src="comparar.js?v=21"></script>
+<script src="pantallas.js?v=21"></script>
+<script src="entrada.js?v=21"></script>
+<script src="hoy.js?v=21"></script>
+<script src="progreso.js?v=21"></script>
+<script src="perfil.js?v=21"></script>
 <script>
 'use strict';
 const avisarBicho = (ev, dato) => { try { window.bicho && window.bicho(ev, dato); } catch {} };
@@ -193,7 +192,7 @@ let pestana = 'entreno'; const borr = {}; // borradores de series sin confirmar
 document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { cerrarHoja(); if (pestana === 'bicho' && b.dataset.t !== 'bicho') salirBicho(); const OR = ['entreno', 'rutina', 'progreso', 'mas'], dx = OR.indexOf(b.dataset.t) - OR.indexOf(pestana); if (dx && pestana !== 'bicho') { const A = $('#app'); A.style.setProperty('--d', Math.sign(dx)); A.classList.remove('va'); void A.offsetWidth; A.classList.add('va'); A.onanimationend = (e) => { if (e.target === A) A.classList.remove('va'); }; } vibrar(6); pestana = b.dataset.t; pintar(); window.scrollTo(0, 0); });
 let vuelta = 'entreno'; // de dónde venías al abrir el chat
 function abrirChat() { if (pestana === 'bicho') return; vuelta = pestana; cerrarHoja(); const habia = !!D.preguntaSinResp; calmarBicho(true); pestana = 'bicho'; pintar(); window.scrollTo(0, 0); if (habia) $('#chatIn')?.focus(); }
-document.addEventListener('click', (e) => { if (e.target.closest('[data-chat]')) abrirChat(); });
+document.addEventListener('click', (e) => { if (e.target.closest('[data-chat]')) abrirChat(); else if (e.target.closest('[data-cambia-tema]')) cambiaTema(); else if (e.target.closest('.hv-fig')) (pestana = 'mas', pintar(), scrollTo(0, 0)); });
 function pintar() {
   asegurarEtapas();
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === pestana));
@@ -321,6 +320,8 @@ const fechaLarga = (s) => s ? new Date(s + 'T12:00').toLocaleDateString('es-ES',
 
 // ================= tema (Oscuro / Claro / Sistema) =================
 const TEMAS = { oscuro: 'Oscuro', claro: 'Claro', sistema: 'Sistema' };
+const temaClaro = () => D.aj.tema === 'claro' || (D.aj.tema === 'sistema' && matchMedia('(prefers-color-scheme: light)').matches);
+function cambiaTema() { D.aj.tema = temaClaro() ? 'oscuro' : 'claro'; guardar(); aplicarTema(); const y = scrollY; pintar(); scrollTo(0, y); }
 function aplicarTema() {
   const d = document.documentElement, t = D.aj.tema; if (t === 'claro' || t === 'sistema') d.dataset.tema = t; else delete d.dataset.tema;
   coloresRango(); document.querySelector('meta[name=theme-color]').content = _css('--bg'); ponerColor(Math.max(0, D.rangoVisto || 0));
@@ -397,7 +398,7 @@ function linea(vals, w = 320, h = 150, conEjes = true, fmt = (v) => `${f(v, 0)} 
   const pl = conEjes ? 46 : 3, pr = conEjes ? 8 : 3, pt = conEjes ? 14 : 5, pb = conEjes ? 26 : 4, X = (i) => pl + (w - pl - pr) * i / (vals.length - 1), Y = (v) => h - pb - (h - pb - pt) * (v - mn) / (mx - mn);
   const d = vals.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v.y).toFixed(1)}`).join(''), ul = vals[vals.length - 1], x1 = X(vals.length - 1), y1 = Y(ul.y), t = (x, y, s, a) => `<text class="cifra" x="${x}" y="${y}" text-anchor="${a}" style="fill:var(--tx2);font-size:12px">${s}</text>`;
   const eje = conEjes ? [mn, cero && mn < 0 && mx > 0 ? 0 : (mn + mx) / 2, mx].map((v) => `<path d="M${pl},${Y(v).toFixed(1)}H${w - pr}" style="stroke:var(--linea);stroke-dasharray:2 4;fill:none"/>` + t(pl - 6, Y(v) + 4, fmt(v), 'end')).join('') : '';
-  return `<svg class="${conEjes ? 'grafico' : 'spark'}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${eje}${conEjes ? `<path d="${d}L${x1.toFixed(1)},${h - pb}L${pl},${h - pb}Z" style="fill:var(--area)"/>${cero && mn < 0 && mx > 0 ? `<path d="M${pl},${Y(0).toFixed(1)}H${w - pr}" style="stroke:var(--tx2);stroke-width:1;fill:none"/>` : ''}` : ''}<path d="${d}" style="fill:none;stroke:var(--ac)" stroke-width="${conEjes ? 2.6 : 2}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="${conEjes ? 5 : 3}" style="fill:var(--ac)"/>${conEjes ? t(pl, h - 6, esc(vals[0].x || ''), 'start') + t(w - pr, h - 6, esc(ul.x || ''), 'end') : ''}</svg>`;
+  return `<svg class="${conEjes ? 'grafico' : 'spark'}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${eje}${conEjes ? `<path d="${d}L${x1.toFixed(1)},${h - pb}L${pl},${h - pb}Z" style="fill:var(--area)"/>${cero && mn < 0 && mx > 0 ? `<path d="M${pl},${Y(0).toFixed(1)}H${w - pr}" style="stroke:var(--tx2);stroke-width:1;fill:none"/>` : ''}` : ''}<path d="${d}" style="fill:none;stroke:var(--ac-lin)" stroke-width="${conEjes ? 2.6 : 2}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="${conEjes ? 5 : 3}" style="fill:var(--ac-lin)"/>${conEjes ? t(pl, h - 6, esc(vals[0].x || ''), 'start') + t(w - pr, h - 6, esc(ul.x || ''), 'end') : ''}</svg>`;
 }
 // e1RM máximo de cada día que se hizo el ejercicio
 function serieE1(ej) { const m = new Map(); for (const r of regsDe(ej)) { const v = Math.max(...deFuerza(r).map((s) => e1rm(s.kg, s.reps))); m.set(r.fecha, Math.max(m.get(r.fecha) || 0, v)); } return [...m].sort().map(([x, y]) => ({ x: fCorta(x), y, fecha: x })); }
@@ -933,7 +934,7 @@ function presentarRango() { if (D.rangoVisto != null) return; const R = rangos()
 aplicarTema(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { aplicarTema(); pintar(); });
 if (!D.etapaVista) revisarEtapa(true);
 pintar(); entrada(); presentarRango(); delete D.rangoPend; setTimeout(() => tio.cargar().catch(() => {}), 800);
-sigueDescanso(); vida.espera();
+sigueDescanso();
 // sin conexión: este service worker solo manda en vortice/. Lo nuevo entra al volver a abrir, nunca a mitad de un entreno.
 if ('serviceWorker' in navigator && location.protocol !== 'file:') { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {}); navigator.serviceWorker.ready.then((r) => r.active?.postMessage('repasa')).catch(() => {}); }
 </script>

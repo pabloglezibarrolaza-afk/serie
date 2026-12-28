@@ -13,22 +13,21 @@ main>section:not(.hero){width:min(1120px,100%);margin-inline:auto;padding-inline
 .cab .palabra{font-size:15px}
 
 .boton{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 34px;border-radius:var(--r2);background:var(--ac);color:var(--ac-tx);font-weight:600;text-decoration:none;white-space:nowrap;transition:transform var(--t-rapido) var(--curva),background var(--t-medio)}
-@media (hover:hover){.boton:hover{background:var(--marfil)}}
+@media (hover:hover){.boton:hover{background:#F7D7A9}}
 .boton:active{transform:translateY(2px)}
-a:focus-visible,button:focus-visible{outline:2px solid var(--marfil);outline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 
-/* 1. primera pantalla: luz cálida, horizonte de roca y la escultura */
+/* 1. primera pantalla: la espiral de roca y la escultura */
 .hero{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-height:min(100svh,820px);padding-top:calc(84px + env(safe-area-inset-top))}
 .texto{position:relative;z-index:2;padding-inline:20px}
-.hero h1{font-size:clamp(40px,11.6vw,64px)}
+.hero h1{font-size:clamp(44px,12.4vw,64px);line-height:.98;letter-spacing:-.045em;font-weight:680}
 .hero p{color:var(--tx2);margin:14px 0 22px;max-width:31ch}
 .hero .boton{width:100%;max-width:340px}
 .escena{position:relative;flex:1;min-height:270px}
-.luz{position:absolute;z-index:-3;left:50%;bottom:-6%;width:max(150vw,620px);height:130%;translate:-50% 0;background:radial-gradient(closest-side,rgba(183,149,116,.46),rgba(107,90,74,.22) 48%,transparent)}
-.sierra,.roca{position:absolute;left:0;right:0;bottom:0}
-.sierra.lejos{z-index:-2;height:150px;background:linear-gradient(#4a382b,#171513 92%);opacity:.75;clip-path:polygon(0 62%,9% 46%,17% 55%,29% 24%,37% 44%,47% 52%,58% 40%,66% 8%,73% 30%,81% 22%,91% 48%,100% 34%,100% 100%,0 100%)}
-.sierra.cerca{z-index:-1;height:96px;background:linear-gradient(#33271f,#171513 88%);clip-path:polygon(0 30%,8% 22%,19% 58%,31% 48%,44% 72%,60% 66%,73% 40%,84% 52%,92% 18%,100% 28%,100% 100%,0 100%)}
-.roca{left:50%;right:auto;width:330px;height:54px;translate:-50% 0;background:linear-gradient(#6b5443,#2b221c 34%,#171513 96%);clip-path:polygon(0 100%,8% 52%,17% 40%,24% 22%,45% 17%,70% 20%,79% 34%,88% 36%,100% 100%)}
+/* la espiral tallada en roca, el mismo gesto que la cresta de la escultura */
+.fondo{position:absolute;z-index:-1;inset:0}
+.fondo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.fondo::after{content:'';position:absolute;inset:0;background:linear-gradient(#171513,transparent 34%),linear-gradient(transparent 90%,#171513)}
 /* la escultura llena el hueco que deja el texto: caja con la proporción del recorte */
 .hero .heroe{position:absolute;left:0;right:0;bottom:30px;margin-inline:auto;width:auto;height:calc(100% - 34px);max-height:640px;aspect-ratio:627/960}
 
@@ -36,11 +35,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--marfil);outline-off
 @media (prefers-reduced-motion:no-preference){
   .texto>*{animation:sube .5s var(--curva) both}
   .texto>p{animation-delay:.06s}.texto>.boton{animation-delay:.12s}
-  .escena>.heroe{animation:sube .62s var(--curva) .06s both}
-  .luz{animation:amanece .68s ease-out both}
 }
 @keyframes sube{from{opacity:.35;translate:0 14px}to{opacity:1;translate:0 0}}
-@keyframes amanece{from{opacity:.25}to{opacity:1}}
 
 /* 2. la app de verdad */
 .pantallas{padding-top:72px}
@@ -59,10 +55,10 @@ figcaption b{display:block;color:var(--tx);font-family:var(--f-titulo);font-weig
 .salto dt{font:400 15px var(--f-texto);color:var(--tx2)}
 .salto dd{font-size:clamp(40px,11vw,76px);line-height:1.1;letter-spacing:-.03em;white-space:nowrap}
 .salto dd span{font-size:.38em;letter-spacing:0;font-weight:500}
-.salto>div:first-child dd{color:#9C8979}
+.salto>div:first-child dd{color:#A39C91}
 .salto .hoy{border-top:1px solid var(--linea);padding-top:16px;margin-top:12px}
 .descanso{padding-top:104px;display:grid;gap:8px}
-.reloj{font-size:clamp(116px,37vw,250px);line-height:.95;letter-spacing:-.05em;color:var(--piedra);font-weight:500}
+.reloj{font-size:clamp(116px,37vw,250px);line-height:.95;letter-spacing:-.05em;color:var(--ac);font-weight:500}
 .traer{padding-top:104px}
 .notas{justify-self:start;min-width:min(100%,300px);background:var(--sup);border:1px solid var(--linea);border-radius:var(--r2);padding:22px 28px;font-size:19px;line-height:1.75;font-weight:500}
 .cuenta{padding-top:104px;text-align:center}
@@ -75,7 +71,7 @@ figcaption b{display:block;color:var(--tx);font-family:var(--f-titulo);font-weig
 .hornacina{width:100%;display:grid;place-items:end center;padding:20px 0 14px;border-radius:var(--r3);background:var(--luz)}
 .grande{width:min(250px,70vw)}
 .ficha h3{font-size:30px}
-.ficha .cifra{color:var(--arena);margin-top:4px}
+.ficha .cifra{color:var(--ac);margin-top:4px}
 .ficha p+p{color:var(--tx2);font-size:15px;margin-top:8px}
 .fila-niveles{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:6px;margin-top:24px}
 .fila-niveles li{flex:0 0 calc((100% - 18px)/4);display:flex}
@@ -102,7 +98,7 @@ figcaption b{display:block;color:var(--tx);font-family:var(--f-titulo);font-weig
 .cierre{display:grid;justify-items:center;text-align:center;gap:24px;padding-top:128px;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .cierre img{width:150px}
 
-@media (max-width:370px){ .hero h1{font-size:38px} .hero p{font-size:16px} .escena{min-height:260px} }
+@media (max-width:370px){ .hero h1{font-size:42px} .hero p{font-size:16px} .escena{min-height:260px} }
 
 @media (min-width:700px){
   .hero .boton{width:auto}
@@ -113,8 +109,6 @@ figcaption b{display:block;color:var(--tx);font-family:var(--f-titulo);font-weig
   .hero{min-height:min(100svh,1040px)}
   .escena{min-height:540px}
   .hero .heroe{bottom:56px;height:calc(100% - 64px)}
-  .roca{width:520px;height:76px}
-  .sierra.lejos{height:260px}.sierra.cerca{height:160px}
   .moviles{grid-template-columns:repeat(3,minmax(0,290px));justify-content:center;gap:24px;align-items:start}
   .moviles figure{width:100%}
   .m-entreno{margin-top:44px}.m-progreso{margin-top:88px}
@@ -134,14 +128,11 @@ figcaption b{display:block;color:var(--tx);font-family:var(--f-titulo);font-weig
   .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;min-height:clamp(640px,100svh,900px);padding:0 max(40px,calc((100% - 1200px)/2 + 40px))}
   .texto{text-align:left;align-self:center;padding:0}
   .texto p{margin:22px 0 34px;max-width:30ch}
-  .hero h1{font-size:clamp(58px,5.6vw,80px)}
+  .hero h1{font-size:clamp(58px,6vw,88px)}
   .escena{min-height:0}
   /* protagonista, como en la lámina 02: unos 600 a 680 px de alto */
   .hero .heroe{bottom:11svh;height:min(80svh,716px,62vw);max-height:none}
-  .luz{width:900px;height:100%;bottom:2%}
-  .hero>.escena>.sierra{left:-145%;right:-30vw}
-  .sierra.lejos{height:40%}.sierra.cerca{height:22%}
-  .roca{width:600px;height:calc(11svh + 14px)}
+  .fondo::after{background:linear-gradient(90deg,#171513,transparent 46%),linear-gradient(#171513,transparent 14%),linear-gradient(transparent 90%,#171513)}
   .logros{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:64px}
   .logros ul{gap:36px 20px}
   .logros li{gap:12px}
