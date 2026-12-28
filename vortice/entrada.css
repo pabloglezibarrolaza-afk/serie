@@ -1,0 +1,48 @@
+/* LABRA · la escultura en escena: entrada, récord y su sitio en cada pantalla */
+.esquirlas{position:fixed;inset:0;width:100%;height:100%;z-index:96;pointer-events:none}
+body.en-entrada{overflow:hidden}
+.entrada{position:fixed;inset:0;z-index:92;color:var(--tx);overflow-y:auto;background:none}
+.ent-fondo{position:fixed;inset:0;background:var(--bg)}
+.ent-luz{position:fixed;left:50%;top:34%;width:150vmin;height:150vmin;margin:-75vmin 0 0 -75vmin;background:radial-gradient(circle,rgba(224,185,134,.5) 0%,rgba(149,106,67,.24) 36%,transparent 66%);animation:ent-luz 1.4s cubic-bezier(.16,1,.3,1) both}
+@keyframes ent-luz{from{opacity:0;transform:scale(.45)}}
+.ent-c{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:calc(var(--safe-t) + 16px) 28px calc(var(--safe-b) + 24px);text-align:center}
+.ent-m .v-mascot.grande{width:min(300px,38dvh,74vw)}
+.ent-txt{width:100%;max-width:340px}
+.ent-marca{font-family:var(--f-titulo);font-weight:650;font-size:14px;letter-spacing:.34em;padding-left:.34em;color:var(--dorado);margin-bottom:12px}
+.ent-txt h1{font-size:28px;line-height:1.15;color:var(--dest);overflow-wrap:anywhere}.ent-txt p{color:var(--tx2);font-size:16px;margin-top:8px}
+.ent-form p{font-size:14px!important;margin-top:14px!important}.ent-form .ent{width:100%;margin:14px 0 10px;text-align:center;font-size:18px;min-height:52px}
+.ent-marca,.ent-txt h1,.ent-txt p{animation:ent-sube .55s cubic-bezier(.16,1,.3,1) both}
+.ent-marca{animation-delay:.45s}.ent-txt h1{animation-delay:.55s}.ent-txt p{animation-delay:.62s}
+@keyframes ent-sube{from{opacity:0;transform:translateY(12px)}}
+@media (max-height:620px){.ent-m .v-mascot.grande{width:min(150px,28dvh)}.ent-c{gap:12px}}
+
+.rec-f{position:fixed;z-index:60;left:10px;right:10px;top:calc(var(--safe-t) + 8px);max-width:540px;margin:0 auto;height:104px;display:flex;align-items:center;gap:12px;padding:0 14px 0 104px;border-radius:var(--r2);border:1px solid var(--ac);background:radial-gradient(circle at 14% 60%,#5C4433 0%,#33271F 32%,#211D1A 66%);color:var(--tx);pointer-events:none;box-shadow:0 12px 32px rgba(0,0,0,.42);animation:rf-baja .42s cubic-bezier(.2,1.25,.35,1) both}
+.rec-f.sale{animation:rf-sube .24s ease-in both}
+@keyframes rf-baja{from{transform:translateY(-140%)}}@keyframes rf-sube{to{transform:translateY(-140%)}}
+.rf-m{position:absolute;left:12px;bottom:4px;width:82px}.rec-f.gr .rf-m{width:86px}
+.rf-t{flex:1;min-width:0}.rf-t small{display:block;color:var(--ac-letra);font-weight:650;font-size:13px}
+.rf-t b{display:block;font-family:var(--f-titulo);font-size:25px;line-height:1.15;color:var(--dest);white-space:nowrap}.rf-t span{display:block;font-size:13.5px;color:var(--tx2);line-height:1.25}
+.rf-i{width:52px;height:52px;flex:none;object-fit:contain;animation:rf-ins .5s .22s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes rf-ins{from{opacity:0;transform:scale(.3) rotate(-50deg)}}
+
+/* Hoy: la escultura, grande */
+.hv-heroe:not(.sin){grid-template-columns:minmax(0,1fr) 172px;grid-template-areas:'c lado' 'acc acc';column-gap:8px;background:radial-gradient(circle at 80% 42%,#5C4433 0%,#33271F 34%,#211D1A 70%)}
+.hv-heroe:not(.sin) .c{align-self:center}
+.hv-heroe .figura.hv-fig{width:172px;height:172px}.hv-heroe .figura.hv-fig .orbe{width:122px}
+@media (max-width:370px){.hv-heroe:not(.sin){grid-template-columns:minmax(0,1fr) 138px}.hv-heroe .figura.hv-fig{width:138px;height:138px}.hv-heroe .figura.hv-fig .orbe{width:98px}}
+/* lienzo de los gestos (vida.js): encima de la imagen, que se esconde solo mientras dura */
+.vida{position:absolute;pointer-events:none;visibility:hidden;max-width:none}
+.en-gesto .vida{visibility:visible}.en-gesto .v-mascot__figure img{visibility:hidden}.v-mascot.en-gesto .v-mascot__figure{animation-play-state:paused}
+.b-chat{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid var(--linea);color:var(--tx)}
+.b-chat .i{width:21px;height:21px}.b-chat.aviso::after{content:'';position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:var(--ac)}
+.hv-top{display:flex;align-items:center;justify-content:space-between}
+.chat-nada{text-align:center;padding:24px 20px}
+.i-ej{width:min(340px,86vw);margin:auto;text-align:left}.i-ej input{color:var(--tx);opacity:1;-webkit-text-fill-color:var(--tx)}
+.pt-intro{padding:0;background:var(--bg)}
+.en-listo .v-mascot{width:62px;flex:none}
+.en .acciones{flex-wrap:wrap;gap:8px;padding:8px 0 6px}.en .acciones [data-menos],.en .acciones [data-mas],.en .acciones [data-bajada]{border:1px solid var(--linea);border-radius:var(--r1);padding:0 13px;background:var(--sup2);color:var(--tx)}.en-listo .btn{padding:0 10px;white-space:nowrap}.en .acciones [data-menos]:disabled{opacity:.4}
+/* Progreso */
+#app .pg-silex{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:var(--e3) 0}
+.pg-silex .pg-barra{display:block;margin-top:8px}
+.pg-silex .v-mascot{width:70px;flex:none}.pg-silex .c{flex:1;min-width:0}.pg-silex b{display:block;font-size:16px}.pg-silex small{display:block;color:var(--tx2);font-size:13.5px;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.entrada *,.rec-f,.rf-i{animation:none!important}}
