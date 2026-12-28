@@ -1,0 +1,16 @@
+/* LABRA · portada de la versión desierto */
+:root{--r1:4px;--r2:4px;--r3:4px;--f-cifra:'IBM Plex Mono','Inter',monospace}
+.boton{clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}.boton:focus-visible{clip-path:none}
+.hornacina,.cuerpos,.notas{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.hero h1{font-weight:700;letter-spacing:-.035em}.reloj,.salto dd{font-family:var(--f-cifra);font-weight:600;letter-spacing:-.07em}
+.hero .heroe{bottom:34px}
+.fondo img{object-position:50% 100%}
+.fondo::after{background:linear-gradient(#11181C 0,#11181CB3 26%,transparent 46%),linear-gradient(transparent 88%,#11181C)}
+.texto::before{content:'';display:block;width:44px;height:3px;background:var(--ac);margin-bottom:18px}
+.hornacina{background:linear-gradient(#11181C80,#11181C80),url(marca/lamina.webp) 50% 50%/cover}
+.movil{border-radius:12px}.movil img{border-radius:7px}
+@media (min-width:700px){.texto::before{margin-inline:auto}}
+@media (min-width:980px){.texto::before{margin-inline:0}
+  .fondo img{object-position:100% 100%}
+  .fondo::after{background:linear-gradient(90deg,#11181C 6%,transparent 58%),linear-gradient(#11181C,transparent 16%),linear-gradient(transparent 88%,#11181C)}
+  .hero .heroe{bottom:9svh;height:min(74svh,680px,58vw)}}

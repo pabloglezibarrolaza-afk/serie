@@ -1,0 +1,42 @@
+/* LABRA · marca. Toda la interfaz sale de estas variables (paquete visual v0.1, 26-dic-2026).
+   Oscuro por defecto. Claro con data-tema=claro; data-tema=sistema sigue al móvil. */
+@font-face{font-family:'Space Grotesk';font-weight:400 700;font-display:swap;src:url(letras/space-grotesk.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:400 700;font-display:swap;src:url(letras/ibm-plex-mono.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:400 700;font-display:swap;src:url(letras/inter.woff2) format('woff2')}
+:root{
+  color-scheme:dark;
+  /* Arena de luz (28-dic, elegida por Pablo entre cuatro de ChatGPT): arena en botones, tics, anillo y lo seleccionado; fondos neutros, sin teñir.
+     --ac es relleno; --ac-letra y --ac-lin son letra, iconos, líneas y gráficas (en claro, #7C4C1D) */
+  --dorado:#F1C087; --mineral:#F3D3AC; --musculo:#F1C087;
+  --bg:#11181C; --sup:#1B2428; --sup2:#263137; --linea:#43525A; --linea-campo:#84949A; --tx:#F6F1E8; --tx2:#B7C1C1; --ac:#F1C087; --ac-tx:#172125; --ac-letra:#F1C087; --ac-lin:#F1C087; --dest:#F6F1E8; --mal:#FF9994; --area:rgba(241,192,135,.16);
+  --rango-1:#98A5A8; --rango-2:#B8AC98; --rango-3:#C9AE8A; --rango-4:#DDB07C; --rango-5:#F1C087; --rango-6:#F9E4C6; --rango-7:#F6F1E8; --ok:#A9C6A0;
+  --r0:8px; --r1:8px; --r2:14px; --r3:22px;
+  --e1:4px; --e2:8px; --e3:12px; --e4:16px; --e5:24px; --e6:32px; --e7:48px; --e8:64px;
+  --f-titulo:'Space Grotesk','Inter',system-ui,sans-serif;
+  --f-texto:'Inter',system-ui,sans-serif;
+  --f-cifra:'Inter',system-ui,sans-serif;
+  --t-rapido:120ms; --t-medio:240ms; --t-lento:420ms; --curva:cubic-bezier(.2,.8,.25,1);
+  /* luz mineral: solo portada, bienvenida, cabecera de la mascota y momentos grandes */
+  --luz:radial-gradient(ellipse at 50% 46%,#F1C08724 0%,transparent 64%),#11181C;
+  --sombra:0 1px 2px rgba(0,0,0,.35);
+}
+:root[data-tema=claro]{ color-scheme:light;
+  --bg:#F1EEE6; --sup:#FAF7EF; --sup2:#E5E3DB; --linea:#C4C6C1; --linea-campo:#747E80; --tx:#182529; --tx2:#4B595B;
+  --ac:#F1C087; --ac-tx:#172125; --ac-letra:#7C4C1D; --ac-lin:#7C4C1D; --dest:var(--tx); --ok:#38644B; --mal:#B12835; --area:rgba(124,76,29,.14);
+  --rango-1:#5F6C6F; --rango-2:#75654C; --rango-3:#7A5F38; --rango-4:#805428; --rango-5:#7C4C1D; --rango-6:#573A15; --rango-7:#182529;
+  --sombra:0 1px 2px rgba(60,48,32,.10); }
+@media (prefers-color-scheme:light){ :root[data-tema=sistema]{ color-scheme:light;
+  --bg:#F1EEE6; --sup:#FAF7EF; --sup2:#E5E3DB; --linea:#C4C6C1; --linea-campo:#747E80; --tx:#182529; --tx2:#4B595B;
+  --ac:#F1C087; --ac-tx:#172125; --ac-letra:#7C4C1D; --ac-lin:#7C4C1D; --dest:var(--tx); --ok:#38644B; --mal:#B12835; --area:rgba(124,76,29,.14);
+  --rango-1:#5F6C6F; --rango-2:#75654C; --rango-3:#7A5F38; --rango-4:#805428; --rango-5:#7C4C1D; --rango-6:#573A15; --rango-7:#182529;
+  --sombra:0 1px 2px rgba(60,48,32,.10); } }
+.cifra{font-family:var(--f-cifra);font-variant-numeric:tabular-nums;font-weight:650}
+.palabra{font-family:var(--f-titulo);font-weight:600;letter-spacing:.24em;margin-right:-.24em}
+/* componente de la mascota (ui/mascot.css del paquete, sin cambios de aspecto) */
+.v-mascot{--v-level-scale:1; position:relative;display:grid;grid-template-rows:minmax(0,1fr);place-items:end center;isolation:isolate;aspect-ratio:4/5;width:100%;overflow:visible}
+.v-mascot__shadow{position:absolute;z-index:-1;bottom:2%;left:17%;width:66%;height:8%;background:rgba(0,0,0,.32);filter:blur(11px);border-radius:50%}
+.v-mascot__figure{width:100%;height:95%;min-height:0;grid-template-rows:minmax(0,1fr);display:grid;place-items:end center;transform-origin:50% 96%;position:relative}
+.v-mascot__figure img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:50% 100%;transform:scale(var(--v-level-scale));transform-origin:50% 100%;user-select:none;-webkit-user-drag:none;}
+.v-mascot.is-changing .v-mascot__figure img{animation:v-reveal .42s ease-out both}
+@keyframes v-reveal{from{opacity:.15}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.v-mascot__figure,.v-mascot__figure img{animation:none!important;transition:none!important}}
