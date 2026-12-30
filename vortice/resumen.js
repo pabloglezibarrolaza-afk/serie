@@ -69,7 +69,7 @@ function abrirResumen(p) {
     const luz = x.createRadialGradient(540, 840, 0, 540, 840, 760); luz.addColorStop(0, '#362C20'); luz.addColorStop(1, '#171513'); x.fillStyle = luz; x.fillRect(0, 0, 1080, 1920);
     const t = (s, xx, y, z, col, w = 700, fam = 'Sora') => { x.font = `${w} ${z}px ${fam}, sans-serif`; x.fillStyle = col; x.fillText(s, xx, y); };
     const logo = await carga('marca/logo-piedra.webp'); if (logo) x.drawImage(logo, 80, 76, 96 * logo.width / logo.height, 96);
-    x.letterSpacing = '12px'; t('LABRA', 204, 144, 44, marfil, 600); x.letterSpacing = '0px';
+    x.letterSpacing = '12px'; t('AYRON', 204, 144, 44, marfil, 600); x.letterSpacing = '0px';
     t(an ? `Mi ${p}` : `Mi ${nomPeriodo(p)}`, 80, 330, 120, marfil); t('en el gym', 80, 420, 60, arena, 600);
     const m = await carga(mascSrc(mascEtapa())); if (m) { const h = 760 * +escalaM(mascEtapa()), w = h * m.width / m.height; x.drawImage(m, 540 - w / 2, 1260 - h, w, h); }
     x.textAlign = 'center'; t(`Nivel ${NIVELES_M[mascEtapa() - 1]}`, 540, 1330, 40, suave, 500, 'Inter'); x.textAlign = 'left';
@@ -81,7 +81,7 @@ function abrirResumen(p) {
     return c;
   }
   el._imagen = imagen;
-  async function compartir() { (await imagen()).toBlob(async (b) => { const fl = new File([b], `mi-${nomPeriodo(p)}-labra.png`, { type: 'image/png' }); try { if (navigator.canShare && navigator.canShare({ files: [fl] })) { await navigator.share({ files: [fl] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fl.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast('Imagen guardada'); }, 'image/png'); }
+  async function compartir() { (await imagen()).toBlob(async (b) => { const fl = new File([b], `mi-${nomPeriodo(p)}-ayron.png`, { type: 'image/png' }); try { if (navigator.canShare && navigator.canShare({ files: [fl] })) { await navigator.share({ files: [fl] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fl.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast('Imagen guardada'); }, 'image/png'); }
   el._ir = ir; ir(0);
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-res]'); if (b) abrirResumen(b.dataset.res); });

@@ -149,7 +149,7 @@ function textoCSV() {
 }
 async function exportarCSV() {
   if (!D.regs.length) { toast('Todavía no hay entrenos'); return; }
-  const txt = textoCSV(), nom = `labra-${hoy()}.csv`;
+  const txt = textoCSV(), nom = `ayron-${hoy()}.csv`;
   try { const fl = new File([txt], nom, { type: 'text/csv' }); if (navigator.canShare && navigator.canShare({ files: [fl] })) { await navigator.share({ files: [fl], title: 'Mis entrenos' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }

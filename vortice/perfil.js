@@ -1,7 +1,7 @@
 /* ================= PERFIL, RUTINA, CHAT Y ENTRADA ================= */
 'use strict';
 /* el nombre es provisional: se cambia en el meta «apple-mobile-web-app-title» de app.html */
-const NOMBRE_APP = document.querySelector('meta[name=apple-mobile-web-app-title]')?.content || 'Labra';
+const NOMBRE_APP = document.querySelector('meta[name=apple-mobile-web-app-title]')?.content || 'Ayron';
 const pfMayus = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const repinta = () => { const y = scrollY; pintar(); scrollTo(0, y); };
 
