@@ -358,3 +358,5 @@ header.hoy.nicho h1,.heroe .grande-p,.ficha .nivel,.momento .rotulo .g,.obj .hoy
 #preg h2{margin:0 0 8px;font-size:20px;overflow-wrap:anywhere}#preg .texto{margin:0 0 18px}
 @keyframes pregv{from{opacity:0}}@keyframes pregd{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){#preg,#preg>div{animation:none}}
+/* la lista entera, por músculos, plegada */
+.todos details+details{border-top:1px solid var(--linea)}.todos summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 14px;cursor:pointer;list-style:none}.todos summary::-webkit-details-marker{display:none}.todos summary b{flex:1;font-weight:600}.todos summary span{color:var(--tx2);font-size:14px}.todos summary svg.i{color:var(--tx2);transition:transform var(--t-medio) var(--curva)}.todos details[open] summary svg.i{transform:rotate(90deg)}.todos details .item{border-top:1px solid var(--linea)}

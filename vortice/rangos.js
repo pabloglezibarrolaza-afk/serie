@@ -21,7 +21,12 @@ function _cortesT(n, pc, sexo) { // los seis cortes de un ejercicio con tabla
 }
 
 const _limpio = (n) => sinTilde(n).replace(/\(.*?\)|con lastre|lastrad[oa]s?/g, ' ').trim(); // «Fondos con lastre» se mide como fondos
-const equipoDe = (id, nombre) => { const p = (D.equipo || {})[id]; if (p) return p; const n = sinTilde(nombre); if (/maquina|multipower|smith|placas|disco|hack|convergente|divergente/.test(n)) return 'q'; if (/polea|cable|cuerda/.test(n)) return 'p'; if (/mancuerna/.test(n)) return 'm'; if (/barra/.test(n)) return 'b'; const x = fichaEj(_limpio(nombre)); return x ? x.eq : 'q'; };
+/* qué ejercicio de la lista es: el que se haya dicho (D.ficha) o, si no, el que se parezca al nombre. '' = es propio y no se compara con nadie */
+const fichaDe = (id, nombre) => { const k = (D.ficha || {})[id]; return k === '' ? null : (k && LISTA_EJ.find((e) => e.n === k)) || fichaEj(_limpio(nombre)); };
+/* sin ficha: solo se aproxima si el nombre lleva una palabra propia de algún ejercicio de ese músculo («press», «remo»); «culete» no dice nada */
+const _VAGAS = new Set(_fichas('máquina polea barra mancuerna mancuernas cable discos sentado tumbado de pie alto bajo agarre unilateral con en a mano'));
+const suenaA = (nombre, g) => _fichas(_limpio(nombre)).some((w) => w.length > 2 && !_VAGAS.has(w) && LISTA_EJ.some((e) => e.g === g && e.f.includes(w)));
+const equipoDe = (id, nombre) => { const p = (D.equipo || {})[id]; if (p) return p; const fk = (D.ficha || {})[id] && fichaDe(id, nombre); if (fk) return fk.eq; const n = sinTilde(nombre); if (/maquina|multipower|smith|placas|disco|hack|convergente|divergente/.test(n)) return 'q'; if (/polea|cable|cuerda/.test(n)) return 'p'; if (/mancuerna/.test(n)) return 'm'; if (/barra/.test(n)) return 'b'; const x = fichaEj(_limpio(nombre)); return x ? x.eq : 'q'; };
 const pesoCorporal = () => { const p = [...(D.peso || [])].sort((a, b) => a.fecha.localeCompare(b.fecha)); return p.length ? p[p.length - 1].kg : null; };
 /* posición continua en la escala: 0 = principio de Barro, 1 = Bronce… 6 = Sol */
 function _nota(v, c) { if (v < c[0]) return Math.max(0, v / c[0]); for (let i = 1; i < 6; i++) if (v < c[i]) return i + (v - c[i - 1]) / (c[i] - c[i - 1]); return Math.min(6.99, 6 + (v - c[5]) / (c[5] * .3)); }
@@ -29,7 +34,7 @@ function _nota(v, c) { if (v < c[0]) return Math.max(0, v / c[0]); for (let i = 
 const faltanDatos = () => !pesoCorporal() || !D.sexo;
 /* lo que hay que levantar en un ejercicio para cada rango, con tu peso y tu sexo */
 function cortesEj(id, nombre) {
-  const n = sinTilde(nombre), fi = fichaEj(_limpio(nombre)), eq = equipoDe(id, nombre), g = grupoDe(id, nombre), pc = pesoCorporal() || 75; if (/asistid|kg anadid/.test(n)) return null;
+  const n = sinTilde(nombre), fi = fichaDe(id, nombre), eq = equipoDe(id, nombre), g = grupoDe(id, nombre), pc = pesoCorporal() || 75; if (/asistid|kg anadid/.test(n) || (D.ficha || {})[id] === '' || (!fi && !suenaA(nombre, g))) return null;
   if (fi && fi.eq === 'c') { const t = TABLA_F[fi.n] ? fi.n : (PARECIDO[fi.n] || [])[0]; return t ? { reps: true, c: _cortesT(t, pc, D.sexo), pc } : null; }
   let t = fi && fi.eq === eq && TABLA_F[fi.n] ? [fi.n, 1] : null; const aprox = !t; if (aprox) t = (fi && fi.eq === eq && PARECIDO[fi.n]) || (PORGRUPO[g] || {})[eq]; if (!t) return null;
   let k = t[1]; if (aprox && !(fi && PARECIDO[fi.n]) && /unilateral|una mano|una pierna/.test(n) && eq !== 'm') k *= .55;

@@ -187,7 +187,7 @@ function tarjeta(e) {
     const n1 = String(key)[0] === 'c' ? 'calentamiento' : `serie ${+key + 1}`;
     return `<div class="fila ${h ? 'hecha' : sig ? 'sig' : ''} ${h && h.pr ? 'pr' : ''} ${tipo === 'c' ? 'cal' : ''}" data-i="${key}" data-n="${drop ? '↓' : tipo === 'c' ? 'C' : tipo === 'f' ? 'F' : num_}" ${tipo ? `data-t="${tipo}"` : ''} ${drop ? 'data-drop="1"' : ''}>${num}
       <div class="campo"><input inputmode="decimal" autocomplete="off" data-c="kg" aria-label="Kilos, ${n1}" value="${esc(h ? f(h.kg) : b[key]?.kg ?? kg)}" placeholder="–" ${h ? 'readonly tabindex="-1"' : ''}><span>kg</span></div>
-      <div class="campo"><input inputmode="numeric" autocomplete="off" data-c="reps" aria-label="Repeticiones, ${n1}" value="${esc(h ? h.reps : b[key]?.reps ?? reps)}" placeholder="–" ${h ? 'readonly tabindex="-1"' : ''}><span>reps</span></div>
+      <div class="campo"><input inputmode="numeric" autocomplete="off" data-c="reps" aria-label="Repeticiones, ${n1}" value="${esc(h ? h.reps : b[key]?.reps ?? reps)}" placeholder="–" ${h ? 'readonly tabindex="-1"' : ''}><span>reps</span>${chapaRir(h)}</div>
       <button class="ok" data-ok="${key}" aria-label="${h ? 'Deshacer serie' : 'Serie hecha'}">${IC.check}</button></div>`;
   };
   const calientes = () => { for (let k = 0; k < pc; k++) out += fila('c' + k, { tipo: 'c', kg: kilosCal(e, norm, s, u), reps: 10, sig: !k }); };
@@ -207,24 +207,49 @@ function tarjeta(e) {
     }
     out += fila(i, { h, drop, tipo, num_, kg, reps, sig: !pc && i === hechas.length });
     if (tipo === 'c') cales++;
-    if (h && D.aj.rir) { const abierto = H.rir && H.rir.ej === e.id; if (abierto && H.rir.s === h) out += rirHTML(h); else if (!abierto && i === hechas.length - 1) out += rirPlegado(hechas); }
+    if (h && D.aj.rir && H.rir && H.rir.s === h) out += rirHTML(h);
   }
   if (total === lead) calientes();
-  return out + `</div><div class="acciones"><button data-menos ${pd || pc || (e.series > 1 && filasDe(e).quedan) ? '' : 'disabled'} aria-label="Quitar una serie">− Serie</button><button data-mas aria-label="Añadir una serie">+ Serie</button>${e.drop ? '<button data-bajada>Bajada de peso</button>' : ''}<button data-otros aria-label="Más opciones">Más</button></div></div>`;
+  return out + `</div><div class="acciones"><button data-menos ${pd || pc || (e.series > 1 && filasDe(e).quedan) ? '' : 'disabled'} aria-label="Quitar una serie">− Serie</button><button data-mas aria-label="Añadir una serie">+ Serie</button>${e.drop ? '<button data-bajada>Bajada de peso</button>' : ''}${D.aj.rir ? `<button class="rir-b" data-rirb aria-expanded="${!!(H.rir && H.rir.ej === e.id)}" aria-label="Repeticiones en reserva">RIR${IC.sigue}</button>` : ''}<button data-otros aria-label="Más opciones">Más</button></div></div>`;
 }
-/* repeticiones en reserva: aparece debajo de la serie recién marcada; se puede ignorar */
+/* repeticiones en reserva: el botón vive siempre abajo, en la tarjeta, sin gastar una línea. La fila de números se
+   desliza debajo de su serie al marcarla (o al tocar el botón) y se recoge igual; lo apuntado queda dentro de las reps */
+const llevaRir = (x) => !!x && !x.drop && !x.tipo, ALTO_RIR = 48;
 function rirHTML(s) {
-  const entra = H.rirNuevo; H.rirNuevo = false;
-  return `<div class="rir ${entra ? 'entra' : ''}" role="group" aria-label="Repeticiones en reserva"><button class="rir-t" data-rvok aria-expanded="true" aria-label="Cerrar RIR">RIR${IC.sigue}</button>${[0, 1, 2, 3].map((v) => `<button data-rv="${v}" class="${s.rir === v ? 'on' : ''}" aria-pressed="${s.rir === v}" aria-label="Me quedaban ${textoRir(v)}">${textoRir(v)}</button>`).join('')}<button class="rir-ok" data-rvok aria-label="Listo"><span>${IC.check}</span></button></div>`;
+  return `<div class="rir-w"><div class="rir" role="group" aria-label="Repeticiones en reserva"><span class="rir-l">RIR</span>${[0, 1, 2, 3].map((v) => `<button data-rv="${v}" class="${s.rir === v ? 'on' : ''}" aria-pressed="${s.rir === v}" aria-label="Me quedaban ${textoRir(v)}">${textoRir(v)}</button>`).join('')}<button class="rir-ok" data-rvok aria-label="Listo"><span>${IC.check}</span></button></div></div>`;
 }
-/* plegado: una línea con lo apuntado en cada serie; la flecha abre la última y cada número, la suya */
-const llevaRir = (x) => !x.drop && !x.tipo;
-function rirPlegado(hechas) {
-  const l = hechas.map((s, i) => ({ s, i })).filter((x) => llevaRir(x.s)); if (!l.length) return '';
-  return `<div class="rir-p"><button class="rir-t" data-rvab="${l[l.length - 1].i}" aria-expanded="false" aria-label="Cambiar RIR">RIR${IC.sigue}</button>${l.some((x) => x.s.rir != null) ? l.map((x) => `<button data-rvab="${x.i}" aria-label="Serie ${hechas.slice(0, x.i + 1).filter((y) => !y.drop && !esCal(y)).length}: RIR ${x.s.rir != null ? textoRir(x.s.rir) : 'sin apuntar'}">${x.s.rir != null ? textoRir(x.s.rir) : '–'}</button>`).join('') : ''}</div>`;
+const chapaRir = (s) => s && s.rir != null && llevaRir(s) && D.aj.rir ? `<em class="rv">RIR ${textoRir(s.rir)}</em>` : '';
+const tarjetaDe = (id) => $(`#app .ej.card[data-ej="${CSS.escape(id)}"]`);
+/* abrir y cerrar: la altura va de verdad de 0 a 48 y al revés, así lo de abajo acompaña; se puede dar la vuelta a medias */
+function mueveRir(w, abre, fin) {
+  const de = w._an ? w.getBoundingClientRect().height : abre ? 0 : w.offsetHeight, op = w._an ? +getComputedStyle(w).opacity : abre ? 0 : 1; if (w._an) { w._an.onfinish = null; w._an.cancel(); }
+  const acaba = () => { w._an = null; if (fin) fin(); }; if (_quieto() || !w.animate) { acaba(); return; }
+  w._an = w.animate([{ height: de + 'px', opacity: op }, { height: (abre ? ALTO_RIR : 0) + 'px', opacity: abre ? 1 : 0 }], { duration: 320, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
+  w._an.onfinish = () => { const a = w._an; acaba(); if (abre) a.cancel(); };
 }
-function abreRir(b) { const id = b.closest('.ej').dataset.ej, s = regHoy(id)?.series[+b.dataset.rvab]; if (!s) return; H.rir = { ej: id, s }; H.rirNuevo = true; vibrar(6); pintar(); ajusta(); }
-function cierraRir() { const sigue = H.sigue; clearTimeout(H.tSost); H.rir = null; vibrar(6); pintar(); ajusta(); if (sigue) sigue(); }
+function ataRir(w) { w.querySelectorAll('[data-rv]').forEach((b) => b.onclick = () => eligeRir(+b.dataset.rv)); w.querySelector('[data-rvok]').onclick = cierraRir; }
+/* tras pintar la pantalla: el que estaba abierto se recoge donde estaba y el nuevo se abre, sin saltos */
+function siguenRir() {
+  const v = H.rirVisto, n = H.rir, mov = []; H.rirVisto = n; if (v && n && v.s === n.s) return;
+  if (v) { const c = tarjetaDe(v.ej), i = (regHoy(v.ej)?.series || []).indexOf(v.s), f = c && i >= 0 && c.querySelector(`.fila[data-i="${i}"]`); if (f) { f.insertAdjacentHTML('afterend', rirHTML(v.s)); const w = f.nextElementSibling; w.classList.add('sale'); w.inert = true; mov.push(() => mueveRir(w, false, () => w.remove())); } }
+  if (n) { const w = $('#app .rir-w:not(.sale)'); if (w && !_quieto()) { w.style.height = 0; mov.push(() => { w.style.height = ''; if (!w._an && !w.matches('.sale')) mueveRir(w, true); }); } }
+  if (mov.length) setTimeout(() => requestAnimationFrame(() => mov.forEach((x) => x())), 110); // cuando la pantalla ya está pintada, para que no se coma el principio
+}
+function abreRir(id, i) {
+  const c = tarjetaDe(id), l = regHoy(id)?.series || [], s = i != null ? l[i] : [...l].reverse().find(llevaRir); if (!llevaRir(s)) { toast(l.length ? 'Esta serie no lleva RIR' : 'Marca una serie y apunta cuántas te quedaban'); return; }
+  vibrar(6); if (H.rir && H.rir.s === s) { cierraRir(); return; }
+  if (H.rir) recogeRir(); sinSostener(); const f = c.querySelector(`.fila[data-i="${l.indexOf(s)}"]`); if (!f) return;
+  H.rir = H.rirVisto = { ej: id, s }; const sale = f.nextElementSibling; let w = sale && sale.matches('.rir-w.sale') ? sale : null;
+  if (w) { w.classList.remove('sale'); w.inert = false; } else { f.insertAdjacentHTML('afterend', rirHTML(s)); w = f.nextElementSibling; ataRir(w); }
+  mueveRir(w, true); c.querySelector('[data-rirb]')?.setAttribute('aria-expanded', 'true');
+}
+/* recoge la fila abierta sin volver a pintar nada más */
+function recogeRir(fin) {
+  const r = H.rir, w = $('#app .rir-w:not(.sale)'); H.rir = H.rirVisto = null; document.querySelectorAll('#app [data-rirb]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  if (r) { const i = (regHoy(r.ej)?.series || []).indexOf(r.s), sp = tarjetaDe(r.ej)?.querySelector(`.fila[data-i="${i}"] [data-c="reps"]`)?.parentNode; if (sp) { sp.querySelector('.rv')?.remove(); sp.insertAdjacentHTML('beforeend', chapaRir(r.s)); } }
+  if (!w) { if (fin) fin(); return; } w.classList.add('sale'); w.inert = true; mueveRir(w, false, () => { w.remove(); if (fin) fin(); });
+}
+function cierraRir() { const sigue = H.sigue; clearTimeout(H.tSost); H.sigue = null; vibrar(6); recogeRir(() => { if (sigue && !H.rir) sigue(); }); }
 function eligeRir(v) {
   const s = H.rir && H.rir.s; if (!s) return;
   if (s.rir === v) delete s.rir; else s.rir = v;
@@ -325,9 +350,9 @@ const bajoCabecera = () => ($('.en-cab')?.offsetHeight || 0) + 8;
 function arriba() { const c = $('#app .ej.toca'); if (!c) return; const t = c.getBoundingClientRect().top - bajoCabecera(); if (Math.abs(t) > 4 && (t < 0 || c.getBoundingClientRect().bottom > innerHeight - 170)) scrollBy({ top: t, behavior: _quieto() ? 'auto' : 'smooth' }); }
 /* la serie que toca nunca queda debajo del descanso ni de la cabecera */
 function ajusta(rir) {
-  const caja = rir && $('#app .rir'); // recién marcada: que se vean el RIR y el ✓ siguiente de esa tarjeta
+  const caja = rir && $('#app .rir-w:not(.sale)'); // recién marcada: que se vean el RIR y el ✓ siguiente de esa tarjeta
   const fi = caja ? caja.closest('.ej').querySelector('.fila.sig') || caja : $('#app .ej.toca .fila.sig'); if (!fi) return;
-  const crece = caja && caja.classList.contains('entra') ? Math.max(0, 44 - caja.offsetHeight) : 0; // aún se está abriendo
+  const crece = caja ? Math.max(0, ALTO_RIR - caja.offsetHeight) : 0; // aún se está abriendo
   const nav = $('nav.tabs').offsetHeight, d = $('#descanso'), libre = innerHeight - nav - (d.classList.contains('on') ? d.offsetHeight + 14 : 8), r = fi.getBoundingClientRect();
   if (r.bottom + crece > libre) scrollBy({ top: r.bottom + crece - libre, behavior: caja && !_quieto() ? 'smooth' : 'auto' }); else if (r.top < bajoCabecera()) scrollBy(0, r.top - bajoCabecera());
 }
@@ -347,7 +372,7 @@ function aEntreno() {
   en('#ejHoy', hojaEjHoy);
   en('#enAtras', () => { sinSostener(); D.activa.oculta = true; guardar(); pintar(); scrollTo(0, 0); });
   en('#guardarEnt', () => terminar());
-  en('.rir [data-rv]', (b) => eligeRir(+b.dataset.rv)); en('.rir [data-rvok]', cierraRir); en('.rir-p [data-rvab]', abreRir);
+  document.querySelectorAll('#app .rir-w').forEach(ataRir); en('[data-rirb]', (b) => abreRir(b.closest('.ej').dataset.ej)); siguenRir();
   en('#terminar', () => { if (lista.some((e) => hechasDe(e))) { terminar(); return; } D.activa = null; cerrarD(); guardar(); pintar(); scrollTo(0, 0); });
   en('[data-abrir]', (b) => {
     const id = b.dataset.abrir, h = hoy(); sinSostener();
@@ -360,7 +385,7 @@ function aEntreno() {
     const id = card.dataset.ej, raw = lista.find((x) => x.id === id), e = { ...raw, series: seriesHoy(raw) }, q = (s, fn) => { const b = card.querySelector(s); if (b) b.onclick = fn; };
     card.querySelectorAll('.fila input').forEach((inp) => {
       inp.onfocus = () => { if (!inp.readOnly) setTimeout(() => inp.select(), 0); };
-      inp.onclick = () => { if (inp.readOnly) toast('Toca el ✓ para corregirla'); };
+      inp.onclick = () => { if (!inp.readOnly) return; const k = +inp.closest('.fila').dataset.i; if (inp.dataset.c === 'reps' && D.aj.rir && llevaRir(regHoy(id)?.series[k])) abreRir(id, k); else toast('Toca el ✓ para corregirla'); };
       inp.oninput = () => { sinSostener(); const i = inp.closest('.fila').dataset.i; (borr[id][i] ||= {})[inp.dataset.c] = inp.value; borrGuarda(); seria(e, inp.closest('.fila')); };
       inp.onkeydown = (ev) => { if (ev.key === 'Enter') inp.blur(); };
     });
@@ -445,7 +470,7 @@ async function confirmar(e, i, card, seguro) {
   let avanza = false;
   if (acabado && siguienteEj) { a.abierto = siguienteEj.id; avanza = true; }
   else a.abierto = e.id;
-  H.rir = D.aj.rir && !cal && !esDrop && tipo !== 'f' ? { ej: e.id, s: serie } : null; H.rirNuevo = !!H.rir;
+  H.rir = D.aj.rir && !cal && !esDrop && tipo !== 'f' ? { ej: e.id, s: serie } : null; 
   if (avanza && D.aj.unAbierto) H.sost = e.id; // se ve un momento el último ✓ antes de pasar
   borrGuarda(); const y0 = fila.getBoundingClientRect().top; pintar();
   const sel = `.ej[data-ej="${CSS.escape(e.id)}"] .fila[data-i="${idx}"]`;

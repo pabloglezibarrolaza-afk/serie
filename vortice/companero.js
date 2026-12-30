@@ -57,10 +57,14 @@ function revisarEtapa(silencio) {
   return null;
 }
 /* después de cada cambio: ¿has subido? El rango que ves nunca baja */
+/* los que ya tenías con nombre propio: si el nombre deja claro cuál es, se enlazan solos */
+function enlazaFichas() {
+  for (const e of ejerciciosConocidos()) { if ((D.ficha || {})[e.id] != null || fichaEj(_limpio(e.nombre))) continue; const n = sinTilde(e.nombre), x = /\babduc|\babrir\b/.test(n) ? 'Abductores en máquina' : /\baduc|\bcerrar\b/.test(n) ? 'Aductores en máquina' : ''; if (x) D.ficha = { ...(D.ficha || {}), [e.id]: x }; }
+}
 function revisarRango(silencio) {
-  const R = rangos(); if (!R.hay) return;
+  enlazaFichas(); const R = rangos(); if (!R.hay) return;
   // escala nueva (30-dic): lo que se vio con la antigua no vale; se recoloca sin avisos
-  if (D.escalaF !== 2) { D.escalaF = 2; D.rangosMus = {}; delete D.rangoPend; if (D.rangoVisto != null) { D.rangoVisto = R.i; silencio = true; } }
+  if (D.escalaF !== 3) { D.escalaF = 3; D.rangosMus = {}; delete D.rangoPend; if (D.rangoVisto != null) { D.rangoVisto = R.i; silencio = true; } }
   D.rangosMus = D.rangosMus || {}; let sube = null;
   for (const g of MUS_ORDEN) { const m = R.mus[g]; if (!m) continue; const v = D.rangosMus[g]; if (v == null || m.i > v) { if (v != null && !silencio) sube = [g, m.i]; D.rangosMus[g] = m.i; } }
   const v = D.rangoVisto; if (v == null || silencio) { D.rangoVisto = Math.max(v || 0, R.i); guardar(); ponerColor(D.rangoVisto); return; }

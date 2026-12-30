@@ -15,13 +15,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="marca/icono-180.png">
 <link rel="preload" href="marca/letras/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="marca/letras/sora.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="marca/marca.css?v=24">
-<link rel="stylesheet" href="estilo.css?v=24">
-<link rel="stylesheet" href="hoy.css?v=24">
-<link rel="stylesheet" href="progreso.css?v=24">
-<link rel="stylesheet" href="perfil.css?v=24">
-<link rel="stylesheet" href="entrada.css?v=24">
-<link rel="stylesheet" href="funciones.css?v=24">
+<link rel="stylesheet" href="marca/marca.css?v=25">
+<link rel="stylesheet" href="estilo.css?v=25">
+<link rel="stylesheet" href="hoy.css?v=25">
+<link rel="stylesheet" href="progreso.css?v=25">
+<link rel="stylesheet" href="perfil.css?v=25">
+<link rel="stylesheet" href="entrada.css?v=25">
+<link rel="stylesheet" href="funciones.css?v=25">
 <script>try { const t = JSON.parse(localStorage.getItem('serie.prueba.vortice')).aj.tema; if (t === 'claro' || t === 'sistema') document.documentElement.dataset.tema = t; } catch {}</script>
 </head>
 <body>
@@ -35,20 +35,20 @@
   <button data-t="progreso"><svg class="i"><use href="marca/iconos.svg#progreso"/></svg>Progreso</button>
   <button data-t="mas"><svg class="i"><use href="marca/iconos.svg#perfil"/></svg>Perfil</button>
 </div></nav>
-<script src="puntos.js?v=24"></script>
-<script src="mascota.js?v=24"></script>
-<script src="cuerpo.js?v=24"></script>
-<script src="ejercicios.js?v=24"></script>
-<script src="rangos.js?v=24"></script>
-<script src="companero.js?v=24"></script>
-<script src="resumen.js?v=24"></script>
-<script src="comparar.js?v=24"></script>
-<script src="pantallas.js?v=24"></script>
-<script src="entrada.js?v=24"></script>
-<script src="hoy.js?v=24"></script>
-<script src="progreso.js?v=24"></script>
-<script src="perfil.js?v=24"></script>
-<script src="editor.js?v=24"></script>
+<script src="puntos.js?v=25"></script>
+<script src="mascota.js?v=25"></script>
+<script src="cuerpo.js?v=25"></script>
+<script src="ejercicios.js?v=25"></script>
+<script src="rangos.js?v=25"></script>
+<script src="companero.js?v=25"></script>
+<script src="resumen.js?v=25"></script>
+<script src="comparar.js?v=25"></script>
+<script src="pantallas.js?v=25"></script>
+<script src="entrada.js?v=25"></script>
+<script src="hoy.js?v=25"></script>
+<script src="progreso.js?v=25"></script>
+<script src="perfil.js?v=25"></script>
+<script src="editor.js?v=25"></script>
 <script>
 'use strict';
 const avisarBicho = (ev, dato) => { try { window.bicho && window.bicho(ev, dato); } catch {} };
@@ -430,7 +430,7 @@ const GRUPOS = [
   ['pecho', 'Pecho', /pecho|inclinado|plano|peck|pec |aperturas|flexiones|banca|cruce|contractor|^press (con )?mancuernas/],
 ];
 const MUS_ORDEN = ['pecho', 'espalda', 'hombro', 'biceps', 'triceps', 'pierna', 'core'];
-const grupoDe = (id, nombre) => { const m = (D.musculos || {})[id]; if (m) return m; const fi = fichaEj(nombre || ''); if (fi && (fi.k === _norm(nombre) || fi.formas.some((x) => x.join(' ') === _fichas(nombre).join(' ')))) return fi.g; const n = sinTilde(nombre + ' ' + String(id).replace(/_/g, ' ')); const g = GRUPOS.find((x) => x[2].test(n)); return g ? g[0] : 'otro'; };
+const grupoDe = (id, nombre) => { const m = (D.musculos || {})[id]; if (m) return m; const fk = (D.ficha || {})[id] && fichaDe(id, nombre); if (fk) return fk.g; const fi = fichaEj(nombre || ''); if (fi && (fi.k === _norm(nombre) || fi.formas.some((x) => x.join(' ') === _fichas(nombre).join(' ')))) return fi.g; const n = sinTilde(nombre + ' ' + String(id).replace(/_/g, ' ')); const g = GRUPOS.find((x) => x[2].test(n)); return g ? g[0] : 'otro'; };
 const nombreGrupo = (g) => (GRUPOS.find((x) => x[0] === g) || [0, 'Otros'])[1];
 const pct = (v) => (v >= 0 ? '+' : '') + f(v, 0) + '\u00a0%';
 const plano = (v) => Math.round(v) === 0; // si es 0 %, se dice «se mantiene»
