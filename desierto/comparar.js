@@ -8,7 +8,7 @@ function vComparar() {
   if (cmpDe === 'sem') { A = [sumaDias(l, -21), sumaDias(l, 7)]; B = [sumaDias(l, -49), sumaDias(l, -21)]; na = 'Estas 4 semanas'; nb = 'Las 4 de antes'; }
   else if (cmpDe === 'mes') { const [y, m] = h.split('-').map(Number), ant = m === 1 ? `${y - 1}-12` : `${y}-${pad(m - 1)}`, sig = m === 12 ? `${y + 1}-01` : `${y}-${pad(m + 1)}`; A = [`${h.slice(0, 7)}-01`, `${sig}-01`]; B = [`${ant}-01`, A[0]]; na = NOMBRE_MES(h.slice(0, 7)); nb = NOMBRE_MES(ant); }
   else { A = [sumaDias(l, -77), sumaDias(l, 7)]; B = [sumaDias(l, -161), sumaDias(l, -77)]; na = 'Estas 12 semanas'; nb = 'Las 12 de antes'; }
-  const mide = ([a, b]) => { const rs = D.regs.filter((r) => r.series.length && r.fecha >= a && r.fecha < b); return { entrenos: new Set(rs.map((r) => r.fecha)).size, series: nSeries(rs), records: rs.reduce((s, r) => s + r.series.filter((x) => x.pr).length, 0), rs }; };
+  const mide = ([a, b]) => { const rs = D.regs.filter((r) => hayEf(r) && r.fecha >= a && r.fecha < b); return { entrenos: new Set(rs.map((r) => r.fecha)).size, series: nSeries(rs), records: rs.reduce((s, r) => s + r.series.filter((x) => x.pr).length, 0), rs }; };
   const a = mide(A), b = mide(B);
   // fuerza: mismos ejercicios en los dos periodos, mejor máximo estimado de cada uno
   const mejor_ = (rs) => { const m = new Map(); for (const r of rs) for (const s of deFuerza(r)) if (s.kg > 0) m.set(r.ej, Math.max(m.get(r.ej) || 0, e1rm(s.kg, s.reps))); return m; };

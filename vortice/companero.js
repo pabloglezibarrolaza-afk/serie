@@ -20,9 +20,9 @@ window.bichoEnfado = () => {};
 function avisoRecord(titulo, detalle, rect, grande) {
   let el = document.getElementById('record'); if (!el) { el = document.createElement('div'); el.id = 'record'; el.setAttribute('role', 'status'); document.body.append(el); }
   // no tapa nada: va dentro de la barra del descanso; si no hay barra, en la línea de la tarjeta que acabas de marcar
-  setTimeout(() => { const barra = document.getElementById('descanso'), pieza = `<img src="marca/insignias/record.webp" alt=""><span><b>${esc(titulo)}</b><small>${esc(detalle)}</small></span>`;
+  setTimeout(() => { const barra = document.getElementById('descanso'), pieza = `<img src="marca/chapas/pr25.webp" alt=""><span><b>${esc(titulo)}</b><small>${esc(detalle)}</small></span>`;
     const linea = !barra.classList.contains('on') && document.querySelector('#app .fila.brilla')?.closest('.ej')?.querySelector('.ej-h .meta');
-    if (linea) { linea.classList.add('rec'); linea.setAttribute('role', 'status'); linea.innerHTML = `<img src="marca/insignias/record.webp" alt=""><b>${esc(titulo)}</b>`; return; }
+    if (linea) { linea.classList.add('rec'); linea.setAttribute('role', 'status'); linea.innerHTML = `<img src="marca/chapas/pr25.webp" alt=""><b>${esc(titulo)}</b>`; return; }
     el.innerHTML = pieza; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); barra.classList.toggle('conrec', barra.classList.contains('on'));
     clearTimeout(el._t); el._t = setTimeout(() => { el.classList.remove('on'); Promise.allSettled(el.getAnimations().map((x) => x.finished)).then(() => { if (!el.classList.contains('on')) barra.classList.remove('conrec'); }); }, 3600); }, 0); // la barra crece cuando el aviso ya se ha ido
   vibrar(grande ? [30, 40, 60] : [20, 30, 20]);
@@ -41,9 +41,9 @@ function fiestaRango(antes, ahora, primera) {
 }
 /* nivel nuevo: aparece el anterior, se revela el nuevo (reveal del paquete) y lo celebra una vez */
 function fiestaEtapa(antes, ahora, seguir) {
-  const p = abrirPantalla(`<div class="centro"><div class="revela">${mascHTML(antes, 'grande')}</div>
+  const p = abrirPantalla(`<div class="centro"><div class="revela">${mascHTML(antes, 'grande', true)}</div>
     <div class="rotulo"><div class="sub-r">Nivel ${antes} de 7</div><div class="g">${NIVELES_M[antes - 1]}</div></div><p class="luego">Antes, ${NIVELES_M[antes - 1]}. Lo ganado no se pierde.</p></div><div class="pie"><button class="btn pri">Seguir</button></div>`, 'momento nicho');
-  const m = p.querySelector('.v-mascot'), img = m.querySelector('img'), pone = () => { img.src = mascSrc(ahora); img.alt = mascAlt(ahora); m.style.setProperty('--v-level-scale', escalaM(ahora)); p.querySelector('.sub-r').textContent = `Nivel ${ahora} de 7`; p.querySelector('.g').textContent = NIVELES_M[ahora - 1]; p.classList.add('llega'); };
+  const m = p.querySelector('.v-mascot'), img = m.querySelector('img'), pone = () => { img.src = mascSrc(ahora, true); img.alt = mascAlt(ahora); m.style.setProperty('--v-level-scale', escalaM(ahora, true)); p.querySelector('.sub-r').textContent = `Nivel ${ahora} de 7`; p.querySelector('.g').textContent = NIVELES_M[ahora - 1]; p.classList.add('llega'); };
   if (_quieto()) pone();
   else setTimeout(() => { pone(); m.classList.add('is-changing'); setTimeout(() => { m.classList.remove('is-changing'); }, 440); }, 650);
   vibrar([40, 60, 40]);

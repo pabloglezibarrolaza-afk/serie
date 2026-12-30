@@ -15,12 +15,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="marca/icono-180.png">
 <link rel="preload" href="marca/letras/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="marca/letras/sora.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="marca/marca.css?v=21">
-<link rel="stylesheet" href="estilo.css?v=21">
-<link rel="stylesheet" href="hoy.css?v=21">
-<link rel="stylesheet" href="progreso.css?v=21">
-<link rel="stylesheet" href="perfil.css?v=21">
-<link rel="stylesheet" href="entrada.css?v=21">
+<link rel="stylesheet" href="marca/marca.css?v=23">
+<link rel="stylesheet" href="estilo.css?v=23">
+<link rel="stylesheet" href="hoy.css?v=23">
+<link rel="stylesheet" href="progreso.css?v=23">
+<link rel="stylesheet" href="perfil.css?v=23">
+<link rel="stylesheet" href="entrada.css?v=23">
+<link rel="stylesheet" href="funciones.css?v=23">
 <script>try { const t = JSON.parse(localStorage.getItem('serie.prueba.vortice')).aj.tema; if (t === 'claro' || t === 'sistema') document.documentElement.dataset.tema = t; } catch {}</script>
 </head>
 <body>
@@ -34,19 +35,20 @@
   <button data-t="progreso"><svg class="i"><use href="marca/iconos.svg#progreso"/></svg>Progreso</button>
   <button data-t="mas"><svg class="i"><use href="marca/iconos.svg#perfil"/></svg>Perfil</button>
 </div></nav>
-<script src="puntos.js?v=21"></script>
-<script src="mascota.js?v=21"></script>
-<script src="cuerpo.js?v=21"></script>
-<script src="ejercicios.js?v=21"></script>
-<script src="rangos.js?v=21"></script>
-<script src="companero.js?v=21"></script>
-<script src="resumen.js?v=21"></script>
-<script src="comparar.js?v=21"></script>
-<script src="pantallas.js?v=21"></script>
-<script src="entrada.js?v=21"></script>
-<script src="hoy.js?v=21"></script>
-<script src="progreso.js?v=21"></script>
-<script src="perfil.js?v=21"></script>
+<script src="puntos.js?v=23"></script>
+<script src="mascota.js?v=23"></script>
+<script src="cuerpo.js?v=23"></script>
+<script src="ejercicios.js?v=23"></script>
+<script src="rangos.js?v=23"></script>
+<script src="companero.js?v=23"></script>
+<script src="resumen.js?v=23"></script>
+<script src="comparar.js?v=23"></script>
+<script src="pantallas.js?v=23"></script>
+<script src="entrada.js?v=23"></script>
+<script src="hoy.js?v=23"></script>
+<script src="progreso.js?v=23"></script>
+<script src="perfil.js?v=23"></script>
+<script src="editor.js?v=23"></script>
 <script>
 'use strict';
 const avisarBicho = (ev, dato) => { try { window.bicho && window.bicho(ev, dato); } catch {} };
@@ -82,7 +84,7 @@ const PLANTILLAS = [
 // en /nueva/ (versión de prueba) se guarda aparte, partiendo de una copia: la app buena no se toca
 const PRUEBA = true, CLAVE = 'serie.prueba.vortice', RAIZ = '../'; // versión de prueba: datos aparte, la app buena (serie.v1) no se toca
 if (!localStorage.getItem(CLAVE)) { const otra = localStorage.getItem('serie.v2prueba') || localStorage.getItem('serie.v1'); if (otra) localStorage.setItem(CLAVE, otra); }
-const nuevo = () => ({ v:1, rutina: JSON.parse(JSON.stringify(RUTINA_VACIA)), regs: [], sesiones: [], activa: null, peso: [], hoyDia: null, saltados: {}, aj: { descanso: 180, inc: 2.5, barra: 20 } });
+const nuevo = () => ({ v:1, rutina: JSON.parse(JSON.stringify(RUTINA_VACIA)), regs: [], sesiones: [], activa: null, peso: [], hoyDia: null, saltados: {}, porEj: {}, aj: { descanso: 180, inc: 2.5, barra: 20, rir: false } });
 let D;
 try { D = JSON.parse(localStorage.getItem(CLAVE)) || nuevo(); } catch { D = nuevo(); }
 D = { ...nuevo(), ...D, aj: { ...nuevo().aj, ...(D.aj || {}) } };
@@ -127,7 +129,7 @@ function diaDeHoy() {
   const sem = semanaRut();
   if (sem) { const w = new Date(h + 'T12:00').getDay(); if (!cerrados.length && sem[w] && ids.has(sem[w])) return sem[w]; return proximoDiaSemana(cerrados.length ? 1 : 0)?.dia || o[0]; }
   if (cerrados.length) { const u = cerrados[cerrados.length - 1]; return o.includes(u) ? o[(o.indexOf(u) + 1) % o.length] : o[0]; }
-  const prev = D.regs.filter((r) => r.fecha < h && o.includes(r.dia));
+  const prev = D.regs.filter((r) => r.fecha < h && o.includes(r.dia) && hayEf(r));
   if (prev.length) { const i = o.indexOf(prev[prev.length - 1].dia); return o[(i + 1) % o.length]; }
   return o[0];
 }
@@ -136,23 +138,31 @@ const semanaRut = () => { const s = D.rutina.semana; return Array.isArray(s) && 
 const NOM_SEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 function proximoDiaSemana(desde = 1) { const sem = semanaRut(); if (!sem) return null; const ids = new Set(dias().map((d) => d.id)); const b = new Date(hoy() + 'T12:00'); for (let k = desde; k <= 7; k++) { const d = new Date(b); d.setDate(d.getDate() + k); const x = sem[d.getDay()]; if (x && ids.has(x)) return { dia: x, k, w: d.getDay() }; } return null; }
 const hoyDescanso = () => { const sem = semanaRut(), h = hoy(); if (!sem) return false; if (D.hoyDia && D.hoyDia.fecha === h) return false; if (D.regs.some((r) => r.fecha === h && r.series.length) || D.sesiones.some((x) => x.fecha === h)) return false; return !sem[new Date(h + 'T12:00').getDay()]; };
-const regsDe = (ej) => D.regs.filter((r) => r.ej === ej && r.series.length);
+// lo que cuenta de un ejercicio: sin calentamientos (ni los días en los que solo hubo calentamiento)
+const regsDe = (ej) => D.regs.filter((r) => r.ej === ej && hayEf(r)).map((r) => ({ ...r, series: efectivas(r) }));
 const ultima = (ej) => { const h = hoy(), d = diaDeHoy(); const p = regsDe(ej).filter((r) => r.fecha < h || (r.fecha === h && r.dia !== d)); return p.length ? p[p.length - 1] : null; };
 const regHoy = (ej) => { const h = hoy(), d = diaDeHoy(); return D.regs.find((r) => r.ej === ej && r.fecha === h && r.dia === d); };
 // Lo que toca hoy, a partir de tu serie más pesada de la última vez:
 //  · si llegaste al tope de reps del rango -> SUBE el peso (~5 %, a saltos de 2,5 kg; +1 kg si es mancuerna ligera)
 //    y las reps salen de tu 1RM estimado + 2 % (para que sea un poco más que la última vez);
 //  · si no llegaste -> mismo peso y +2 reps (sin pasar del tope).
-const subirPeso = (kg) => Math.round((kg < 10 ? kg + 1 : Math.max(kg + 2.5, Math.ceil(kg * 1.05 / 2.5) * 2.5)) * 100) / 100;
+const subirPeso = (kg, ej) => { const p = porEj(ej).paso; return Math.round((p ? kg + p : kg < 10 ? kg + 1 : Math.max(kg + 2.5, Math.ceil(kg * 1.05 / 2.5) * 2.5)) * 100) / 100; };
+// descanso y subida de peso propios de cada ejercicio (valen para todos los días)
+const DESCANSOS = [30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 210, 240, 270, 300], PASOS = [1, 2.5, 5];
+const mmss = (v) => `${Math.floor(v / 60)}:${pad(v % 60)}`;
+const porEj = (ej) => (D.porEj || {})[ej] || {};
+const descDe = (ej) => porEj(ej).desc || D.aj.descanso;
+function ponPorEj(ej, k, v) { const o = { ...porEj(ej) }; if (v) o[k] = v; else delete o[k]; D.porEj = { ...(D.porEj || {}) }; if (Object.keys(o).length) D.porEj[ej] = o; else delete D.porEj[ej]; guardar(); }
 function sugerir(e, u) {
   if (!u || !u.series.length) return null;
   const n = repsNums(e.reps), top = n.length ? Math.max(...n) : null, bajo = n.length ? Math.min(...n) : null;
-  const lista = u.series.filter((x) => !x.drop).length ? u.series.filter((x) => !x.drop) : u.series;
+  const lista = deFuerza(u); if (!lista.length) return null;
   const fuerza = (x) => (x.kg > 0 ? epley(x.kg, x.reps) : x.reps * 0.001); // tu mejor serie de la última vez (más fuerza)
   const best = lista.reduce((a, x) => (fuerza(x) > fuerza(a) ? x : a));
   if (best.kg <= 0) return { kg: 0, reps: best.reps + 2, subir: false };
-  if (top != null && best.reps >= top) {
-    const kg2 = subirPeso(best.kg), meta = epley(best.kg, best.reps) * 1.02;
+  // las repeticiones que te quedaban (RIR) cuentan para saber si ya llegas al tope; al fallo no quedaba ninguna
+  if (top != null && best.reps + (best.tipo === 'f' ? 0 : Math.min(best.rir || 0, 3)) >= top) {
+    const kg2 = subirPeso(best.kg, e.id), meta = epley(best.kg, best.reps) * 1.02;
     const r = Math.max(bajo ?? 1, Math.min(top, Math.floor(30 * (meta / kg2 - 1))));
     return { kg: kg2, reps: r, subir: true };
   }
@@ -174,7 +184,7 @@ function recalcularRecords() {
     const prev = (visto.get(r.ej) || []).filter((y) => y.fecha < r.fecha);
     // el mismo día no se repite récord con los mismos kilos y las mismas reps
     const hoyYa = new Set((visto.get(r.ej) || []).filter((y) => y.fecha === r.fecha).map((y) => y.kg + 'x' + y.reps));
-    for (const x of r.series) { const k = x.kg + 'x' + x.reps; if (!x.drop && !hoyYa.has(k) && esRecord(prev, x.kg, x.reps)) x.pr = true; else delete x.pr; hoyYa.add(k); }
+    for (const x of r.series) { const k = x.kg + 'x' + x.reps; if (!x.drop && !esCal(x) && !hoyYa.has(k) && esRecord(prev, x.kg, x.reps)) x.pr = true; else delete x.pr; if (!esCal(x)) hoyYa.add(k); }
     visto.set(r.ej, [...(visto.get(r.ej) || []), ...normales(r).map((x) => ({ kg: x.kg, reps: x.reps, fecha: r.fecha }))]);
   }
   for (const ss of D.sesiones) { const rs = D.regs.filter((r) => r.fecha === ss.fecha); ss.prs = [...new Set(rs.filter((r) => r.series.some((x) => x.pr)).map((r) => r.nombre))]; }
@@ -185,7 +195,7 @@ function mejor(ej, excluir) {
   for (const r of regsDe(ej)) r.series.forEach((s, i) => { if (s.drop || (excluir && r === excluir.reg && i === excluir.i)) return; const v = s.kg > 0 ? e1rm(s.kg, s.reps) + s.reps * 1e-5 : s.reps * 1e-3; if (v > m.e1) m = { e1: v, kg: s.kg, reps: s.reps, fecha: r.fecha }; });
   return m;
 }
-const volumen = (rs) => rs.reduce((a, r) => a + r.series.reduce((b, s) => b + s.kg * s.reps, 0), 0);
+const volumen = (rs) => rs.reduce((a, r) => a + efectivas(r).reduce((b, s) => b + s.kg * s.reps, 0), 0);
 
 // ================= navegación =================
 let pestana = 'entreno'; const borr = {}; // borradores de series sin confirmar
@@ -238,10 +248,10 @@ function aBienvenida() {
 }
 // ================= ENTRENO =================
 // "+ Serie" cuando ya están todas: añade una fila más pidiendo una serie extra
-const pendDrop = {};
+const pendDrop = {}, pendCal = {};
 D.extrasSer = Object.fromEntries(Object.entries(D.extrasSer || {}).filter(([k]) => k.startsWith(hoy())));
 const extrasO = () => (D.extrasSer ||= {});
-const seriesHoy = (e) => { const x = extrasO()[claveExtra(e.id)] || 0, hechas = (regHoy(e.id)?.series || []).filter((y) => !y.drop).length; return Math.max(1, e.series + x, hechas); };
+const seriesHoy = (e) => { const x = extrasO()[claveExtra(e.id)] || 0, hechas = (regHoy(e.id)?.series || []).filter((y) => !y.drop && !esCal(y)).length; return Math.max(1, e.series + x, hechas); };
 const ejsHoy = (dia) => { if (!dia) return []; const x = D.extraHoy && D.extraHoy.fecha === hoy() && D.extraHoy.dia === dia.id ? D.extraHoy.ejercicios : []; return [...dia.ejercicios, ...x.filter((y) => !dia.ejercicios.some((z) => z.id === y.id)).map((y) => ({ ...y, soloHoy: true }))]; };
 const claveExtra = (id) => `${hoy()}|${diaDeHoy()}|${id}`;
 function apuntarVacia(e) { const k = claveExtra(e.id); extrasO()[k] = (extrasO()[k] || 0) + 1; guardar(); }
@@ -268,7 +278,7 @@ $('#dmas').onclick = () => { fin += 15000; total += 15; guardaD(); tickD(); };
 $('#dfin').onclick = cerrarD;
 
 function siguiente(id) { const px = proximoDiaSemana(1); if (px) { const d = diaPorId(px.dia); return `${d.nombre} (${px.k === 1 ? 'mañana' : 'el ' + NOM_SEM[px.w]})`; } const o = D.rutina.orden?.length ? D.rutina.orden : dias().map((d) => d.id); const n = o[(o.indexOf(id) + 1) % o.length]; const d = diaPorId(n); return d ? d.nombre : n; }
-const fechasEntreno = () => [...new Set(D.regs.filter((r) => r.series.length).map((r) => r.fecha))].sort();
+const fechasEntreno = () => [...new Set(D.regs.filter(hayEf).map((r) => r.fecha))].sort();
 const semanaActual = () => { const l = lunes(hoy()); return fechasEntreno().filter((x) => x >= l).length; };
 
 // ================= RUTINAS POR ETAPAS =================
@@ -299,7 +309,7 @@ function detectarCortes(regs) {
 // la primera vez (o tras cargar datos) se reparten los entrenos en rutinas
 function asegurarEtapas(rehacerActual = false) {
   if (D.etapasV === 1) return;
-  D.etapas = []; const regs = D.regs.filter((r) => r.series.length), fs = fechasEntreno();
+  D.etapas = []; const regs = D.regs.filter(hayEf).map((r) => ({ ...r, series: efectivas(r) })), fs = fechasEntreno();
   let cortes = D.rutinaDesde && fs.some((x) => x < D.rutinaDesde) ? [D.rutinaDesde] : detectarCortes(regs);
   const lim = ['', ...cortes];
   for (let i = 0; i < cortes.length; i++) { const rs = regs.filter((r) => r.fecha >= lim[i] && r.fecha < cortes[i]); if (!rs.length) continue; D.etapas.push({ nombre: `Rutina ${D.etapas.length + 1}`, desde: rs[0].fecha, rutina: rutinaDeRegs(rs) }); }
@@ -330,7 +340,7 @@ function aplicarTema() {
 // ================= hoja inferior =================
 function abrirHoja(html, { volver = null, alta = false } = {}) {
   const h = $('#hoja'); h.innerHTML = `<div class="asa"></div><div class="h-cab">${volver ? `<button data-volver aria-label="Volver">${IC.atras}</button>` : '<span></span>'}<button data-cerrar aria-label="Cerrar">${IC.x}</button></div>` + html;
-  h.classList.toggle('alta', alta); h.style.transition = h.style.transform = $('#velo').style.transition = $('#velo').style.opacity = ''; $('#velo').classList.add('on'); h.classList.add('on'); h.scrollTop = 0;
+  H.guarda = null; h.classList.toggle('alta', alta); h.style.transition = h.style.transform = $('#velo').style.transition = $('#velo').style.opacity = ''; $('#velo').classList.add('on'); h.classList.add('on'); h.scrollTop = 0;
   h.querySelector('[data-cerrar]').onclick = cerrarHoja; const v = h.querySelector('[data-volver]'); if (v) v.onclick = volver;
 }
 // pregunta con la cara de la app (sustituye al cuadro del navegador). Se queda encima de la hoja que hubiera
@@ -341,7 +351,7 @@ function pregunta(titulo, texto = '', si = 'Sí', no = 'Cancelar') { return new 
 // un ejercicio se llama siempre como en tu rutina de ahora, aunque el entreno viejo lo guardara con otro nombre
 function nomEj(id, guardado) { for (const d of D.rutina?.dias || []) for (const e of d.ejercicios) if (e.id === id) return e.nombre; return guardado; }
 function cerrarHoja() { const h = $('#hoja'), estaba = h.classList.contains('on'); $('#velo').classList.remove('on'); h.classList.remove('on'); if (h.contains(document.activeElement)) document.activeElement.blur(); if (estaba) { colocarOrbe(); } }
-$('#velo').onclick = cerrarHoja;
+$('#velo').onclick = () => (H.guarda || cerrarHoja)(); // el editor pregunta antes de perder cambios
 // respuesta al apoyar el dedo: el :active del móvil espera a saber si vas a desplazar
 { let ult; const suelta = () => { if (ult) ult.classList.remove('pulsado'); ult = null; };
   addEventListener('pointerdown', (e) => { suelta(); ult = e.target.closest && e.target.closest('button:not(:disabled),a[href],summary,label.btn'); if (ult) ult.classList.add('pulsado'); }, { passive: true });
@@ -352,7 +362,7 @@ $('#velo').onclick = cerrarHoja;
   const limpia = () => { h.style.transition = h.style.transform = velo.style.transition = velo.style.opacity = ''; };
   const coge = () => { clearTimeout(tFin); h.style.transition = velo.style.transition = 'none'; h.classList.add('on'); velo.classList.add('on'); g.mia = true; pon(g.base); };
   function empieza(x, y, t, el) {
-    if (g || getComputedStyle(h).visibility !== 'visible') return;
+    if (g || H.guarda || getComputedStyle(h).visibility !== 'visible') return;
     const base = Math.max(0, new DOMMatrixReadOnly(getComputedStyle(h).transform).m42);
     g = { x0: x, y0: y, base, pos: base, mia: false, asa: !!el.closest('.asa, .h-cab') && !el.closest('button'), pts: [[y, t]] };
     for (let n = el; n && n !== h; n = n.parentElement) if (n.scrollTop > 0) g.dentro = true; // lo de dentro aún tiene que subir
@@ -446,23 +456,24 @@ function analisis(rg = null) {
 /* Progreso (pestañas, calendario, semanas) está en progreso.js */
 function hojaEjercicio(id, nombre, volver = null) {
   const rk = rangoEj(id);
-  const rs = regsDe(id); const m = mejor(id); const sr = serieE1(id);
+  const rs = regsDe(id), todas = D.regs.filter((r) => r.ej === id && r.series.length); const m = mejor(id); const sr = serieE1(id);
   const maxKg = rs.length ? Math.max(...rs.flatMap((r) => r.series.map((s) => s.kg))) : 0;
   const pct = [100, 95, 90, 85, 80, 75, 70];
   abrirHoja(`<div class="eyebrow">${nombreGrupo(grupoDe(id, nombre))}, ${EQUIPO[equipoDe(id, nombre)].toLowerCase()}</div><h1 style="margin-bottom:14px">${esc(nombre)}</h1>${rk ? `<div class="card" style="margin-bottom:12px"><b style="color:${RANGOS[rk.i].ac};font-size:20px">${RANGOS[rk.i].n}</b>${reglaRango(rk)}<p class="texto">Nivel ${NIVEL[rk.i].toLowerCase()} para lo que pesas.${rk.falta ? ` Para ${RANGOS[rk.i + 1].n}, ${rk.falta}.` : ''}</p></div>` : ''}
    ${rs.length ? `<div class="kpis"><div class="card kpi"><div class="v">${f(m.e1, 0)}<small> kg</small></div><div class="l">Máximo estimado</div></div><div class="card kpi"><div class="v">${f(maxKg)}<small> kg</small></div><div class="l">Más peso</div></div><div class="card kpi"><div class="v">${new Set(rs.map((r) => r.fecha)).size}</div><div class="l">Sesiones</div></div></div>
    <h2>Máximo estimado, sesión a sesión</h2><div class="card">${sr.length >= 2 ? linea(sr) : `<p class="texto">Con dos sesiones ya sale la gráfica.</p>`}</div>
-   <h2>Tu tabla de cargas</h2><div class="card"><table class="tabla">${pct.map((p) => `<tr><td>${p} %${p === 100 ? ' · 1 rep' : ''}</td><td>${f(Math.round(m.e1 * p / 100 / 1.25) * 1.25)} kg</td></tr>`).join('')}</table></div>
-   <h2>Sesiones</h2><div class="lista">${[...rs].reverse().slice(0, 30).map((r) => `<div class="item"><div class="c"><b>${fCorta(r.fecha)}</b><small class="num">${r.series.map((s) => `${s.drop ? '↓ ' : ''}${f(s.kg)}×${s.reps}${s.pr ? ICO('record', 'pr-i') : ''}`).join('  ')}</small></div><div class="d">${f(Math.max(...deFuerza(r).map((s) => e1rm(s.kg, s.reps))), 0)}<small>máx. est.</small></div><button class="x" data-qses="${r.fecha}" aria-label="Quitar la sesión del ${fCorta(r.fecha)}">${IC.x}</button></div>`).join('')}</div><p class="texto" style="margin:10px 4px 0;font-size:14px">¿Una sesión no vale (otra máquina, otra polea)? Quítala con la × y deja de contar.</p>`
+   <h2>Tu tabla de cargas</h2><div class="card"><table class="tabla">${pct.map((p) => `<tr><td>${p} %${p === 100 ? ' · 1 rep' : ''}</td><td>${f(Math.round(m.e1 * p / 100 / 1.25) * 1.25)} kg</td></tr>`).join('')}</table></div>` : ''}
+   ${todas.length ? `<h2>Sesiones</h2><div class="lista">${[...todas].reverse().slice(0, 30).map((r) => `<div class="item"><div class="c"><b>${fCorta(r.fecha)}</b><small class="num">${r.series.map(serieHTML).join('  ')}</small></div><div class="d">${hayEf(r) ? f(Math.max(...deFuerza(r).map((s) => e1rm(s.kg, s.reps))), 0) : '–'}<small>máx. est.</small></div><button class="x" data-qses="${r.fecha}" aria-label="Quitar la sesión del ${fCorta(r.fecha)}">${IC.x}</button></div>`).join('')}</div><p class="texto" style="margin:10px 4px 0;font-size:14px">¿Una sesión no vale (otra máquina, otra polea)? Quítala con la × y deja de contar.</p>`
    : `<p class="texto">Todavía no has apuntado este ejercicio.</p>`}`, { volver });
   document.querySelectorAll('[data-qses]').forEach((b) => b.onclick = async () => { if (!await pregunta(`¿Quitar la sesión del ${fCorta(b.dataset.qses)}?`, `${nombre} dejará de contar ese día en tu progreso y tus récords.`, 'Quitar')) return; D.regs = D.regs.filter((r) => !(r.ej === id && r.fecha === b.dataset.qses)); recalcularRecords(); guardar(); pintar(); hojaEjercicio(id, nombre, volver); });
 }
 function hojaSesion(fecha, volver = null) {
   const rs = D.regs.filter((r) => r.fecha === fecha && r.series.length); const s = D.sesiones.find((x) => x.fecha === fecha), did = s?.dia || rs[0]?.dia;
   abrirHoja(`<div class="eyebrow">${esc(new Date(fecha + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }))}</div><h1 style="margin-bottom:4px">${esc(nombreDia(did, fecha))}</h1>
-   <p class="texto" style="margin-bottom:14px">${plur(rs.length, 'ejercicio')} · ${plur(nSeries(rs), 'serie')}${rs.some((r) => r.series.some((x) => x.pr)) ? ' · con récord' : ''}</p>
-   <div class="lista">${rs.map((r) => { const vs = r.series.filter((x) => x.kg > 0); return `<button class="item" data-ejd="${esc(r.ej)}" data-nom="${esc(nomEj(r.ej, r.nombre))}"><div class="c"><b>${esc(nomEj(r.ej, r.nombre))}</b><small class="num">${r.series.map((x) => `${x.drop ? '↓ ' : ''}${f(x.kg)}×${x.reps}${x.pr ? ICO('record', 'pr-i') : ''}`).join('  ')}</small></div>${vs.length ? `<div class="d">${f(Math.max(...vs.map((x) => e1rm(x.kg, x.reps))), 0)}<small>máx. est.</small></div>` : ''}</button>`; }).join('')}</div>
-   <div style="margin-top:16px"><button class="btn peligro" id="borrarSes">Borrar este entreno</button></div>`, { volver });
+   <p class="texto" style="margin-bottom:14px">${plur(rs.filter(hayEf).length, 'ejercicio')} · ${plur(nSeries(rs), 'serie')}${rs.some((r) => r.series.some((x) => x.pr)) ? ' · con récord' : ''}</p>
+   <div class="lista">${rs.map((r) => { const vs = efectivas(r).filter((x) => x.kg > 0); return `<button class="item" data-ejd="${esc(r.ej)}" data-nom="${esc(nomEj(r.ej, r.nombre))}"><div class="c"><b>${esc(nomEj(r.ej, r.nombre))}</b><small class="num">${r.series.map(serieHTML).join('  ')}</small></div>${vs.length ? `<div class="d">${f(Math.max(...vs.map((x) => e1rm(x.kg, x.reps))), 0)}<small>máx. est.</small></div>` : ''}</button>`; }).join('')}</div>
+   <div class="stack" style="margin-top:16px"><button class="btn hueco" id="editarSes">Editar</button><button class="btn peligro" id="borrarSes">Borrar este entreno</button></div>`, { volver });
+  $('#editarSes').onclick = () => editarEntreno(fecha, () => hojaSesion(fecha, volver), volver);
   document.querySelectorAll('#hoja [data-ejd]').forEach((b) => b.onclick = () => hojaEjercicio(b.dataset.ejd, b.dataset.nom, () => hojaSesion(fecha, volver)));
   $('#borrarSes').onclick = async () => { if (!await pregunta('¿Borrar este entreno?', 'Se borran también sus series.', 'Borrar')) return; D.regs = D.regs.filter((r) => r.fecha !== fecha); D.sesiones = D.sesiones.filter((x) => x.fecha !== fecha); guardar(); cerrarHoja(); pintar(); };
 }
@@ -556,7 +567,7 @@ function fechaDeTexto(q) {
   if (ds >= 0 && /(hice|entrene|que tal|el )/.test(n)) { const d = new Date(h); do d.setDate(d.getDate() - 1); while (d.getDay() !== ds); return fechaDe(d); }
   return null;
 }
-const listaSeries = (r) => r.series.map((x) => `${x.drop ? 'bajada a ' : ''}${x.kg > 0 ? f(x.kg) + '×' : ''}${x.reps}${x.pr ? ' (récord)' : ''}`).join(' · ');
+const listaSeries = (r) => r.series.map((x) => `${x.drop ? 'bajada a ' : ''}${x.kg > 0 ? f(x.kg) + '×' : ''}${x.reps}${esCal(x) ? ' (calentamiento)' : x.tipo === 'f' ? ' (al fallo)' : ''}${x.pr ? ' (récord)' : ''}`).join(' · ');
 function resumenDia(fecha) {
   const rs = D.regs.filter((r) => r.fecha === fecha && r.series.length);
   const nf = new Date(fecha + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -891,7 +902,7 @@ function unirRegs(archivo, movil) {
 }
 function unirSesiones(archivo, movil, regs) {
   const m = new Map(archivo.map((x) => [x.fecha, x])); for (const x of movil) m.set(x.fecha, { ...x, ...(m.get(x.fecha) || {}) });
-  const n = {}; for (const r of regs) n[r.fecha] = (n[r.fecha] || 0) + r.series.length;
+  const n = {}; for (const r of regs) n[r.fecha] = (n[r.fecha] || 0) + efectivas(r).length;
   return [...m.values()].map((x) => n[x.fecha] ? { ...x, series: n[x.fecha] } : x).sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 async function cargarCodigo(cod, manual = false) {
@@ -935,6 +946,8 @@ aplicarTema(); matchMedia('(prefers-color-scheme: dark)').addEventListener('chan
 if (!D.etapaVista) revisarEtapa(true);
 pintar(); entrada(); presentarRango(); delete D.rangoPend; setTimeout(() => tio.cargar().catch(() => {}), 800);
 sigueDescanso();
+// que el móvil no borre los datos si le falta sitio
+try { navigator.storage?.persist?.().catch(() => {}); } catch {}
 // sin conexión: este service worker solo manda en vortice/. Lo nuevo entra al volver a abrir, nunca a mitad de un entreno.
 if ('serviceWorker' in navigator && location.protocol !== 'file:') { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {}); navigator.serviceWorker.ready.then((r) => r.active?.postMessage('repasa')).catch(() => {}); }
 </script>

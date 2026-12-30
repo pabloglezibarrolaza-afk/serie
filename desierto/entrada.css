@@ -40,7 +40,7 @@ body.en-entrada{overflow:hidden}
 :root:not([data-tema]) .b-tema .sol,:root[data-tema=claro] .b-tema .luna{display:block}
 @media (prefers-color-scheme:light){:root[data-tema=sistema] .b-tema .luna{display:block}}@media (prefers-color-scheme:dark){:root[data-tema=sistema] .b-tema .sol{display:block}}
 .hv-top{display:flex;align-items:center;justify-content:space-between}
-.chat-nada{text-align:center;padding:24px 20px}
+.chat-nada{text-align:center}
 .i-ej{width:min(340px,86vw);margin:auto;text-align:left}.i-ej input{color:var(--tx);opacity:1;-webkit-text-fill-color:var(--tx)}
 .pt-intro{padding:0;background:var(--bg)}
 .en-listo .v-mascot{width:62px;flex:none}

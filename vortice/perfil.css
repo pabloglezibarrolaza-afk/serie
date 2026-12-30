@@ -81,8 +81,11 @@ svg.i.arriba{transform:rotate(90deg)}svg.i.abajo{transform:rotate(-90deg)}
 /* ---------- Chat ---------- */
 .chat-cab{display:flex;align-items:center;gap:10px;text-align:left}
 .chat-cab .volver{position:static;flex:none}
-.chat-cab .chat-figura{width:48px;height:56px;margin:0;border-radius:var(--r1);flex:none;padding-top:4px}
-.chat-cab .chat-figura .orbe{width:34px;margin:0 auto}
+/* la escultura entera, de frente: grande cuando aún no hay mensajes, pequeña arriba en cuanto los hay */
+.chat-cab .chat-figura{width:62px;height:82px;margin:0;border-radius:var(--r1);flex:none;padding-top:5px}
+.chat-cab .chat-figura .orbe{width:54px;margin:0 auto}
+.chat-vista.sin-msg .chat-figura{display:none}
+.chat-nada{margin:auto;padding:8px 20px}.chat-nada .v-mascot.grande{width:min(200px,24dvh,56vw);margin:0 auto 14px}
 .chat-tit{min-width:0}.chat-tit h1{font-size:17px;line-height:1.2;letter-spacing:-.01em}
 .chat-sug{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 0}
 .chat-sug button{min-height:44px;max-width:100%;padding:6px 12px;border-radius:var(--r1);border:1px solid var(--linea);background:var(--sup);font-size:14px;font-weight:600;color:var(--ac-letra);text-align:left;line-height:1.25}

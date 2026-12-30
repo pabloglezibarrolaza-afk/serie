@@ -51,16 +51,12 @@ button.card.pg-prox{margin-top:var(--e3);text-align:left}.pg-prox .pg-barra{marg
 .pg-logro .cifra{font-size:13px}.pg-logro.si .cifra{color:var(--ac-letra)}
 .pg-logro .pg-barra{width:100%;height:4px;margin-top:auto}
 /* medallón: la misma piedra, se distingue por el marco (nivel) y la cifra */
-.pg-medalla{position:relative;flex:none;display:grid;place-items:center;width:68px;height:68px;border-radius:50%;margin-bottom:8px;border:1px solid var(--linea)}
-.pg-medalla img{width:58px;height:58px;object-fit:contain}
-.pg-medalla.n2{box-shadow:0 0 0 2px var(--sup),0 0 0 3px var(--linea)}
-.pg-medalla.n3{border-width:4px}
-.pg-medalla.n0{border-style:dashed}
-.si .pg-medalla{border-color:var(--ac-lin)}.si .pg-medalla.n2{box-shadow:0 0 0 2px var(--sup),0 0 0 3px var(--ac-lin)}
-.no .pg-medalla img{opacity:.4}
+.pg-medalla{position:relative;flex:none;display:grid;place-items:center;width:84px;height:84px;margin-bottom:14px}
+.pg-medalla img{width:100%;height:100%;object-fit:contain}
+.no .pg-medalla img{opacity:.45;filter:grayscale(1)}
 .pg-medalla em{position:absolute;bottom:-9px;left:50%;translate:-50% 0;white-space:nowrap;font-style:normal;font-size:11.5px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;background:var(--sup2);border:1px solid var(--linea);color:var(--tx);font-variant-numeric:tabular-nums}
 .si .pg-medalla em{background:var(--ac);border-color:var(--ac-lin);color:var(--ac-tx)}
-.pg-medalla.grande{width:88px;height:88px}.pg-medalla.grande img{width:76px;height:76px}
+.pg-medalla.grande{width:112px;height:112px}
 .lg .pg-medalla{margin:0 auto 14px}
 .pg-ficha{display:flex;flex-direction:column;align-items:center;gap:var(--e2);padding:var(--e5) var(--e4) var(--e4);border-radius:var(--r3);background:var(--sup);text-align:center;color:var(--tx)}
 #hoja .pg-ficha h1{font-size:22px;margin:var(--e2) 0 0}.pg-ficha p{color:var(--tx2);font-size:14px}
@@ -68,7 +64,7 @@ button.card.pg-prox{margin-top:var(--e3);text-align:left}.pg-prox .pg-barra{marg
 @media (max-width:370px){.pg-tabs{gap:4px}.pg-tabs button{font-size:13px}.pg-rejilla{gap:6px}.pg-logro{padding-inline:3px}.pg-logro b{font-size:12px}}
 /* logros más prietos: que las 21 quepan en unas tres pantallas */
 .pg-rejilla~h2,.pg-chips.tres~h2{margin:var(--e4) 4px var(--e2)}
-.pg-logro{gap:4px;padding:10px 6px}.pg-logro .pg-medalla{width:60px;height:60px}.pg-logro .pg-medalla img{width:52px;height:52px}
+.pg-logro{gap:4px;padding:10px 6px}.pg-logro .pg-medalla{width:80px;height:80px}
 .pg-chips.tres{margin:var(--e3) 0 0}
 
 .pg-rejilla.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -81,3 +77,5 @@ button.card.pg-prox{margin-top:var(--e3);text-align:left}.pg-prox .pg-barra{marg
 #hoja .arco path{stroke-dasharray:1;animation:arco .6s .12s cubic-bezier(.2,.8,.25,1) both}
 @keyframes arco{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){#hoja .arco path{animation:none}}
+
+@media (max-width:370px){.pg-logro .pg-medalla{width:70px;height:70px}}

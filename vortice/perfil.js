@@ -57,7 +57,7 @@ function compararFormas(k) {
   const par = [e, k].sort((a, b) => a - b), p = document.createElement('div'); p.className = 'pantalla pf-cmp nicho';
   p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Comparar');
   p.innerHTML = `<div class="pf-cmp-cab"><button class="pf-atras" aria-label="Volver">${IC.atras}</button><b>Comparar</b><span></span></div>
-    <div class="pf-cmp-par">${par.map((n) => `<button data-una aria-label="Ver ${NIVELES_M[n - 1]} en grande">${mascHTML(n)}<b>${NIVELES_M[n - 1]}</b><small>${n === e ? 'Ahora' : `Nivel ${n}`}</small></button>`).join('')}</div>
+    <div class="pf-cmp-par">${par.map((n) => `<button data-una aria-label="Ver ${NIVELES_M[n - 1]} en grande">${mascHTML(n, '', 'real')}<b>${NIVELES_M[n - 1]}</b><small>${n === e ? 'Ahora' : `Nivel ${n}`}</small></button>`).join('')}</div>
     <p>${textoForma(k)}</p><small class="pf-pista">Toca una para ampliarla</small>`;
   document.body.append(p);
   p.querySelector('.pf-atras').onclick = () => p.remove();
@@ -85,7 +85,7 @@ function aMas() {
 HOJAS.ajustes = () => {
   const pc = pesoCorporal(), aj = (k, tt, s) => `<button class="item" data-aj2="${k}"><div class="c"><b>${tt}</b>${s ? `<small>${s}</small>` : ''}</div>${IC.sigue}</button>`;
   return `<h1>Ajustes</h1><h2>Tú</h2><div class="lista">${aj('nombre', 'Nombre de usuario', D.quien ? esc(D.quien) : 'Sin poner')}${aj('cuerpo', 'Peso y sexo', pc ? `${f(pc)} kg${D.sexo ? '' : ', falta el sexo'}` : 'Sin poner')}${aj('fuerza', 'Tu fuerza comparada', 'Lo que levantas para lo que pesas')}</div>
-  <h2>La app</h2><div class="lista">${aj('descanso', 'Descanso entre series', D.aj.descanso ? `${Math.floor(D.aj.descanso / 60)}:${pad(D.aj.descanso % 60)} min` : 'Sin temporizador')}${aj('tema', 'Claro u oscuro', TEMAS[D.aj.tema || 'oscuro'])}${aj('avisos', 'Avisos', 'Notification' in window && Notification.permission === 'granted' ? 'Activados' : 'Apagados')}</div>
+  <h2>La app</h2><div class="lista">${aj('descanso', 'Descanso entre series', D.aj.descanso ? `${Math.floor(D.aj.descanso / 60)}:${pad(D.aj.descanso % 60)} min` : 'Sin temporizador')}<button class="item" data-rir role="switch" aria-checked="${!!D.aj.rir}"><div class="c"><b>Repeticiones en reserva</b><small>Al marcar una serie, apunta cuántas te quedaban</small></div><span class="sw" aria-hidden="true"></span></button>${aj('tema', 'Claro u oscuro', TEMAS[D.aj.tema || 'oscuro'])}${aj('avisos', 'Avisos', 'Notification' in window && Notification.permission === 'granted' ? 'Activados' : 'Apagados')}</div>
   <h2>Tus entrenos</h2><div class="lista">${aj('copia', 'Copia de seguridad', 'Viven solo en este móvil')}${aj('importar', 'Importar notas o Excel')}${aj('enlace', 'Cargar un enlace')}</div><h2>Herramientas</h2><div class="lista">${aj('calc', 'Calculadoras', 'Tu máximo y los discos por lado')}${aj('instalar', 'Instalarla en el móvil')}${aj('guia', 'Cómo funciona')}<a class="item" href="index.html"><div class="c"><b>Ver la portada</b></div>${IC.sigue}</a></div><button class="btn peligro" id="reset" style="margin-top:14px">Borrar todo y empezar de cero</button>`;
 };
 HOJAS.nombre = () => `<h1>Nombre de usuario</h1><p class="texto sangria">Sale al abrir la app y en tu perfil. Se guarda en este móvil, sin cuenta ni correo.</p><input class="ent" id="ajNom" maxlength="24" autocomplete="nickname" aria-label="Nombre de usuario" value="${esc(D.quien || '')}"><button class="btn pri" id="ajNomOk" style="margin-top:12px">Guardar</button>`;
@@ -141,7 +141,7 @@ function vRutina() {
   let cuerpo;
   if (!d) {
     const px = rutW != null ? siguienteDesde(rutW) : null;
-    cuerpo = `<section class="card rut-desc"><div class="rut-desc-t"><div><p class="sub">${titulo}</p><h2>Descanso</h2>${px ? `<p class="texto">Después toca <b>${esc(px.d.nombre)}</b>, ${px.k === 1 && rutW === hw ? 'mañana' : 'el ' + NOM_SEM[px.w]}.</p>` : '<p class="texto">No hay ningún día con sesión puesta.</p>'}</div><span class="rut-desc-m nicho" aria-hidden="true">${mascHTML()}</span></div>
+    cuerpo = `<section class="card rut-desc"><div class="rut-desc-t"><div><p class="sub">${titulo}</p><h2>Descanso</h2>${px ? `<p class="texto">Después toca <b>${esc(px.d.nombre)}</b>, ${px.k === 1 && rutW === hw ? 'mañana' : 'el ' + NOM_SEM[px.w]}.</p>` : '<p class="texto">No hay ningún día con sesión puesta.</p>'}</div><span class="rut-desc-m nicho" aria-hidden="true">${mascHTML(mascEtapa(), '', true)}</span></div>
       <button class="btn pri" id="rutAsignar">Asignar sesión</button></section>`;
   } else {
     const otros = sinMusculo(d), n = d.ejercicios.length;
@@ -269,9 +269,9 @@ function respuestaExtra(n) {
 function vBicho() {
   D.chat = D.chat || [];
   if (/^(Buenas|Hola)?,? ?soy /i.test(D.chat[0]?.txt || '')) D.chat.shift(); // el saludo de versiones de antes
-  return `<div class="chat-vista">
+  return `<div class="chat-vista ${D.chat.length ? '' : 'sin-msg'}">
     <div class="chat-cab"><button class="volver" id="chatVolver" aria-label="Volver">${IC.atras}</button><span class="chat-figura nicho" aria-hidden="true"><span class="orbe"></span></span><div class="chat-tit"><h1>Preguntar</h1><p class="chat-est" id="chatEst" role="status">${iaPendiente ? 'Pensando…' : ''}</p></div></div>
-    <div class="chat-lista" id="chatLista">${D.chat.length ? D.chat.slice(-80).map(burbujaChat).join('') : '<p class="texto chat-nada">Contesta con lo que tienes apuntado: qué toca, qué peso poner o cómo vas.</p>'}${iaPendiente ? ESCR : ''}</div>
+    <div class="chat-lista" id="chatLista">${D.chat.length ? D.chat.slice(-80).map(burbujaChat).join('') : `<div class="chat-nada">${mascHTML(mascEtapa(), 'grande', true)}<p class="texto">Pregunta qué toca, qué peso poner o cómo vas.</p></div>`}${iaPendiente ? ESCR : ''}</div>
     <div class="chat-sug" id="chatSug">${sugerencias().map((s) => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>
     <form class="chat-caja" id="chatForm" autocomplete="off"><input id="chatIn" aria-label="Escribe tu pregunta" placeholder="Escribe tu pregunta" enterkeyhint="send"><button aria-label="Enviar">${ICO('atras', 'sube-i')}</button></form>
   </div>`;
@@ -292,7 +292,7 @@ function respuestaBicho(t, a) {
 /* rapida: las preguntas sugeridas se contestan al momento con lo apuntado, sin IA */
 function enviarChat(v, rapida) {
   if (iaPendiente) { toast('Espera, que aún estoy con lo de antes'); return false; }
-  $('.chat-nada')?.remove(); anadirMsg('yo', v); D.ultHablado = Date.now(); calmarBicho(false);
+  $('.chat-nada')?.remove(); $('.chat-vista')?.classList.remove('sin-msg'); anadirMsg('yo', v); D.ultHablado = Date.now(); calmarBicho(false);
   contesta(v, rapida); return true;
 }
 function contesta(v, rapida) {

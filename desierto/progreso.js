@@ -13,7 +13,7 @@ function rangoPer() {
   const a = sumaDias(lunes(hoy()), -7 * (+progPer - 1));
   return { a: re && re.a > a ? re.a : a, b: re ? re.b : '9999' };
 }
-const regsEn = (rg) => D.regs.filter((r) => r.series.length && enRango(r.fecha, rg));
+const regsEn = (rg) => D.regs.filter((r) => hayEf(r) && enRango(r.fecha, rg));
 const nRecords = (rs) => rs.reduce((a, r) => a + r.series.filter((x) => x.pr).length, 0);
 // semanas cumplidas / semanas que cuentan (la de ahora solo cuenta si ya está cumplida)
 function semanasPer(rg) {
@@ -49,7 +49,7 @@ function vResumen() {
   }
   const silex = `<button class="card pg-silex nicho" data-pg="silex">${mascHTML()}<span class="c"><b>${NIVELES_M[mascEtapa() - 1]}</b><small>${textoFalta()}</small>${pgBarra(avanceNivel())}</span></button>`;
   return `${cab}${cuerpo}${silex}
-  ${rec ? `<button class="card pg-rec" data-ejh="${esc(rec.r.ej)}" data-nom="${esc(nomEj(rec.r.ej, rec.r.nombre))}"><span class="pg-med nicho rec"><img src="marca/insignias/record.webp" alt="">${ARCO}</span><span class="c"><small>Último récord, ${fCorta(rec.r.fecha)}</small><b>${esc(nomEj(rec.r.ej, rec.r.nombre))} · ${marca(rec.x)}</b></span></button>` : ''}
+  ${rec ? `<button class="card pg-rec" data-ejh="${esc(rec.r.ej)}" data-nom="${esc(nomEj(rec.r.ej, rec.r.nombre))}"><span class="pg-med nicho rec"><img src="marca/chapas/pr25.webp" alt="">${ARCO}</span><span class="c"><small>Último récord, ${fCorta(rec.r.fecha)}</small><b>${esc(nomEj(rec.r.ej, rec.r.nombre))} · ${marca(rec.x)}</b></span></button>` : ''}
   ${prox ? `<button class="card pg-prox" data-pg="logros"><small>Próximo logro</small><b>${esc(prox.l.t)}</b>${pgBarra(prox.p)}<span class="cifra">${prox.txt}</span></button>` : ''}`;
 }
 function hojaPeriodo() {
@@ -138,7 +138,7 @@ function nombreDia(id, fecha) {
   const d = diaPorId(id), desde = D.rutinaDesde || '';
   if (d && (!fecha || !desde || fecha >= desde)) return d.nombre;
   if (D.diasViejos && D.diasViejos[id] && fecha && fecha < desde) return D.diasViejos[id];
-  if (fecha) { const c = {}; D.regs.filter((r) => r.fecha === fecha).forEach((r) => { const g = grupoDe(r.ej, r.nombre); if (g !== 'otro') c[g] = (c[g] || 0) + r.series.length; }); const top = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([g]) => nombreGrupo(g).toLowerCase()); if (top.length) return (top.join(' y ')).replace(/^./, (x) => x.toUpperCase()); }
+  if (fecha) { const c = {}; D.regs.filter((r) => r.fecha === fecha).forEach((r) => { const g = grupoDe(r.ej, r.nombre); if (g !== 'otro') c[g] = (c[g] || 0) + efectivas(r).length; }); const top = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([g]) => nombreGrupo(g).toLowerCase()); if (top.length) return (top.join(' y ')).replace(/^./, (x) => x.toUpperCase()); }
   return d ? d.nombre : 'Entreno';
 }
 const etiquetaCorta = (id, fecha) => { const nom = nombreDia(id, fecha); if (!nom) return ''; const n = nom.replace(/\s+y\s+[^\d]+/i, ' ').replace(/\s+/g, ' ').trim(); const p = n.split(' '); return (p[0].slice(0, 6) + (p.length > 1 && /^(\d+|[A-Z])$/i.test(p[p.length - 1]) ? ' ' + p[p.length - 1] : '')).trim(); };
@@ -147,7 +147,7 @@ const mesVisto = () => { if (calMes) return calMes; const fs = fechasEntreno().f
 const moverMes = (k) => { const [y, m] = mesVisto().split('-').map(Number), d = new Date(y, m - 1 + k, 1); calMes = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; pintar(); };
 function vCalendario() {
   const mes = mesVisto(), [y, m] = mes.split('-').map(Number), primero = new Date(y, m - 1, 1), nDias = new Date(y, m, 0).getDate();
-  const porFecha = new Map(); for (const r of D.regs) if (r.series.length && r.fecha.startsWith(mes) && enRango(r.fecha, rangoProg())) { const x = porFecha.get(r.fecha) || { dia: r.dia, pr: false }; x.pr = x.pr || r.series.some((z) => z.pr); porFecha.set(r.fecha, x); }
+  const porFecha = new Map(); for (const r of D.regs) if (hayEf(r) && r.fecha.startsWith(mes) && enRango(r.fecha, rangoProg())) { const x = porFecha.get(r.fecha) || { dia: r.dia, pr: false }; x.pr = x.pr || r.series.some((z) => z.pr); porFecha.set(r.fecha, x); }
   const hueco = (primero.getDay() + 6) % 7, h = hoy(), celdas = [];
   for (let i = 0; i < hueco; i++) celdas.push('<span></span>');
   for (let d = 1; d <= nDias; d++) { const fe = `${mes}-${pad(d)}`, x = porFecha.get(fe);
@@ -172,7 +172,7 @@ function datosSemana() {
   // cada ejercicio de la semana contra la última vez que lo hiciste ANTES de esta semana
   const mejorDe = (lista) => { let m = null; for (const r of lista) for (const x of deFuerza(r)) { if (!(x.kg > 0)) continue; const v = e1rm(x.kg, x.reps); if (!m || v > m.v || (v === m.v && (x.kg > m.kg || (x.kg === m.kg && x.reps > m.reps)))) m = { v, kg: x.kg, reps: x.reps, fecha: r.fecha }; } return m; };
   const comp = [...new Set(rs.map((r) => r.ej))].map((id) => { const deSem = rs.filter((r) => r.ej === id), ahora = mejorDe(deSem), nombre = nomEj(id, deSem.at(-1).nombre);
-    const antes = D.regs.filter((r) => r.ej === id && r.series.length && r.fecha < l0).sort((a, b) => a.fecha.localeCompare(b.fecha)), ult = antes.length ? antes.at(-1).fecha : null;
+    const antes = D.regs.filter((r) => r.ej === id && hayEf(r) && r.fecha < l0).sort((a, b) => a.fecha.localeCompare(b.fecha)), ult = antes.length ? antes.at(-1).fecha : null;
     const prev = ult ? mejorDe(antes.filter((r) => r.fecha === ult)) : null;
     return { id, nombre, ahora, prev, sube: ahora && prev ? (ahora.v / prev.v - 1) * 100 : null, series: nSeries(deSem), grupo: grupoDe(id, nombre) }; });
   const con = comp.filter((c) => c.sube != null), media = con.length ? con.reduce((a, c) => a + c.sube, 0) / con.length : null;
@@ -210,9 +210,10 @@ function vOchoSemanas() {
 function vHistorial() {
   const l = listaDias();
   const rut = etapas().length > 1 ? `<div class="pg-per"><span>${nomEtapa() ? esc(nomEtapa()) : 'Todas las rutinas'}</span><button class="pg-link" data-pg="periodo">Cambiar ${IC.sigue}</button></div>` : '';
-  if (!l.length) return `${rut}<div class="card pg-nada"><p>${nomEtapa() ? `Todavía no has entrenado con ${esc(nomEtapa())}.` : 'Aún no hay entrenos apuntados.'}</p></div>`;
+  const nuevoE = '<button class="btn hueco pg-nuevo" data-pg="nuevo">Añadir entreno</button>';
+  if (!l.length) return `${rut}${nuevoE}<div class="card pg-nada"><p>${nomEtapa() ? `Todavía no has entrenado con ${esc(nomEtapa())}.` : 'Aún no hay entrenos apuntados.'}</p></div>`;
   const res = tarjetasResumen(true);
-  return `${rut}${vCalendario()}
+  return `${rut}${nuevoE}${vCalendario()}
   <h2>Entrenos</h2><div class="lista">${l.slice(0, 4).map(itemDia).join('')}${l.length > 4 ? `<button class="pg-mas" data-pg="entrenos">Ver los ${l.length} entrenos</button>` : ''}</div>
   <h2>Tu semana</h2>${vSemana()}
   <h2>Últimas 8 semanas</h2>${vOchoSemanas()}
@@ -231,7 +232,7 @@ function aProgreso() {
   const quieto = () => { const y = window.scrollY; pintar(); window.scrollTo(0, y); };
   en('[data-tm]', (b) => { progTiempo = b.dataset.tm; pintar(); window.scrollTo(0, 0); });
   const ACC = { silex: () => { pestana = 'mas'; pintar(); window.scrollTo(0, 0); }, periodo: hojaPeriodo, todo: () => { progPer = 'todo'; pintar(); }, fuerza: () => { progTiempo = 'fuerza'; pintar(); window.scrollTo(0, 0); }, logros: irLogros,
-    comparar: hojaComparar, saltos: hojaSaltos, rutinas: hojaPorRutina, viaje: hojaViaje, entrenos: hojaEntrenos, semana: hojaSemana };
+    comparar: hojaComparar, saltos: hojaSaltos, rutinas: hojaPorRutina, viaje: hojaViaje, entrenos: hojaEntrenos, semana: hojaSemana, nuevo: hojaNuevoEntreno };
   const atarPg = () => en('[data-pg]', (b) => b.dataset.pg === 'ejs' ? hojaEjercicios() : ACC[b.dataset.pg]());
   atarPg(); atarEjs();
   const q = $('#pgQ'); if (q) q.oninput = () => { progBusca = q.value; $('#pgEjs').innerHTML = listaEjs(false); atarPg(); atarEjs(); };
@@ -275,7 +276,7 @@ const LOGROS = [
 ];
 // ya no son objetivo; quien los consiguió los sigue viendo en «Anteriores»
 const RETIRADOS = { peso: ['A la báscula', 'primer-ciclo'], madruga: ['Madrugador', 'constancia'], diarec: ['Día de récords', 'record'], cumplidor: ['Cumplidor', 'avance'], kg100: ['Tres cifras', 'avance'], kg200: ['Doscientos', 'avance'], f50: ['+50 % más fuerte', 'progresion'], doble: ['El doble', 'progresion'], todo: ['Todo sube', 'progresion'] };
-const insigniaDe = (l) => `marca/insignias/${l.fam}.webp`;
+const insigniaDe = (l) => `marca/chapas/${l.id}.webp`;
 const logrosHechos = () => LOGROS.filter((l) => (D.logros || {})[l.id]).length;
 // días en los que terminaste un entreno con todas las series de la rutina de esa fecha
 function diasCompletos() {
@@ -285,7 +286,7 @@ function diasCompletos() {
     const rut = e ? e.rutina : D.rutina; if (!rut || rut.derivada) continue; // una rutina reconstruida del historial no dice qué tocaba
     const plan = (rut.dias || []).find((d) => d.id === ss.dia); if (!plan || !plan.ejercicios.length) continue;
     const rs = D.regs.filter((r) => r.fecha === ss.fecha && r.dia === ss.dia);
-    if (plan.ejercicios.every((x) => rs.filter((r) => r.ej === x.id).reduce((a, r) => a + r.series.filter((y) => !y.drop).length, 0) >= (+x.series || 1))) out.add(ss.fecha);
+    if (plan.ejercicios.every((x) => rs.filter((r) => r.ej === x.id).reduce((a, r) => a + normales(r).length, 0) >= (+x.series || 1))) out.add(ss.fecha);
   }
   return out.size;
 }
@@ -301,7 +302,7 @@ function statsLogros() {
   let viva = 0; for (let l = lunes(hoy()), k = 0; k < 600; k++, l = sumaDias(l, -7)) { if ((porSem.get(l) || 0) >= obj) viva++; else if (k) break; }
   let prs = 0; const prDia = new Map(), grupos = new Set(), planes = new Set();
   const propios = new Set(D.plantilla ? [] : etapas().flatMap((e) => (e.rutina?.dias || []).map((d) => d.id))); let plan = 0;
-  for (const r of D.regs) { if (!r.series.length) continue; planes.add(r.dia); if (propios.has(r.dia)) plan = 1;
+  for (const r of D.regs) { if (!hayEf(r)) continue; planes.add(r.dia); if (propios.has(r.dia)) plan = 1;
     const n = r.series.filter((x) => x.pr).length; if (!n) continue; prs += n;
     if (!prDia.has(r.fecha)) prDia.set(r.fecha, new Set()); prDia.get(r.fecha).add(r.ej);
     const g = grupoDe(r.ej, r.nombre); if (g !== 'otro') grupos.add(g); }
@@ -317,7 +318,7 @@ function fecharLogros() {
   const todo = D.regs, ses = D.sesiones;
   try { for (const fe of fechasEntrenoDe(todo)) { D.regs = todo.filter((r) => r.fecha <= fe); D.sesiones = ses.filter((x) => x.fecha <= fe); const s = statsLogros(); for (const l of faltan) if (D.logros[l.id] === '-' && l.ok(s)) D.logros[l.id] = fe; if (faltan.every((l) => D.logros[l.id] !== '-')) break; } } finally { D.regs = todo; D.sesiones = ses; }
 }
-const fechasEntrenoDe = (regs) => [...new Set(regs.filter((r) => r.series.length).map((r) => r.fecha))].sort();
+const fechasEntrenoDe = (regs) => [...new Set(regs.filter(hayEf).map((r) => r.fecha))].sort();
 /* devuelve los logros nuevos; se enseñan grandes al terminar el entreno, nunca en medio */
 function revisarLogros(silencio = false) {
   asegurarEtapas(); D.logros = D.logros || {}; // cada entreno, contra la rutina de su fecha

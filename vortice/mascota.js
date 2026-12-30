@@ -9,7 +9,7 @@ const ETAPAS_M = [{ puntos: 0 }, { puntos: 10 }, { puntos: 25 }, { puntos: 50 },
 /* función pura: nivel que corresponde a unos datos.
    puntos = entrenos + 2 × semanas con el objetivo cumplido + récords ÷ 10 (sin decimales) */
 function etapaMascota(D, hoyS = new Date().toISOString().slice(0, 10)) {
-  const obj = (D.rutina && D.rutina.objetivo) || 4, fechas = [...new Set(D.regs.filter((r) => r.series.length).map((r) => r.fecha))].sort();
+  const obj = (D.rutina && D.rutina.objetivo) || 4, fechas = [...new Set(D.regs.filter((r) => r.series.some((s) => s.tipo !== 'c')).map((r) => r.fecha))].sort();
   const porSem = new Map();
   for (const f of fechas) { const d = new Date(f + 'T12:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const k = d.getTime(); porSem.set(k, (porSem.get(k) || 0) + 1); }
   const semanas = [...porSem.values()].filter((n) => n >= obj).length;
@@ -40,21 +40,24 @@ function avanceNivel() {
 const anilloNivel = (p = avanceNivel()) => `<svg class="anillo" viewBox="0 0 100 100" aria-hidden="true"><circle class="pista" cx="50" cy="50" r="47"/>${p > 0 ? `<circle class="hecho" cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="${(100 * p).toFixed(1)} 100" transform="rotate(-90 50 50)"/>` : ''}</svg>`;
 
 /* ---------- dibujo (componente .v-mascot de marca.css) ---------- */
-const mascSrc = (e) => `marca/mascota/${ARCHIVOS_M[e - 1]}.webp`;
+// dos vistas de la misma escultura: de lado (Hoy, niveles, entrada) y de frente (Perfil, chat, comparar, celebraciones)
+const mascSrc = (e, frente = false) => `marca/mascota/${frente ? 'frente/' : ''}${ARCHIVOS_M[e - 1]}.webp`;
 const mascAlt = (e) => `Tu escultura, nivel ${NIVELES_M[e - 1]}`;
-const escalaM = (e) => (0.88 + (e - 1) * 0.02).toFixed(2);
-function mascHTML(etapa = mascEtapa(), cls = '') {
-  return `<span class="v-mascot ${cls}" style="--v-level-scale:${escalaM(etapa)}"><span class="v-mascot__shadow" aria-hidden="true"></span><span class="v-mascot__figure"><img src="${mascSrc(etapa)}" alt="${mascAlt(etapa)}" draggable="false" decoding="async"></span></span>`;
+// de frente se nota más el salto; en Comparar («real»), la altura de verdad de cada nivel
+const ESC_FRENTE = [.8, .84, .87, .9, .94, .97, 1], ESC_REAL = [.64, .7, .76, .82, .89, .94, 1];
+const escalaM = (e, frente = false) => (frente === 'real' ? ESC_REAL[e - 1] : frente ? ESC_FRENTE[e - 1] : 0.88 + (e - 1) * 0.02).toFixed(2);
+function mascHTML(etapa = mascEtapa(), cls = '', frente = false) {
+  return `<span class="v-mascot ${cls}" style="--v-level-scale:${escalaM(etapa, frente)}"><span class="v-mascot__shadow" aria-hidden="true"></span><span class="v-mascot__figure"><img src="${mascSrc(etapa, frente)}" alt="${mascAlt(etapa)}" draggable="false" decoding="async"></span></span>`;
 }
 
 function crearMascota() {
   const t = document.createElement('template'); t.innerHTML = mascHTML(1, 'viva');
   const cv = t.content.firstChild, img = cv.querySelector('img');
-  let base = 'esfera', puesta = 0; // la escultura no se mueve: es una imagen fija
-  function pinta() { const e = mascEtapa(); if (e !== puesta) { puesta = e; img.src = mascSrc(e); img.alt = mascAlt(e); cv.style.setProperty('--v-level-scale', escalaM(e)); } }
+  let base = 'esfera', puesta = 0, frente = false; // la escultura no se mueve: es una imagen fija
+  function pinta() { const e = mascEtapa(); if (e !== puesta) { puesta = e; img.src = mascSrc(e, frente); img.alt = mascAlt(e); cv.style.setProperty('--v-level-scale', escalaM(e, frente)); } }
   return {
     cv, get base() { return base; },
-    montar(el) { if (!el) return; if (cv.parentNode !== el) el.append(cv); pinta(); },
+    montar(el) { if (!el) return; if (cv.parentNode !== el) el.append(cv); const fr = !!el.closest('.pf-hero,.chat-vista'); if (fr !== frente) { frente = fr; puesta = 0; } pinta(); },
     forma(k) { if (k === 'corona') return; base = k === 'rayo' ? 'esfera' : k; pinta(); },
     golpe() {}, salta() {}, revienta() {}, cara() {}, enfado() {}, mirar() {}, rango() { pinta(); }, frac() {}, color() { puesta = 0; pinta(); },
   };

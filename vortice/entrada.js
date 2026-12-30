@@ -49,7 +49,7 @@ function entrada(soloNombre) {
 function celebraRecord(cifra, detalle, ejercicio, grande, rect) {
   document.querySelector('.rec-f')?.remove(); $('#toast').classList.remove('on');
   const el = document.createElement('div'); el.className = `rec-f nicho ${grande ? 'gr' : ''}`; el.setAttribute('role', 'status');
-  el.innerHTML = `<span class="rf-m">${mascHTML()}</span><span class="rf-t"><small>${grande ? 'Récord de peso' : 'Récord'}</small><b>${esc(cifra)}</b><span>${esc(detalle)}</span></span><img class="rf-i" src="marca/insignias/record.webp" alt="">`;
+  el.innerHTML = `<span class="rf-m">${mascHTML()}</span><span class="rf-t"><small>${grande ? 'Récord de peso' : 'Récord'}</small><b>${esc(cifra)}</b><span>${esc(detalle)}</span></span><img class="rf-i" src="marca/chapas/pr25.webp" alt="">`;
   document.body.append(el);
   if (rect) esquirlas.lanza(rect.left + 24, rect.top + rect.height / 2, grande ? 26 : 14, .9);
   setTimeout(() => { if (!el.isConnected) return; const r = el.getBoundingClientRect(); esquirlas.lanza(r.left + 60, r.top + r.height * .55, grande ? 60 : 28, grande ? 1.5 : 1.1); }, 260);

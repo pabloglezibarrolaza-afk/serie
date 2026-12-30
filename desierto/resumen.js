@@ -4,7 +4,7 @@
 const NOM_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const nomPeriodo = (p) => p.length === 4 ? p : NOM_MES[+p.slice(5) - 1];
 function datosResumen(p) {
-  const rs = D.regs.filter((r) => r.series.length && r.fecha.startsWith(p)), fechas = [...new Set(rs.map((r) => r.fecha))].sort(); if (!fechas.length) return null;
+  const rs = D.regs.filter((r) => hayEf(r) && r.fecha.startsWith(p)), fechas = [...new Set(rs.map((r) => r.fecha))].sort(); if (!fechas.length) return null;
   const set = new Set(fechas), series = nSeries(rs), mus = {}, ej = new Map(), sem = Array(7).fill(0);
   for (const r of rs) { const g = grupoDe(r.ej, r.nombre); mus[g] = (mus[g] || 0) + normales(r).length; const e = ej.get(r.ej) || { n: 0 }; e.n += normales(r).length; e.nombre = nomEj(r.ej, r.nombre); ej.set(r.ej, e); }
   fechas.forEach((x) => sem[(new Date(x + 'T12:00').getDay() + 6) % 7]++);
@@ -36,7 +36,7 @@ function _calendario(S) {
 const _pila = (n, on) => `<div class="r-pila ${on ? 'on' : ''}">${'<i></i>'.repeat(n)}</div>`;
 function paginasResumen(S, R) {
   const an = S.p.length === 4, ri = Math.max(0, D.rangoVisto || 0), P = [], nom = an ? S.p : nomPeriodo(S.p), dia = S.sem.indexOf(Math.max(...S.sem));
-  P.push({ a: `<div class="g">${an ? 'Este ha sido tu año' : `Así ha ido ${nom}`}</div>`, m: mascHTML(mascEtapa(), 'grande'), b: `<p><b>${plur(S.fechas.length, 'entreno')}</b> y <b>${plur(S.series, 'serie')}</b>.${an && S.p === hoy().slice(0, 4) && hoy().slice(5) < '12-31' ? ' Y aún no ha terminado.' : ''}</p>` });
+  P.push({ a: `<div class="g">${an ? 'Este ha sido tu año' : `Así ha ido ${nom}`}</div>`, m: mascHTML(mascEtapa(), 'grande', true), b: `<p><b>${plur(S.fechas.length, 'entreno')}</b> y <b>${plur(S.series, 'serie')}</b>.${an && S.p === hoy().slice(0, 4) && hoy().slice(5) < '12-31' ? ' Y aún no ha terminado.' : ''}</p>` });
   P.push({ a: `<div class="g">${S.racha > 1 ? `${S.racha} semanas seguidas viniendo` : 'Cada bloque, un día que fuiste'}</div>`, m: _calendario(S), b: `<p>${S.racha > 1 ? (an ? 'En todas entrenaste al menos un día. ' : 'En todas viniste al menos un día. ') : ''}Tu día es el <b>${['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'][dia]}</b>: ${S.sem[dia]} de tus ${plur(S.fechas.length, 'entreno')}.</p>` });
   if (S.mo.length) P.push({ a: `<div class="g">Lo tuyo: ${nombreGrupo(S.mo[0][0]).toLowerCase()}</div>`, m: _barras(S.mo.map(([g, n]) => [nombreGrupo(g), n])), b: '<p>Series por músculo.</p>' });
   if (an && S.ej.length >= 3) P.push({ a: '<div class="g">Los que más has repetido</div>', m: _barras(S.ej.slice(0, 5).map((e) => [e.nombre, e.n])), b: '<p>Series de cada ejercicio.</p>' });

@@ -3,11 +3,19 @@
 'use strict';
 const H = { vista: '', p: 0, sost: null, tSost: 0, borrListo: false, toque: {}, ultima: '', todoPlan: '' };
 
-const hechasDe = (e) => (regHoy(e.id)?.series || []).filter((x) => !x.drop).length; // las bajadas no cuentan como serie
+/* calentamiento (tipo 'c'): se ve en el entreno y en el historial y no cuenta en nada. Al fallo (tipo 'f'): cuenta como normal */
+const esCal = (x) => x.tipo === 'c';
+const efectivas = (r) => r.series.filter((x) => !esCal(x)); // sin calentamientos; las bajadas sí (suman kilos)
+const hayEf = (r) => r.series.some((x) => !esCal(x)); // un ejercicio con solo calentamientos no está hecho
+const calDelante = (r) => { let n = 0; while (r && n < r.series.length && esCal(r.series[n])) n++; return n; };
+const hechasDe = (e) => (regHoy(e.id)?.series || []).filter((x) => !x.drop && !esCal(x)).length; // ni bajadas ni calentamientos cuentan como serie
 const estaHecho = (e) => hechasDe(e) >= seriesHoy(e);
-const txtSeries = (l) => l.map((x, i) => (i ? (x.drop ? ' ↓ ' : ' · ') : '') + (x.kg > 0 ? `${f(x.kg)}×${x.reps}` : `${x.reps} reps`)).join('');
+const txtSeries = (l) => l.map((x, i) => (i ? (x.drop ? ' ↓ ' : ' · ') : '') + (esCal(x) ? 'C ' : '') + (x.kg > 0 ? `${f(x.kg)}×${x.reps}` : `${x.reps} reps`) + (x.tipo === 'f' ? ' F' : '')).join('');
+const textoRir = (v) => (v >= 3 ? '3+' : String(v));
+/* una serie en el historial */
+const serieHTML = (x) => `<span class="ser${esCal(x) ? ' cal' : ''}">${esCal(x) ? 'C ' : x.drop ? '↓ ' : ''}${f(x.kg)}×${x.reps}${x.tipo === 'f' ? ' F' : ''}${x.pr ? ICO('record', 'pr-i') : ''}${x.rir != null && !x.tipo ? ` <i>RIR ${textoRir(x.rir)}</i>` : ''}</span>`;
 /* las bajadas de peso solo suman kilos: ni series, ni récords, ni fuerza (salvo que no haya otra cosa ese día) */
-const normales = (r) => r.series.filter((x) => !x.drop), deFuerza = (r) => { const n = normales(r); return n.length ? n : r.series; }, nSeries = (rs) => rs.reduce((a, r) => a + normales(r).length, 0);
+const normales = (r) => r.series.filter((x) => !x.drop && !esCal(x)), deFuerza = (r) => { const n = normales(r); return n.length ? n : efectivas(r); }, nSeries = (rs) => rs.reduce((a, r) => a + normales(r).length, 0);
 const rango_ = (r) => String(r).replace(/\s*-\s*/g, '–');
 const musculoDe = (e) => nombreGrupo(grupoDe(e.id, e.nombre));
 const diaLargo = (fe) => new Date(fe + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
@@ -25,9 +33,9 @@ function cuentaDia(dia) {
 /* ---------- lo escrito sin confirmar sobrevive a cambiar de pestaña o recargar ---------- */
 function borrRestaura() {
   if (H.borrListo) return; H.borrListo = true; const b = D.borr;
-  if (b && b.fecha === hoy()) { Object.assign(borr, b.v || {}); Object.assign(pendDrop, b.drop || {}); }
+  if (b && b.fecha === hoy()) { Object.assign(borr, b.v || {}); Object.assign(pendDrop, b.drop || {}); Object.assign(pendCal, b.cal || {}); }
 }
-function borrGuarda() { D.borr = { fecha: hoy(), v: borr, drop: pendDrop }; guardar(); }
+function borrGuarda() { D.borr = { fecha: hoy(), v: borr, drop: pendDrop, cal: pendCal }; guardar(); }
 
 /* ================= HOY ================= */
 function vEntreno() {
@@ -143,8 +151,8 @@ function vEntrenando() {
   return `<div class="en"><header class="en-cab"><div class="f1"><button class="en-atras" id="enAtras" aria-label="Volver a Hoy">${IC.atras}</button><h1>${esc(dia.nombre)}</h1>${a.sinReloj ? '' : '<span id="crono" class="cifra">0:00</span>'}${botonChat()}</div>
       <div class="en-av" role="progressbar" aria-label="Avance del entreno" aria-valuemin="0" aria-valuemax="${c.prev}" aria-valuenow="${c.hechas}"><i data-p="${p}" style="transform:scaleX(${H.p})"></i></div>
       <div class="f2"><span>${c.hechas} de ${plur(c.prev, 'serie')} · ${c.ejOk}/${plur(c.ejTot, 'ejercicio')}</span><button class="hoy-enlace" id="terminar">${c.hechas ? 'Terminar' : 'Cancelar'}</button></div></header>
-    ${todoHecho ? '<div class="card en-listo nicho">' + mascHTML() + '<b>Todo hecho</b><button class="btn pri" id="guardarEnt">Guardar entreno</button></div>' : ''}${cuerpo}
-    <div class="stack en-pie">${c.hechas && !todoHecho ? '<button class="btn hueco" id="guardarEnt">Guardar entreno</button>' : ''}<button class="btn hueco" id="ejHoy">Añadir ejercicio</button>
+    ${todoHecho ? '<div class="card en-listo nicho">' + mascHTML() + '<b>Todo hecho</b><button class="btn pri" id="guardarEnt">Guardar</button></div>' : ''}${cuerpo}
+    <div class="stack en-pie">${c.hechas && !todoHecho ? '<button class="btn hueco" id="guardarEnt">Guardar</button>' : ''}<button class="btn hueco" id="ejHoy">Añadir ejercicio</button>
     ${c.hechas ? '' : '<button class="hoy-enlace centro" data-cambiar>Cambiar de entreno</button>'}</div></div>`;
 }
 function filaEj(e, salt) {
@@ -152,40 +160,124 @@ function filaEj(e, salt) {
   const sub = salt ? 'Saltado. Toca para recuperarlo' : ok ? txtSeries(r.series) : n ? `${n} de ${t} series · ${txtSeries(r.series)}` : `${plur(t, 'serie')} · ${esc(rango_(e.reps))} reps`;
   return `<button class="en-fila ${ok ? 'hecho' : ''} ${salt ? 'salt' : ''}" data-abrir="${esc(e.id)}"><span class="c"><b>${esc(e.nombre)}</b><small class="num">${sub}</small></span>${pr ? ICO('record', 'pr-i') : ''}${ok ? `<span class="est">${IC.check}</span>` : IC.sigue}</button>`;
 }
+/* qué filas tiene la tarjeta: hechas, calentamientos pendientes, bajadas pendientes y previstas */
+function filasDe(e) {
+  const r = regHoy(e.id), hechas = r ? r.series : [], b = borr[e.id] || (borr[e.id] = {}), pd = pendDrop[e.id] || 0;
+  const norm = hechas.filter((x) => !x.drop && !esCal(x)), quedan = Math.max(0, e.series - norm.length);
+  let total = hechas.length + pd + quedan;
+  for (let i = hechas.length + pd; i < total; i++) if (b[i]?.tipo === 'c') total++; // una prevista pasada a calentamiento no gasta serie
+  return { r, hechas, norm, pd, quedan, total, pc: pendCal[e.id] || 0, lead: calDelante(r) };
+}
+/* calentamiento: la mitad del peso de trabajo, a saltos de 2,5, y 10 reps */
+function kilosCal(e, norm, s, u) {
+  const trabajo = norm.length ? norm[norm.length - 1].kg : s ? s.kg : u ? Math.max(0, ...u.series.map((x) => x.kg)) : 0;
+  return trabajo > 0 ? f(Math.round(trabajo * .5 / 2.5) * 2.5) : equipoDe(e.id, e.nombre) === 'c' ? '0' : '';
+}
 /* lo que se propone en cada fila: se ve claro en el campo, pero solo cuenta al tocar el ✓ */
 function tarjeta(e) {
-  const u = ultima(e.id), s = sugerir(e, u), r = regHoy(e.id), hechas = r ? r.series : [], b = borr[e.id] || (borr[e.id] = {}), pd = pendDrop[e.id] || 0;
-  const norm = hechas.filter((x) => !x.drop), quedan = Math.max(0, e.series - norm.length), total = hechas.length + pd + quedan;
+  const u = ultima(e.id), s = sugerir(e, u), { r, hechas, norm, pd, total, pc, lead } = filasDe(e), b = borr[e.id];
   const corporal = equipoDe(e.id, e.nombre) === 'c', marca = (kg, reps) => (kg > 0 ? `${f(kg)} × ${reps}` : `${reps} reps`);
   let out = `<div class="card ej ${norm.length >= e.series ? 'lista-ok' : ''} ${e.toca ? 'toca' : ''}" data-ej="${esc(e.id)}">
    <div class="ej-h"><div><h3>${esc(e.nombre)}</h3><div class="meta">${plur(e.series, 'serie')} · ${esc(rango_(e.reps))} repeticiones${e.soloHoy ? ' <span class="etq">Solo hoy</span>' : ''}</div></div><span class="cuenta ${norm.length >= e.series ? 'hecho' : ''}">${norm.length}/${e.series}</span></div>
    ${u ? `<button class="obj" data-porque="${esc(e.id)}"><span><small>Última vez, ${fCorta(u.fecha)}</small><b class="ant">${txtSeries(u.series)}</b></span>${s ? `<span class="hoyt"><small>Objetivo sugerido</small><b>${marca(s.kg, s.reps)}</b></span>` : ''}</button>` : `<p class="nota">${corporal ? 'Primera vez. Pon las reps que te salgan.' : 'Primera vez. Elige un peso con el que llegues justo a las reps.'}</p>`}
    ${e.notas ? `<div class="nota">${esc(e.notas)}</div>` : ''}<div class="series">`;
+  const fila = (key, { h, drop, tipo, num_, kg, reps, sig }) => {
+    const et = h && h.pr ? ICO('record') + (tipo === 'f' ? '<em>F</em>' : '') : drop ? '↓' : tipo === 'c' ? 'C' : tipo === 'f' ? 'F' : num_;
+    const num = drop ? `<span class="n">${et}</span>` : `<button class="n" data-tipo="${key}" aria-label="Serie ${tipo === 'c' ? 'de calentamiento' : tipo === 'f' ? 'al fallo' : num_}: cambiar tipo">${et}</button>`;
+    const n1 = String(key)[0] === 'c' ? 'calentamiento' : `serie ${+key + 1}`;
+    return `<div class="fila ${h ? 'hecha' : sig ? 'sig' : ''} ${h && h.pr ? 'pr' : ''} ${tipo === 'c' ? 'cal' : ''}" data-i="${key}" data-n="${drop ? '↓' : tipo === 'c' ? 'C' : tipo === 'f' ? 'F' : num_}" ${tipo ? `data-t="${tipo}"` : ''} ${drop ? 'data-drop="1"' : ''}>${num}
+      <div class="campo"><input inputmode="decimal" autocomplete="off" data-c="kg" aria-label="Kilos, ${n1}" value="${esc(h ? f(h.kg) : b[key]?.kg ?? kg)}" placeholder="–" ${h ? 'readonly tabindex="-1"' : ''}><span>kg</span></div>
+      <div class="campo"><input inputmode="numeric" autocomplete="off" data-c="reps" aria-label="Repeticiones, ${n1}" value="${esc(h ? h.reps : b[key]?.reps ?? reps)}" placeholder="–" ${h ? 'readonly tabindex="-1"' : ''}><span>reps</span></div>
+      <button class="ok" data-ok="${key}" aria-label="${h ? 'Deshacer serie' : 'Serie hecha'}">${IC.check}</button></div>`;
+  };
+  const calientes = () => { for (let k = 0; k < pc; k++) out += fila('c' + k, { tipo: 'c', kg: kilosCal(e, norm, s, u), reps: 10, sig: !k }); };
+  let cuentaN = norm.length, cales = 0;
   for (let i = 0; i < total; i++) { // hechas, luego las bajadas pendientes y luego las series que faltan
-    const h = hechas[i], drop = h ? !!h.drop : i < hechas.length + pd;
-    const ult = drop ? hechas[hechas.length - 1] : norm[norm.length - 1], ant = u && u.series[Math.min(i, u.series.length - 1)];
-    const num_ = h ? hechas.slice(0, i + 1).filter((x) => !x.drop).length : norm.length + i - hechas.length - pd + 1;
+    if (i === lead) calientes();
+    const h = hechas[i], drop = h ? !!h.drop : i < hechas.length + pd, tipo = h ? h.tipo : drop ? undefined : b[i]?.tipo;
+    const ef = hechas.filter((x) => !esCal(x)), ult = drop ? ef[ef.length - 1] : norm[norm.length - 1], ant = u && u.series[Math.min(i - cales, u.series.length - 1)];
+    let num_ = 0;
+    if (h) num_ = hechas.slice(0, i + 1).filter((x) => !x.drop && !esCal(x)).length;
+    else if (!drop && tipo !== 'c') num_ = ++cuentaN;
     let kg = '', reps = '';
-    if (!h) {
+    if (!h && tipo === 'c') { kg = kilosCal(e, norm, s, u); reps = 10; }
+    else if (!h) {
       kg = ult ? f(drop ? Math.max(0, Math.round(ult.kg * .8 / 2.5) * 2.5) : ult.kg) : s ? f(s.kg) : ant ? f(ant.kg) : corporal ? '0' : '';
       reps = s ? s.reps : ant ? ant.reps : (repsNums(e.reps)[0] || '');
     }
-    out += `<div class="fila ${h ? 'hecha' : i === hechas.length ? 'sig' : ''} ${h && h.pr ? 'pr' : ''}" data-i="${i}" data-n="${drop ? '↓' : num_}" ${drop ? 'data-drop="1"' : ''}><span class="n">${h && h.pr ? ICO('record') : drop ? '↓' : num_}</span>
-      <div class="campo"><input inputmode="decimal" autocomplete="off" data-c="kg" aria-label="Kilos, serie ${i + 1}" value="${esc(h ? f(h.kg) : b[i]?.kg ?? kg)}" placeholder="–" ${h ? 'readonly tabindex="-1"' : ''}><span>kg</span></div>
-      <div class="campo"><input inputmode="numeric" autocomplete="off" data-c="reps" aria-label="Repeticiones, serie ${i + 1}" value="${esc(h ? h.reps : b[i]?.reps ?? reps)}" placeholder="–" ${h ? 'readonly tabindex="-1"' : ''}><span>reps</span></div>
-      <button class="ok" data-ok="${i}" aria-label="${h ? 'Deshacer serie' : 'Serie hecha'}">${IC.check}</button></div>`;
+    out += fila(i, { h, drop, tipo, num_, kg, reps, sig: !pc && i === hechas.length });
+    if (tipo === 'c') cales++;
+    if (h && D.aj.rir && H.rir && H.rir.ej === e.id && H.rir.s === h) { out += rirHTML(h); }
   }
-  return out + `</div><div class="acciones"><button data-menos ${pd || (e.series > 1 && quedan) ? '' : 'disabled'} aria-label="Quitar una serie">− Serie</button><button data-mas aria-label="Añadir una serie">+ Serie</button>${e.drop ? '<button data-bajada>Bajada de peso</button>' : ''}<button data-otros aria-label="Más opciones">Más</button></div></div>`;
+  if (total === lead) calientes();
+  return out + `</div><div class="acciones"><button data-menos ${pd || pc || (e.series > 1 && filasDe(e).quedan) ? '' : 'disabled'} aria-label="Quitar una serie">− Serie</button><button data-mas aria-label="Añadir una serie">+ Serie</button>${e.drop ? '<button data-bajada>Bajada de peso</button>' : ''}<button data-otros aria-label="Más opciones">Más</button></div></div>`;
 }
+/* repeticiones en reserva: aparece debajo de la serie recién marcada; se puede ignorar */
+function rirHTML(s) {
+  const entra = H.rirNuevo; H.rirNuevo = false;
+  return `<div class="rir ${entra ? 'entra' : ''}" role="group" aria-label="Repeticiones en reserva"><span aria-hidden="true">RIR</span>${[0, 1, 2, 3].map((v) => `<button data-rv="${v}" class="${s.rir === v ? 'on' : ''}" aria-pressed="${s.rir === v}" aria-label="Me quedaban ${textoRir(v)}">${textoRir(v)}</button>`).join('')}</div>`;
+}
+function eligeRir(v) {
+  const s = H.rir && H.rir.s; if (!s) return;
+  if (s.rir === v) delete s.rir; else s.rir = v;
+  guardar(); vibrar(6);
+  document.querySelectorAll('#app .rir button').forEach((x) => { const on = s.rir === +x.dataset.rv; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+  if (H.sigue) { clearTimeout(H.tSost); H.tSost = setTimeout(H.sigue, 250); } // lo que esperaba a que contestaras
+}
+/* tocar el número: normal, calentamiento o al fallo */
+const cierraTipo = () => document.querySelectorAll('.tmenu').forEach((x) => x.remove());
+function menuTipo(fila, actual, ops, elegir) {
+  const ya = fila.querySelector('.tmenu'); cierraTipo(); if (ya) return;
+  const m = document.createElement('div'); m.className = 'tmenu'; m.setAttribute('role', 'menu');
+  m.innerHTML = ops.map(([k, t]) => `<button role="menuitemradio" aria-checked="${k === actual}" class="${k === actual ? 'on' : ''}" data-tp="${k}">${t}</button>`).join('');
+  fila.append(m);
+  m.onclick = (ev) => { const b = ev.target.closest('[data-tp]'); if (!b) return; ev.stopPropagation(); cierraTipo(); vibrar(6); elegir(b.dataset.tp); };
+}
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.tmenu, [data-tipo]')) cierraTipo(); }, true);
+const OPS_TIPO = [['n', 'Normal'], ['c', 'Calentamiento'], ['f', 'Al fallo']];
+/* los récords de hoy de un ejercicio, otra vez (una repetida puede pasar a ser el récord) */
+function remarcar(id, r) {
+  const prev = regsDe(id).filter((x) => x.fecha < hoy()).flatMap(normales), vistas = new Set();
+  for (const x of r.series) { const k = x.kg + 'x' + x.reps; if (!x.drop && !esCal(x) && !vistas.has(k) && esRecord(prev, x.kg, x.reps)) x.pr = true; else delete x.pr; if (!esCal(x)) vistas.add(k); }
+}
+/* mueve lo escrito en las filas cuando entra o sale una serie por delante */
+function correBorr(id, desde, k) {
+  const b = borr[id] || {}, ks = Object.keys(b).filter((x) => /^\d+$/.test(x) && +x >= desde).map(Number).sort((x, y) => (k > 0 ? y - x : x - y));
+  for (const i of ks) { b[i + k] = b[i]; delete b[i]; }
+}
+function quitaCal(id, k) {
+  const b = borr[id] || {}, n = pendCal[id] || 0; if (!n) return;
+  for (let i = k; i < n - 1; i++) { if (b['c' + (i + 1)]) b['c' + i] = b['c' + (i + 1)]; else delete b['c' + i]; }
+  delete b['c' + (n - 1)]; pendCal[id] = n - 1;
+}
+function ponTipo(e, key, t) {
+  const id = e.id, r = regHoy(id), b = borr[id] || (borr[id] = {});
+  if (String(key)[0] === 'c') { if (t === 'x') quitaCal(id, +key.slice(1)); else return; }
+  else if (r && r.series[key]) {
+    const s = r.series[key];
+    if (t === 'n') delete s.tipo; else s.tipo = t;
+    if (t !== 'n') delete s.rir;
+    if (t === 'c' && s.sup) { delete s.sup; D.objSuperados = Math.max(0, (D.objSuperados || 0) - 1); }
+    if (H.rir && H.rir.s === s && t !== 'n') H.rir = null;
+    remarcar(id, r);
+  } else {
+    const o = b[key] || (b[key] = {});
+    if (t === 'n') delete o.tipo; else o.tipo = t;
+  }
+  if (activaHoy()) D.activa.abierto = id;
+  borrGuarda(); pintar(); ajusta();
+}
+/* serie de calentamiento delante, sin gastar una de las previstas */
+function calentamiento(id) { pendCal[id] = (pendCal[id] || 0) + 1; if (activaHoy()) D.activa.abierto = id; borrGuarda(); }
 /* «Más»: lo que no hace falta en cada serie */
 const enRutina = (id) => { const d = diaPorId(diaDeHoy()); return d.ejercicios.find((x) => x.id === id) || (D.extraHoy?.ejercicios || []).find((x) => x.id === id); };
 function bajada(e) { if (!hechasDe(e)) { toast('Primero haz la serie y luego la bajada'); return false; } pendDrop[e.id] = (pendDrop[e.id] || 0) + 1; cerrarD(); borrGuarda(); return true; }
-/* quita lo último que quede sin hacer: primero una bajada pendiente, si no, la última serie */
+/* quita lo último que quede sin hacer: primero una bajada pendiente, si no, la última serie; si no, el calentamiento */
 function quitarSerie(e) {
-  const n = regHoy(e.id)?.series.length || 0, pd = pendDrop[e.id] || 0, b = borr[e.id] || {}, quedan = e.series - hechasDe(e);
-  if (pd) { const k = n + pd - 1; pendDrop[e.id]--; for (let i = k; i < k + quedan + 1; i++) { if (b[i + 1]) b[i] = b[i + 1]; else delete b[i]; } borrGuarda(); toast('Bajada quitada'); return; }
-  if (e.series < 2 || quedan < 1) return;
-  delete b[n + quedan - 1]; const q = claveExtra(e.id); extrasO()[q] = (extrasO()[q] || 0) - 1; borrGuarda(); toast('Una serie menos, solo hoy');
+  const n = regHoy(e.id)?.series.length || 0, { pd, quedan, total, pc } = filasDe(e), b = borr[e.id];
+  if (pd) { const k = n + pd - 1; pendDrop[e.id]--; for (let i = k; i < total; i++) { if (b[i + 1]) b[i] = b[i + 1]; else delete b[i]; } borrGuarda(); toast('Bajada quitada'); return; }
+  if (e.series < 2 || quedan < 1) { if (pc) { quitaCal(e.id, pc - 1); borrGuarda(); toast('Calentamiento quitado'); } return; }
+  delete b[total - 1]; const q = claveExtra(e.id); extrasO()[q] = (extrasO()[q] || 0) - 1; borrGuarda(); toast('Una serie menos, solo hoy');
 }
 function saltar(id) {
   const h = hoy(), l = new Set(D.saltados[h] || []); l.has(id) ? l.delete(id) : l.add(id); D.saltados = { [h]: [...l] };
@@ -195,18 +287,24 @@ function hojaMas(e) {
   const id = e.id, base = enRutina(id), a = activaHoy();
   const op = (k, t, sub = '') => `<button data-op="${k}"><span class="c"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
   abrirHoja(`<div class="eyebrow">${esc(musculoDe(e))}</div><h1>${esc(e.nombre)}</h1><div class="hv-opc">
+    ${op('cal', 'Serie de calentamiento', 'La primera. No cuenta')}
     ${op('drop', 'Añadir bajada de peso', 'Sigues sin descansar, con menos peso. No cuenta como otra serie')}
     ${op('hist', 'Historial', 'Marcas y sesiones de este ejercicio')}
     ${op('todo', D.aj.unAbierto ? 'Ver todos abiertos' : 'Ver solo el que toca')}
     ${op('saltar', 'Hoy no', 'Se queda en la rutina')}
     ${e.soloHoy ? op('quitar', 'Quitar de hoy') : ''}</div>
+    <div class="form ej-aj"><div><label for="ejDesc">Descanso</label><select id="ejDesc"><option value="">Normal${D.aj.descanso ? ` (${mmss(D.aj.descanso)})` : ''}</option>${DESCANSOS.map((v) => `<option value="${v}" ${porEj(id).desc === v ? 'selected' : ''}>${mmss(v)}</option>`).join('')}</select></div>
+    <div><label for="ejPaso">Subida de peso</label><select id="ejPaso"><option value="">Automática</option>${PASOS.map((v) => `<option value="${v}" ${porEj(id).paso === v ? 'selected' : ''}>${f(v)} kg</option>`).join('')}</select></div></div>
     <label class="hv-nota">Nota de este ejercicio<textarea id="ejNota" rows="2" maxlength="300" placeholder="Asiento, agarre, lo que quieras recordar">${esc(base.notas || '')}</textarea></label>
     <button class="btn hueco" id="ejNotaOk">Guardar nota</button>`);
+  $('#ejDesc').onchange = (ev) => ponPorEj(id, 'desc', +ev.target.value);
+  $('#ejPaso').onchange = (ev) => { ponPorEj(id, 'paso', +ev.target.value); delete borr[id]; pintar(); };
   $('#ejNotaOk').onclick = () => { base.notas = $('#ejNota').value.trim(); guardar(); cerrarHoja(); pintar(); toast('Nota guardada'); };
   $('#hoja').querySelectorAll('[data-op]').forEach((btn) => btn.onclick = () => {
     const k = btn.dataset.op;
     if (k === 'hist') { hojaEjercicio(id, e.nombre, () => hojaMas(e)); return; }
     if (k === 'drop' && !bajada(e)) return;
+    if (k === 'cal') { calentamiento(id); cerrarHoja(); pintar(); ajusta(); return; }
     cerrarHoja();
     if (k === 'todo') { D.aj.unAbierto = !D.aj.unAbierto; a.abierto = id; guardar(); }
     if (k === 'saltar') { saltar(id); return; }
@@ -218,12 +316,14 @@ const bajoCabecera = () => ($('.en-cab')?.offsetHeight || 0) + 8;
 /* el ejercicio abierto, justo debajo de la cabecera */
 function arriba() { const c = $('#app .ej.toca'); if (!c) return; const t = c.getBoundingClientRect().top - bajoCabecera(); if (Math.abs(t) > 4 && (t < 0 || c.getBoundingClientRect().bottom > innerHeight - 170)) scrollBy({ top: t, behavior: _quieto() ? 'auto' : 'smooth' }); }
 /* la serie que toca nunca queda debajo del descanso ni de la cabecera */
-function ajusta() {
-  const fi = $('#app .ej.toca .fila.sig'); if (!fi) return;
+function ajusta(rir) {
+  const caja = rir && $('#app .rir'); // recién marcada: que se vean el RIR y el ✓ siguiente de esa tarjeta
+  const fi = caja ? caja.closest('.ej').querySelector('.fila.sig') || caja : $('#app .ej.toca .fila.sig'); if (!fi) return;
+  const crece = caja && caja.classList.contains('entra') ? Math.max(0, 44 - caja.offsetHeight) : 0; // aún se está abriendo
   const nav = $('nav.tabs').offsetHeight, d = $('#descanso'), libre = innerHeight - nav - (d.classList.contains('on') ? d.offsetHeight + 14 : 8), r = fi.getBoundingClientRect();
-  if (r.bottom > libre) scrollBy(0, r.bottom - libre); else if (r.top < bajoCabecera()) scrollBy(0, r.top - bajoCabecera());
+  if (r.bottom + crece > libre) scrollBy({ top: r.bottom + crece - libre, behavior: caja && !_quieto() ? 'smooth' : 'auto' }); else if (r.top < bajoCabecera()) scrollBy(0, r.top - bajoCabecera());
 }
-function sinSostener() { clearTimeout(H.tSost); H.sost = null; }
+function sinSostener() { clearTimeout(H.tSost); H.sost = null; H.sigue = null; }
 
 function aEntreno() {
   if (!dias().length) { if (verIntro()) aIntro(); else { aBienvenida(); const v = $('#verIntro'); if (v) v.onclick = () => { D.vistoIntro = false; D.saltarCarga = false; guardar(); pintar(); }; } return; }
@@ -239,6 +339,7 @@ function aEntreno() {
   en('#ejHoy', hojaEjHoy);
   en('#enAtras', () => { sinSostener(); D.activa.oculta = true; guardar(); pintar(); scrollTo(0, 0); });
   en('#guardarEnt', () => terminar());
+  en('.rir [data-rv]', (b) => eligeRir(+b.dataset.rv));
   en('#terminar', () => { if (lista.some((e) => hechasDe(e))) { terminar(); return; } D.activa = null; cerrarD(); guardar(); pintar(); scrollTo(0, 0); });
   en('[data-abrir]', (b) => {
     const id = b.dataset.abrir, h = hoy(); sinSostener();
@@ -252,10 +353,15 @@ function aEntreno() {
     card.querySelectorAll('.fila input').forEach((inp) => {
       inp.onfocus = () => { if (!inp.readOnly) setTimeout(() => inp.select(), 0); };
       inp.onclick = () => { if (inp.readOnly) toast('Toca el ✓ para corregirla'); };
-      inp.oninput = () => { sinSostener(); const i = +inp.closest('.fila').dataset.i; (borr[id][i] ||= {})[inp.dataset.c] = inp.value; borrGuarda(); seria(e, inp.closest('.fila')); };
+      inp.oninput = () => { sinSostener(); const i = inp.closest('.fila').dataset.i; (borr[id][i] ||= {})[inp.dataset.c] = inp.value; borrGuarda(); seria(e, inp.closest('.fila')); };
       inp.onkeydown = (ev) => { if (ev.key === 'Enter') inp.blur(); };
     });
-    card.querySelectorAll('[data-ok]').forEach((b) => b.onclick = () => confirmar(e, +b.dataset.ok, card));
+    const clave = (k) => (k[0] === 'c' ? k : +k);
+    card.querySelectorAll('[data-ok]').forEach((b) => b.onclick = () => confirmar(e, clave(b.dataset.ok), card));
+    card.querySelectorAll('[data-tipo]').forEach((b) => b.onclick = () => {
+      const k = clave(b.dataset.tipo), fila = b.closest('.fila'), delante = typeof k === 'string';
+      menuTipo(fila, fila.dataset.t || 'n', delante ? [['c', 'Calentamiento'], ['x', 'Quitar']] : OPS_TIPO, (t) => ponTipo(e, k, t));
+    });
     q('[data-mas]', () => { apuntarVacia(raw); if (activaHoy()) D.activa.abierto = id; pintar(); ajusta(); toast('Una serie más, solo hoy'); });
     q('[data-menos]', () => { quitarSerie(e); if (activaHoy()) D.activa.abierto = id; pintar(); ajusta(); });
     q('[data-bajada]', () => { if (bajada(e)) pintar(); });
@@ -265,21 +371,26 @@ function aEntreno() {
   atarCargar(); reloj();
 }
 /* mientras escribes: si con esos kilos y reps sería récord, asoma la estrella */
-function seria(e, fila) { const [k, r] = fila.querySelectorAll('input'), kg = num(k.value), reps = Math.round(num(r.value) || 0), prev = regsDe(e.id).filter((x) => x.fecha < hoy()).flatMap(normales), si = !fila.dataset.drop && kg > 0 && reps > 0 && prev.length > 0 && !(regHoy(e.id)?.series || []).some((y) => y.kg === kg && y.reps === reps) && !!esRecord(prev, kg, reps), n = fila.querySelector('.n'); if (si === fila.classList.contains('seria')) return; fila.classList.toggle('seria', si); n.innerHTML = si ? ICO('record') : fila.dataset.n; }
+function seria(e, fila) { const [k, r] = fila.querySelectorAll('input'), kg = num(k.value), reps = Math.round(num(r.value) || 0), prev = regsDe(e.id).filter((x) => x.fecha < hoy()).flatMap(normales), si = !fila.dataset.drop && fila.dataset.t !== 'c' && kg > 0 && reps > 0 && prev.length > 0 && !(regHoy(e.id)?.series || []).some((y) => y.kg === kg && y.reps === reps) && !!esRecord(prev, kg, reps), n = fila.querySelector('.n'); if (si === fila.classList.contains('seria')) return; fila.classList.toggle('seria', si); n.innerHTML = si ? ICO('record') : fila.dataset.n; }
 
 /* deshacer: la serie vuelve a su fila con lo que tenía, y no se queda nada contado de más */
 function deshacer(e, r, i) {
-  const h = hoy(), [s] = r.series.splice(i, 1);
+  const h = hoy(), delante = esCal(r.series[i]) && i < calDelante(r), [s] = r.series.splice(i, 1), b = borr[e.id] || (borr[e.id] = {});
   if (s.sup) D.objSuperados = Math.max(0, (D.objSuperados || 0) - 1);
-  if (s.drop) pendDrop[e.id] = (pendDrop[e.id] || 0) + 1;
-  (borr[e.id] ||= {})[r.series.length] = { kg: f(s.kg), reps: String(s.reps) };
-  // las series de hoy que quedan se vuelven a comparar (una repetida puede pasar a ser el récord)
-  const prev = regsDe(e.id).filter((x) => x.fecha < h).flatMap(normales), vistas = new Set();
-  for (const x of r.series) { const k = x.kg + 'x' + x.reps; if (!x.drop && !vistas.has(k) && esRecord(prev, x.kg, x.reps)) x.pr = true; else delete x.pr; vistas.add(k); }
+  const escrito = { kg: f(s.kg), reps: String(s.reps) };
+  if (delante) { // era un calentamiento de los de delante: vuelve delante
+    const n = pendCal[e.id] || 0; for (let k = n; k > 0; k--) if (b['c' + (k - 1)]) b['c' + k] = b['c' + (k - 1)]; else delete b['c' + k];
+    b.c0 = escrito; pendCal[e.id] = n + 1; correBorr(e.id, i + 1, -1);
+  } else {
+    if (s.drop) pendDrop[e.id] = (pendDrop[e.id] || 0) + 1;
+    b[r.series.length] = s.tipo ? { ...escrito, tipo: s.tipo } : escrito;
+  }
+  remarcar(e.id, r); // las series de hoy que quedan se vuelven a comparar
   if (!r.series.length) D.regs = D.regs.filter((x) => x !== r);
   const a = activaHoy();
   if (a) { a.abierto = e.id; if (a.madrugo && !D.regs.some((x) => x.fecha === h && x.series.length)) { D.madrugador = false; delete a.madrugo; } }
   if (H.ultima === e.id) { cerrarD(); H.ultima = ''; }
+  H.rir = null;
   borrGuarda(); pintar(); ajusta();
 }
 async function confirmar(e, i, card, seguro) {
@@ -288,7 +399,8 @@ async function confirmar(e, i, card, seguro) {
   if (!seguro && ahora - (H.tToque ?? -1e9) < 450) return; // un doble toque no apunta y desapunta, ni cae en el ejercicio de al lado
   H.tToque = ahora;
   sinSostener();
-  if (r && r.series[i]) { H.toque[clave] = ahora; deshacer(e, r, i); return; }
+  const delante = typeof i === 'string'; // un calentamiento de los de delante
+  if (!delante && r && r.series[i]) { H.toque[clave] = ahora; deshacer(e, r, i); return; }
   const fila = card.querySelector(`.fila[data-i="${i}"]`), [ik, ir] = fila.querySelectorAll('input');
   const kg = num(ik.value), reps = Math.round(num(ir.value) || 0);
   if (kg == null || kg < 0 || !reps || reps < 1) { toast(kg == null || kg < 0 ? 'Pon los kilos (0 si es sin peso)' : 'Pon las repeticiones'); (kg == null || kg < 0 ? ik : ir).focus(); return; }
@@ -298,14 +410,21 @@ async function confirmar(e, i, card, seguro) {
   H.toque[clave] = ahora;
   if (!r) { r = { fecha: h, dia: diaDeHoy(), ej: e.id, nombre: e.nombre, series: [] }; D.regs.push(r); }
   const prevSeries = regsDe(e.id).filter((x) => x.fecha < h).flatMap((x) => normales(x).map((y) => ({ kg: y.kg, reps: y.reps }))), maxAntes = Math.max(0, ...prevSeries.map((y) => y.kg));
-  const objetivo = sugerir(e, ultima(e.id)), primeraHoy = !D.regs.some((x) => x.fecha === h && x.series.length), esDrop = fila.dataset.drop === '1';
-  const serie = { kg, reps }; if (esDrop) serie.drop = true; r.series.push(serie);
+  const objetivo = sugerir(e, ultima(e.id)), primeraHoy = !D.regs.some((x) => x.fecha === h && x.series.length), esDrop = fila.dataset.drop === '1', tipo = fila.dataset.t, cal = tipo === 'c';
+  const serie = { kg, reps }; if (esDrop) serie.drop = true; if (tipo) serie.tipo = tipo;
+  const b = borr[e.id] || (borr[e.id] = {});
+  if (delante) { // va con los demás calentamientos, al principio
+    const pos = calDelante(r), k = +i.slice(1); correBorr(e.id, pos, 1); r.series.splice(pos, 0, serie); quitaCal(e.id, k);
+  } else { // si se marca una fila más abajo, lo escrito en las de encima baja un puesto
+    const L = r.series.length; delete b[i]; for (let k = i - 1; k >= L; k--) if (b[k]) { b[k + 1] = b[k]; delete b[k]; } r.series.push(serie);
+  }
+  const idx = r.series.indexOf(serie);
   const repetida = regsDe(e.id).some((x) => x.fecha === h && x.series.some((y) => y !== serie && y.kg === kg && y.reps === reps));
-  const esPR = !esDrop && !repetida && esRecord(prevSeries, kg, reps);
+  const esPR = !esDrop && !cal && !repetida && esRecord(prevSeries, kg, reps);
   if (esPR) serie.pr = true; else vibrar(15);
   if (!activaHoy()) D.activa = { fecha: h, dia: r.dia, inicio: Date.now() };
-  const a = D.activa; delete borr[e.id][i]; if (esDrop && pendDrop[e.id]) pendDrop[e.id]--;
-  const superado = !esDrop && objetivo && objetivo.kg > 0 && (kg > objetivo.kg || (kg >= objetivo.kg && reps > objetivo.reps));
+  const a = D.activa; if (esDrop && pendDrop[e.id]) pendDrop[e.id]--;
+  const superado = !esDrop && !cal && objetivo && objetivo.kg > 0 && (kg > objetivo.kg || (kg >= objetivo.kg && reps > objetivo.reps));
   if (superado) { serie.sup = true; D.objSuperados = (D.objSuperados || 0) + 1; }
   if (primeraHoy && !D.madrugador && new Date().getHours() < 9) { D.madrugador = true; a.madrugo = true; }
   H.ultima = e.id;
@@ -318,39 +437,46 @@ async function confirmar(e, i, card, seguro) {
   let avanza = false;
   if (acabado && siguienteEj) { a.abierto = siguienteEj.id; avanza = true; }
   else a.abierto = e.id;
+  H.rir = D.aj.rir && !cal && !esDrop && tipo !== 'f' ? { ej: e.id, s: serie } : null; H.rirNuevo = !!H.rir;
   if (avanza && D.aj.unAbierto) H.sost = e.id; // se ve un momento el último ✓ antes de pasar
   borrGuarda(); const y0 = fila.getBoundingClientRect().top; pintar();
-  const sel = `.ej[data-ej="${CSS.escape(e.id)}"] .fila[data-i="${i}"]`;
+  const sel = `.ej[data-ej="${CSS.escape(e.id)}"] .fila[data-i="${idx}"]`;
   let nf = $(sel); if (nf) { scrollBy(0, nf.getBoundingClientRect().top - y0); nf.classList.add('encaja'); if (esPR) nf.classList.add('brilla'); }
   const caja = nf && nf.getBoundingClientRect();
-  if (terminado) { cerrarD(); scrollTo({ top: 0, behavior: _quieto() ? 'auto' : 'smooth' }); }
-  else descanso(D.aj.descanso);
-  if (H.sost) H.tSost = setTimeout(() => { H.sost = null; if (pestana === 'entreno' && activaHoy() && !D.activa.oculta) { pintar(); arriba(); ajusta(); } }, 520);
+  const sube = () => scrollTo({ top: 0, behavior: _quieto() ? 'auto' : 'smooth' }), vale = () => pestana === 'entreno' && activaHoy() && !D.activa.oculta;
+  if (terminado) cerrarD(); else descanso(descDe(e.id));
+  // con el RIR a la vista no se mueve nada bajo el dedo: se sigue al contestar, o solo al cabo de un rato
+  if (H.sost) { H.sigue = () => { H.sigue = null; H.sost = null; H.rir = null; if (vale()) { pintar(); arriba(); ajusta(); } }; H.tSost = setTimeout(H.sigue, H.rir ? 3500 : 520); }
+  else if (terminado) { if (!H.rir) sube(); else { const y = scrollY; H.sigue = () => { H.sigue = null; if (vale() && Math.abs(scrollY - y) < 60) sube(); }; H.tSost = setTimeout(H.sigue, 5000); } }
+  else if (H.rir) {
+    ajusta(true);
+    if (avanza && !D.aj.unAbierto) { let y = null; setTimeout(() => (y = scrollY), 500); H.sigue = () => { H.sigue = null; clearTimeout(H.tSost); if (vale()) arriba(); }; H.tSost = setTimeout(() => { if (y != null && Math.abs(scrollY - y) < 60) H.sigue?.(); }, 4500); }
+  }
   else if (!D.aj.unAbierto && avanza) { arriba(); ajusta(); }
   else ajusta();
   const grande = esPR && maxAntes > 0 && kg > maxAntes;
   if (esPR) celebraRecord(kg > 0 ? `${f(kg)} kg × ${reps}` : `${reps} reps`, `${grande ? `${f(kg - maxAntes)} kg más que nunca` : kg > 0 ? 'Más reps que nunca con ese peso' : 'Nunca habías hecho tantas'}`, e.nombre, grande, caja);
-  { const uu = ultima(e.id), mu = uu ? Math.max(...uu.series.map((y) => y.kg)) : 0, mh = Math.max(0, ...r.series.slice(0, -1).map((y) => y.kg)); if (!esDrop && !esPR && mu > 0 && kg > mu && mh <= mu) avisoRecord(`Subes a ${f(kg)} kg`, `${f(kg - mu)} kg más que el último día`, caja, false); }
+  { const uu = ultima(e.id), mu = uu ? Math.max(...uu.series.map((y) => y.kg)) : 0, mh = Math.max(0, ...r.series.filter((y) => y !== serie && !esCal(y)).map((y) => y.kg)); if (!esDrop && !cal && !esPR && mu > 0 && kg > mu && mh <= mu) avisoRecord(`Subes a ${f(kg)} kg`, `${f(kg - mu)} kg más que el último día`, caja, false); }
   // el rango de fuerza no se anuncia: se confundía con el nivel. Está en Ajustes, «Tu fuerza comparada»
 }
 
 /* ================= CIERRE ================= */
 function terminar(forzado) {
-  const h = hoy(), dId = diaDeHoy(), rs = D.regs.filter((r) => r.fecha === h && r.dia === dId && r.series.length); if (!rs.length) return;
+  const h = hoy(), dId = diaDeHoy(), rs = D.regs.filter((r) => r.fecha === h && r.dia === dId && r.series.length); if (!rs.some(hayEf)) return;
   const c = cuentaDia(diaPorId(dId)), faltan = c.prev - c.hechas;
   if (faltan > 0 && !forzado) {
     abrirHoja(`<h1>${faltan === 1 ? 'Te falta 1 serie' : `Te faltan ${faltan} series`}</h1><p class="texto sangria">Llevas ${c.hechas} de ${c.prev}. Puedes guardarlo así.</p>
       <div class="stack"><button class="btn pri" id="guardaSi">Guardar entreno</button><button class="btn hueco" id="sigueEnt">Seguir entrenando</button></div>`);
     $('#guardaSi').onclick = () => terminar(true); $('#sigueEnt').onclick = cerrarHoja; return;
   }
-  sinSostener();
+  sinSostener(); H.rir = null;
   const a = activaHoy(), antes = D.sesiones.find((s) => s.fecha === h && s.dia === dId);
   let min = a && !a.sinReloj ? Math.round((Date.now() - a.inicio) / 60000) : null;
   if (antes && antes.min != null) min = (min || 0) + antes.min;
   const prs = rs.flatMap((r) => r.series.filter((s) => s.pr).map(() => r.nombre));
   const pts = etapaMascota(D).puntos - etapaMascota({ ...D, regs: D.regs.filter((r) => !(r.fecha === h && r.dia === dId)) }).puntos;
   const ses = { fecha: h, dia: dId, min, series: nSeries(rs), vol: Math.round(volumen(rs)), prs: [...new Set(prs)], hora: a && !a.sinReloj ? new Date(a.inicio).getHours() : null, hechas: c.hechas, prev: c.prev, pts };
-  D.sesiones = D.sesiones.filter((s) => !(s.fecha === h && s.dia === dId)); D.sesiones.push(ses); D.activa = null; D.hoyDia = null; delete D.borr; Object.keys(borr).forEach((k) => delete borr[k]); Object.keys(pendDrop).forEach((k) => delete pendDrop[k]);
+  D.sesiones = D.sesiones.filter((s) => !(s.fecha === h && s.dia === dId)); D.sesiones.push(ses); D.activa = null; D.hoyDia = null; delete D.borr; Object.keys(borr).forEach((k) => delete borr[k]); Object.keys(pendDrop).forEach((k) => delete pendDrop[k]); Object.keys(pendCal).forEach((k) => delete pendCal[k]);
   guardar(); // primero se guarda, luego se celebra
   const logros = revisarLogros() || [], etapa = revisarEtapa(), rv = D.rangoVisto; revisarRango(true); delete D.rangoPend;
   ses.logros = [...new Set([...(antes?.logros || []), ...logros.map((l) => l.id)])];
@@ -365,7 +491,7 @@ function cierre(ses, fiesta) {
   const n = ses.hechas ?? ses.series, sem = semanaActual(), o = D.rutina.objetivo || 4;
   // una línea por ejercicio con récord (lo mismo que cuenta la cifra de arriba)
   const prs = rs.filter((r) => r.series.some((s) => s.pr)).map((r) => ({ n: r.nombre, t: r.series.filter((s) => s.pr).map((s) => (s.kg > 0 ? `${f(s.kg)} kg × ${s.reps}` : `${s.reps} reps`)).join(' · ') }));
-  abrirHoja(`<div class="fin-c ${fiesta ? 'fiesta' : ''}"><div class="halo nicho">${mascHTML(sube ? et[0] : mascEtapa(), 'grande')}${et ? `<p class="nivel-n">Nivel nuevo: <b>${NIVELES_M[et[1] - 1]}</b></p>` : ''}</div>
+  abrirHoja(`<div class="fin-c ${fiesta ? 'fiesta' : ''}"><div class="halo nicho">${mascHTML(sube ? et[0] : mascEtapa(), 'grande', true)}${et ? `<p class="nivel-n">Nivel nuevo: <b>${NIVELES_M[et[1] - 1]}</b></p>` : ''}</div>
     <h1>Entreno guardado</h1><p class="texto">${esc(nombreDia(ses.dia, ses.fecha))}</p></div>
    <div class="kpis"><div class="card kpi"><div class="v">${n}<small>/${ses.prev ?? n}</small></div><div class="l">Series</div></div>
    <div class="card kpi"><div class="v">${ses.min ?? '–'}${ses.min != null ? '<small> min</small>' : ''}</div><div class="l">Tiempo</div></div>
@@ -379,7 +505,7 @@ function cierre(ses, fiesta) {
   $('#finVale').onclick = () => { cerrarHoja(); pintar(); scrollTo(0, 0); };
   cuerpoTrabajo($('#c3dHoy'), rs);
   if (et && fiesta) {
-    const m = $('#hoja .halo .v-mascot'), img = m.querySelector('img'), pone = () => { img.src = mascSrc(et[1]); img.alt = mascAlt(et[1]); m.style.setProperty('--v-level-scale', escalaM(et[1])); };
+    const m = $('#hoja .halo .v-mascot'), img = m.querySelector('img'), pone = () => { img.src = mascSrc(et[1], true); img.alt = mascAlt(et[1]); m.style.setProperty('--v-level-scale', escalaM(et[1], true)); };
     if (!sube) pone(); else setTimeout(() => { if (!m.isConnected) return; pone(); m.classList.add('is-changing'); setTimeout(() => { m.classList.remove('is-changing'); }, 440); }, 700);
   }
   if (fiesta) vibrar([40, 60, 40]);
