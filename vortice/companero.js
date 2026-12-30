@@ -58,7 +58,10 @@ function revisarEtapa(silencio) {
 }
 /* después de cada cambio: ¿has subido? El rango que ves nunca baja */
 function revisarRango(silencio) {
-  const R = rangos(); if (!R.hay) return; D.rangosMus = D.rangosMus || {}; let sube = null;
+  const R = rangos(); if (!R.hay) return;
+  // escala nueva (30-dic): lo que se vio con la antigua no vale; se recoloca sin avisos
+  if (D.escalaF !== 2) { D.escalaF = 2; D.rangosMus = {}; delete D.rangoPend; if (D.rangoVisto != null) { D.rangoVisto = R.i; silencio = true; } }
+  D.rangosMus = D.rangosMus || {}; let sube = null;
   for (const g of MUS_ORDEN) { const m = R.mus[g]; if (!m) continue; const v = D.rangosMus[g]; if (v == null || m.i > v) { if (v != null && !silencio) sube = [g, m.i]; D.rangosMus[g] = m.i; } }
   const v = D.rangoVisto; if (v == null || silencio) { D.rangoVisto = Math.max(v || 0, R.i); guardar(); ponerColor(D.rangoVisto); return; }
   // entrenando no se interrumpe: se avisa en pequeño y se enseña al terminar

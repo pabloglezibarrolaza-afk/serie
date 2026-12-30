@@ -69,6 +69,7 @@ function ejerciciosPer() {
   return [...m.values()].map((e) => {
     const rs = e.rs.sort((a, b) => a.fecha.localeCompare(b.fecha)), ult = rs[rs.length - 1]; let best = { v: -1 };
     for (const r of rs) for (const s of deFuerza(r)) { const v = s.kg > 0 ? e1rm(s.kg, s.reps) : s.reps * 0.001; if (v > best.v || (v === best.v && (s.kg > best.kg || (s.kg === best.kg && s.reps > best.reps)))) best = { v, kg: s.kg, reps: s.reps }; }
+    if (best.kg > 0) best.v = Math.max(...rs.flatMap(deFuerza).map((s) => e1s(s))); // el máximo, contando lo que te quedaba
     return { id: e.id, nombre: nomEj(e.id, ult.nombre), ult: ult.fecha, best, g: grupoDe(e.id, ult.nombre), serie: serieE1(e.id).filter((x) => enRango(x.fecha, rg)) };
   }).sort((a, b) => b.ult.localeCompare(a.ult));
 }
@@ -89,7 +90,7 @@ function vFuerza() {
   return `${rut}<div class="pg-busca">${IC.lupa}<input class="ent" id="pgQ" type="search" placeholder="Buscar ejercicio" aria-label="Buscar ejercicio" autocomplete="off" value="${esc(progBusca)}"></div>
   <div class="pg-chips">${[[null, 'Todos'], ...mus.map((g) => [g, nombreGrupo(g)])].map(([g, t]) => `<button class="chip ${progMus === g ? 'on' : ''}" data-mf="${g || ''}">${t}</button>`).join('')}</div>
   <div id="pgEjs">${listaEjs(false)}</div>
-  <p class="pg-nota">«Máx. est.» es lo que podrías levantar una vez, calculado con tus series.</p>
+  <p class="pg-nota">«Máx. est.» es lo que podrías levantar una vez, calculado con tus series y las repeticiones que te quedaban.</p>
   <h2>Por músculo</h2>${A.grupos.length ? `<div class="card pg-mus"><div class="musculos">${A.grupos.map((g) => `<button class="mus" data-grupo="${g.g}"><span class="n">${esc(g.nombre)}</span><span class="barra-m"><i style="width:${Math.max(3, 100 * Math.max(0, g.sube) / mx)}%"></i></span><span class="v num">${pct(g.sube)}</span></button>`).join('')}</div><p class="pg-nota">Cambio estimado desde tus primeros días con cada ejercicio.</p></div>` : '<p class="texto pg-vacio">Aún no hay datos suficientes para comparar.</p>'}
   <h2>Más</h2><div class="lista">${pgFila('data-pg="comparar"', 'Comparar periodos', '4 semanas, mes o 12 semanas')}${saltos.length ? pgFila('data-pg="saltos"', 'Tus mayores saltos', 'Dónde has subido más kilos') : ''}${etapas().length > 1 && progEtapa === 'todo' ? pgFila('data-pg="rutinas"', 'Por rutina', 'Cuánto subiste con cada una') : ''}${progEtapa === 'todo' && reglaProgreso() ? pgFila('data-pg="viaje"', 'De tu primer día a hoy', 'En la escala de los siete rangos') : ''}</div>`;
 }
@@ -170,10 +171,10 @@ function datosSemana() {
   const l0 = progSem, fin = sumaDias(l0, 7), rg = { a: rgE && rgE.a > l0 ? rgE.a : l0, b: rgE && rgE.b < fin ? rgE.b : fin };
   const rs = regsEn(rg), fechas = [...new Set(rs.map((r) => r.fecha))].sort();
   // cada ejercicio de la semana contra la última vez que lo hiciste ANTES de esta semana
-  const mejorDe = (lista) => { let m = null; for (const r of lista) for (const x of deFuerza(r)) { if (!(x.kg > 0)) continue; const v = e1rm(x.kg, x.reps); if (!m || v > m.v || (v === m.v && (x.kg > m.kg || (x.kg === m.kg && x.reps > m.reps)))) m = { v, kg: x.kg, reps: x.reps, fecha: r.fecha }; } return m; };
-  const comp = [...new Set(rs.map((r) => r.ej))].map((id) => { const deSem = rs.filter((r) => r.ej === id), ahora = mejorDe(deSem), nombre = nomEj(id, deSem.at(-1).nombre);
+  const mejorDe = (lista, con) => { let m = null; for (const r of lista) for (const x of deFuerza(r)) { if (!(x.kg > 0)) continue; const v = e1s(x, con); if (!m || v > m.v || (v === m.v && (x.kg > m.kg || (x.kg === m.kg && x.reps > m.reps)))) m = { v, kg: x.kg, reps: x.reps, fecha: r.fecha }; } return m; };
+  const comp = [...new Set(rs.map((r) => r.ej))].map((id) => { const deSem = rs.filter((r) => r.ej === id), nombre = nomEj(id, deSem.at(-1).nombre);
     const antes = D.regs.filter((r) => r.ej === id && hayEf(r) && r.fecha < l0).sort((a, b) => a.fecha.localeCompare(b.fecha)), ult = antes.length ? antes.at(-1).fecha : null;
-    const prev = ult ? mejorDe(antes.filter((r) => r.fecha === ult)) : null;
+    const dePrev = ult ? antes.filter((r) => r.fecha === ult) : [], con = conRir([...deSem, ...dePrev]), ahora = mejorDe(deSem, con), prev = ult ? mejorDe(dePrev, con) : null;
     return { id, nombre, ahora, prev, sube: ahora && prev ? (ahora.v / prev.v - 1) * 100 : null, series: nSeries(deSem), grupo: grupoDe(id, nombre) }; });
   const con = comp.filter((c) => c.sube != null), media = con.length ? con.reduce((a, c) => a + c.sube, 0) / con.length : null;
   const hayAntes = todas.length && lunes(todas[0]) < l0, hayDespues = l0 < lunes(hoy()) && (!rgE || rgE.b === '9999' || sumaDias(l0, 7) < rgE.b);

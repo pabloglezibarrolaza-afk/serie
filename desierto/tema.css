@@ -32,8 +32,8 @@ h1,h2,h3,.palabra,.pg-ficha h1{font-feature-settings:'ss04'}
 .avance,.avance i,.semb b,.mapa i,.en-av,.pg-barra,.pg-barra i,.barra-n,.mus .barra-m,.mus .barra-m i,.cl i,.cl u,.tramos i,.semanas i,.r-cal i,.r-pila i{border-radius:1px}
 .pg-barra,.en-av{height:4px}.pg-medalla em{border-radius:2px}
 /* fondos de ChatGPT, solo donde manda la escultura */
-.hv-heroe:not(.sin){background:linear-gradient(#1B242800 44%,#1B2428E6 84%),linear-gradient(90deg,#1B2428 0,#1B242800 46%),url(marca/horizonte.webp) 100% 42%/cover no-repeat,#1B2428}
-.pf-hero{background:linear-gradient(#1B242800 52%,#1B2428F2 90%),url(marca/sala.webp) 50% 28%/cover no-repeat,#1B2428}
+.hv-heroe:not(.sin){background:linear-gradient(var(--pz0) 44%,var(--pz) 84%),linear-gradient(90deg,var(--pz) 0,var(--pz0) 46%),linear-gradient(var(--pzv),var(--pzv)),url(marca/horizonte.webp) 100% 42%/cover no-repeat,var(--pz)}
+.pf-hero{background:linear-gradient(var(--pz0) 52%,var(--pz) 90%),linear-gradient(var(--pzv),var(--pzv)),url(marca/sala.webp) 50% 28%/cover no-repeat,var(--pz)}
 .intro,.bienvenida,.pf-cmp,.fin-c .halo{background:radial-gradient(ellipse at 50% 42%,#F1C08722 0%,transparent 62%),linear-gradient(#11181CB8,#11181CB8),url(marca/lamina.webp) 50% 50%/cover,#11181C}
 .entrada .ent-fondo{background:linear-gradient(#11181C 4%,#11181C66 40%,#11181CD9 82%),url(portada/desierto-movil.webp) 50% 100%/cover,#11181C}
 .ent-luz{opacity:.5}

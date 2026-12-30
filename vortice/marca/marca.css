@@ -9,6 +9,7 @@
   --dorado:#F2C98F; --mineral:#F5D9B1; --musculo:#F2C98F;
   --bg:#171513; --sup:#222120; --sup2:#2C2B29; --linea:#46443F; --linea-campo:#857E73; --tx:#F8F3EB; --tx2:#BEB8AF; --ac:#F2C98F; --ac-tx:#211A10; --ac-letra:#F2C98F; --ac-lin:#F2C98F; --dest:#F8F3EB; --mal:#FF9994; --area:rgba(242,201,143,.16);
   --rango-1:#A39C91; --rango-2:#B8AC98; --rango-3:#C9AE8A; --rango-4:#DDB07C; --rango-5:#F2C98F; --rango-6:#F9E4C6; --rango-7:#F8F3EB; --ok:#A9C6A0;
+  --pz:#222120; --pz0:#22212000; --pzv:transparent; /* fondo de las piezas de la escultura */
   --r0:8px; --r1:8px; --r2:14px; --r3:22px;
   --e1:4px; --e2:8px; --e3:12px; --e4:16px; --e5:24px; --e6:32px; --e7:48px; --e8:64px;
   --f-titulo:'Sora','Inter',system-ui,sans-serif;
@@ -20,14 +21,14 @@
   --sombra:0 1px 2px rgba(0,0,0,.35);
 }
 :root[data-tema=claro]{ color-scheme:light;
-  --bg:#F3EDE3; --sup:#FBF7EF; --sup2:#ECE5D9; --linea:#D0C8BB; --linea-campo:#82776A; --tx:#211E19; --tx2:#62594E;
-  --ac:#F2C98F; --ac-tx:#211A10; --ac-letra:#7D531F; --ac-lin:#7D531F; --dest:var(--tx); --ok:#38644B; --mal:#B12835; --area:rgba(125,83,31,.14);
-  --rango-1:#746A5E; --rango-2:#75654C; --rango-3:#7A5F38; --rango-4:#805428; --rango-5:#7D531F; --rango-6:#573A15; --rango-7:#211E19;
+  --pz:#57534C; --pz0:#57534C00; --pzv:rgba(122,116,105,.38); --bg:#DDD8CE; --sup:#ECE8E0; --sup2:#D0CABF; --linea:#B9B2A5; --linea-campo:#776D60; --tx:#211E19; --tx2:#544D43;
+  --dorado:#DEC9AA; --musculo:#DFC6A2; --ac:#CDB391; --ac-tx:#211A10; --ac-letra:#6B4618; --ac-lin:#6B4618; --dest:var(--tx); --ok:#2F5741; --mal:#9E1F2C; --area:rgba(125,83,31,.14);
+  --rango-1:#625A50; --rango-2:#63553F; --rango-3:#67502F; --rango-4:#6C4722; --rango-5:#6B4618; --rango-6:#4E3412; --rango-7:#211E19;
   --sombra:0 1px 2px rgba(60,48,32,.10); }
 @media (prefers-color-scheme:light){ :root[data-tema=sistema]{ color-scheme:light;
-  --bg:#F3EDE3; --sup:#FBF7EF; --sup2:#ECE5D9; --linea:#D0C8BB; --linea-campo:#82776A; --tx:#211E19; --tx2:#62594E;
-  --ac:#F2C98F; --ac-tx:#211A10; --ac-letra:#7D531F; --ac-lin:#7D531F; --dest:var(--tx); --ok:#38644B; --mal:#B12835; --area:rgba(125,83,31,.14);
-  --rango-1:#746A5E; --rango-2:#75654C; --rango-3:#7A5F38; --rango-4:#805428; --rango-5:#7D531F; --rango-6:#573A15; --rango-7:#211E19;
+  --pz:#57534C; --pz0:#57534C00; --pzv:rgba(122,116,105,.38); --bg:#DDD8CE; --sup:#ECE8E0; --sup2:#D0CABF; --linea:#B9B2A5; --linea-campo:#776D60; --tx:#211E19; --tx2:#544D43;
+  --dorado:#DEC9AA; --musculo:#DFC6A2; --ac:#CDB391; --ac-tx:#211A10; --ac-letra:#6B4618; --ac-lin:#6B4618; --dest:var(--tx); --ok:#2F5741; --mal:#9E1F2C; --area:rgba(125,83,31,.14);
+  --rango-1:#625A50; --rango-2:#63553F; --rango-3:#67502F; --rango-4:#6C4722; --rango-5:#6B4618; --rango-6:#4E3412; --rango-7:#211E19;
   --sombra:0 1px 2px rgba(60,48,32,.10); } }
 .cifra{font-family:var(--f-cifra);font-variant-numeric:tabular-nums;font-weight:650}
 .palabra{font-family:var(--f-titulo);font-weight:600;letter-spacing:.24em;margin-right:-.24em}

@@ -84,15 +84,15 @@ function aMas() {
 /* ================= AJUSTES ================= */
 HOJAS.ajustes = () => {
   const pc = pesoCorporal(), aj = (k, tt, s) => `<button class="item" data-aj2="${k}"><div class="c"><b>${tt}</b>${s ? `<small>${s}</small>` : ''}</div>${IC.sigue}</button>`;
-  return `<h1>Ajustes</h1><h2>Tú</h2><div class="lista">${aj('nombre', 'Nombre de usuario', D.quien ? esc(D.quien) : 'Sin poner')}${aj('cuerpo', 'Peso y sexo', pc ? `${f(pc)} kg${D.sexo ? '' : ', falta el sexo'}` : 'Sin poner')}${aj('fuerza', 'Tu fuerza comparada', 'Lo que levantas para lo que pesas')}</div>
+  return `<h1>Ajustes</h1><h2>Tú</h2><div class="lista">${aj('nombre', 'Nombre de usuario', D.quien ? esc(D.quien) : 'Sin poner')}${aj('cuerpo', 'Peso y sexo', pc ? `${f(pc)} kg${D.sexo ? '' : ', falta el sexo'}` : 'Sin poner')}${aj('fuerza', 'Tu fuerza comparada', 'Ejercicio a ejercicio, con gente de tu peso')}</div>
   <h2>La app</h2><div class="lista">${aj('descanso', 'Descanso entre series', D.aj.descanso ? `${Math.floor(D.aj.descanso / 60)}:${pad(D.aj.descanso % 60)} min` : 'Sin temporizador')}<button class="item" data-rir role="switch" aria-checked="${!!D.aj.rir}"><div class="c"><b>Repeticiones en reserva</b><small>Al marcar una serie, apunta cuántas te quedaban</small></div><span class="sw" aria-hidden="true"></span></button>${aj('tema', 'Claro u oscuro', TEMAS[D.aj.tema || 'oscuro'])}${aj('avisos', 'Avisos', 'Notification' in window && Notification.permission === 'granted' ? 'Activados' : 'Apagados')}</div>
-  <h2>Tus entrenos</h2><div class="lista">${aj('copia', 'Copia de seguridad', 'Viven solo en este móvil')}${aj('importar', 'Importar notas o Excel')}${aj('enlace', 'Cargar un enlace')}</div><h2>Herramientas</h2><div class="lista">${aj('calc', 'Calculadoras', 'Tu máximo y los discos por lado')}${aj('instalar', 'Instalarla en el móvil')}${aj('guia', 'Cómo funciona')}<a class="item" href="index.html"><div class="c"><b>Ver la portada</b></div>${IC.sigue}</a></div><button class="btn peligro" id="reset" style="margin-top:14px">Borrar todo y empezar de cero</button>`;
+  <h2>Tus entrenos</h2><div class="lista">${aj('copia', 'Copia de seguridad', 'Viven solo en este móvil')}${aj('importar', 'Importar notas o Excel')}${aj('enlace', 'Cargar un enlace')}</div><h2>Herramientas</h2><div class="lista">${aj('calc', 'Calculadoras', 'Tu máximo en cada ejercicio y los discos')}${aj('guia', 'Cómo funciona')}<a class="item" href="index.html"><div class="c"><b>Ver la portada</b></div>${IC.sigue}</a></div><button class="btn peligro" id="reset" style="margin-top:14px">Borrar todo y empezar de cero</button>`;
 };
 HOJAS.nombre = () => `<h1>Nombre de usuario</h1><p class="texto sangria">Sale al abrir la app y en tu perfil. Se guarda en este móvil, sin cuenta ni correo.</p><input class="ent" id="ajNom" maxlength="24" autocomplete="nickname" aria-label="Nombre de usuario" value="${esc(D.quien || '')}"><button class="btn pri" id="ajNomOk" style="margin-top:12px">Guardar</button>`;
 /* la comparación de fuerza: otra cosa distinta del nivel, por eso vive aquí */
 HOJAS.fuerza = () => {
   const R = rangos(), i = Math.max(0, D.rangoVisto || 0), pc = pesoCorporal(), sig = i < 6 ? RANGOS[i + 1] : null, p = i < 6 ? Math.max(3, Math.min(97, (R.nota - i) * 100)) : 100;
-  const cab = `<h1>Tu fuerza comparada</h1><p class="texto sangria">Mide cuánto levantas para lo que pesas, con una escala orientativa. No cambia tu nivel.</p>`;
+  const cab = `<h1>Tu fuerza comparada</h1><p class="texto sangria">Cada ejercicio se compara con lo que levanta en ese mismo ejercicio la gente de tu peso. No cambia el nivel de tu escultura.</p>`;
   if (faltanDatos()) return `${cab}${formCuerpo()}<h2>Los siete rangos de fuerza</h2>${escalera(-1)}`;
   return `${cab}<div class="card rango-c"><div class="c"><b class="rn">${R.hay ? RANGOS[i].n : 'Sin rango'}</b><p class="texto">${!R.hay ? 'Apunta tu primer entreno y te digo en qué rango estás.' : `Nivel ${NIVEL[i].toLowerCase()} pesando ${f(pc)} kg.${sig ? ` Llevas un ${Math.round(p)} % hacia ${sig.n}.` : ''}`}</p></div>${capasRango(R.hay ? i : -1)}</div>
     <h2>Por músculo</h2><div class="card fisico"><div id="c3dPerfil" class="nicho cu"></div></div>
@@ -131,8 +131,9 @@ function vRutina() {
   if (rutD && !diaPorId(rutD)) rutD = null;
   const d = rutD && diaPorId(rutD), di = d ? ds.indexOf(d) : -1, nom = D.rutina.nombre || l[l.length - 1].nombre;
   const nSem = hayS ? sem.filter((x) => x && diaPorId(x)).length : D.rutina.objetivo || 4;
-  const cab = `<header class="top rut-cab"><div><h1>Mi rutina</h1>${ds.length ? `<p class="sub">${esc(nom)} · ${plur(nSem, 'día')} por semana${hayS && nSem !== (D.rutina.objetivo || 4) ? `, objetivo ${D.rutina.objetivo || 4}` : ''}</p>` : ''}</div><div class="b-cab">${botonTema()}${ds.length ? `<button class="rut-modo ${rutEditar ? 'on' : ''}" id="rutModo">${rutEditar ? 'Listo' : 'Editar'}</button>` : ''}</div></header>`;
-  if (!ds.length) return `${cab}<div class="card stack rut-vacia"><h3>Todavía no hay rutina</h3><p class="texto">Crea un día (Pierna, Pecho…), mete sus ejercicios y di qué días de la semana toca.</p><button class="btn pri" id="addDia">Crear mi primer día</button><button class="btn hueco" id="rutEjemplo">Elegir una de ejemplo</button></div>${l.length > 1 ? vRutinas(l) : ''}`;
+  const cab = `<header class="top rut-cab"><div><h1>Mi rutina</h1>${ds.length ? `<p class="sub">${plur(nSem, 'día')} por semana${hayS && nSem !== (D.rutina.objetivo || 4) ? `, objetivo ${D.rutina.objetivo || 4}` : ''}</p>` : ''}</div><div class="b-cab">${botonTema()}${ds.length ? `<button class="rut-modo ${rutEditar ? 'on' : ''}" id="rutModo">${rutEditar ? 'Listo' : 'Editar'}</button>` : ''}</div></header>`;
+  const cambia = ds.length || l.length > 1 ? `<button class="rut-cambia" id="rutCambia"><span><small>Rutina</small><b>${esc(baseRut(nom))}</b></span><em>Cambiar</em>${IC.sigue}</button>` : '';
+  if (!ds.length) return `${cab}${cambia}<div class="card stack rut-vacia"><h3>Todavía no hay rutina</h3><p class="texto">Crea un día (Pierna, Pecho…), mete sus ejercicios y di qué días de la semana toca.</p><button class="btn pri" id="addDia">Crear mi primer día</button><button class="btn hueco" id="rutEjemplo">Elegir una de ejemplo</button></div>${l.length > 1 ? vRutinas(l) : ''}`;
 
   const semana = hayS || rutEditar ? `<div class="semana7" role="group" aria-label="Día de la semana">${DOW.map((w) => { const x = sem[w] && diaPorId(sem[w]); return `<button data-dsem="${w}" class="${rutW === w ? 'on' : ''} ${x ? 'entrena' : ''}" aria-pressed="${rutW === w}" aria-label="${NOM_SEM[w]}: ${x ? esc(x.nombre) : 'descanso'}">${'DLMXJVS'[w]}<i></i></button>`; }).join('')}</div>` : '';
   const sueltas = ds.filter((x) => !sem.includes(x.id)), lista = rutEditar || !hayS ? ds : sueltas;
@@ -156,7 +157,7 @@ function vRutina() {
       <button class="anadir" data-aej>${IC.mas}Añadir ejercicio</button>
       <div class="dia-acc">${di ? `<button data-mdia="-1" aria-label="Poner antes ${esc(d.nombre)}">${ICO('atras')}Poner antes</button>` : ''}${di < ds.length - 1 ? `<button data-mdia="1" aria-label="Poner después ${esc(d.nombre)}">Poner después${ICO('atras', 'sigue')}</button>` : ''}<span></span><button data-bdia aria-label="Borrar ${esc(d.nombre)}">${ICO('borrar')}Borrar día</button></div></div>`;
   }
-  if (!rutEditar) return `${cab}${semana}${!hayS ? saltos : ''}${cuerpo}${hayS ? saltos : ''}`;
+  if (!rutEditar) return `${cab}${cambia}${semana}${!hayS ? saltos : ''}${cuerpo}${hayS ? saltos : ''}`;
   const toca = rutW == null ? '<p class="texto rut-ayuda">Toca un día de la semana para decir qué sesión va.</p>' : `<label class="elige-dia"><span>El ${NOM_SEM[rutW]} toca</span><select data-w="${rutW}"><option value="">Descanso</option>${ds.map((x) => `<option value="${esc(x.id)}" ${sem[rutW] === x.id ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></label>`;
   return `${cab}<label class="lab" for="rutNombre">Nombre de la rutina</label><input class="ent rut-nombre" id="rutNombre" value="${esc(nom)}" maxlength="30">${semana}${toca}${cuerpo}<h2>Tus sesiones</h2>${saltos}
   <h2>Objetivo</h2><div class="card"><p class="texto" style="margin-bottom:10px">Entrenos por semana</p><div class="chips f obj-ch">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button class="chip ${n === (D.rutina.objetivo || 4) ? 'on' : ''}" data-obj="${n}" aria-pressed="${n === (D.rutina.objetivo || 4)}">${n}</button>`).join('')}</div></div>${vRutinas(l)}`;
@@ -188,7 +189,7 @@ function hojaSinMusculo(e) {
 }
 function aRutina() {
   const on = (s, fn) => document.querySelectorAll('#app ' + s).forEach((b) => b.onclick = () => fn(b));
-  on('[data-etapa]', (b) => hojaEtapa(+b.dataset.etapa)); on('#nuevaRut', hojaNuevaRutina);
+  on('[data-etapa]', (b) => hojaEtapa(+b.dataset.etapa)); on('#nuevaRut', hojaNuevaRutina); on('#rutCambia', hojaRutinas);
   on('#addDia', () => nuevoDia(dias().length ? null : new Date().getDay()));
   on('#rutEjemplo', () => { pestana = 'entreno'; D.vistoIntro = true; guardar(); pintar(); scrollTo(0, 0); });
   on('#rutModo', () => { rutEditar = !rutEditar; vibrar(6); pintar(); scrollTo(0, 0); });

@@ -207,7 +207,7 @@ function tarjeta(e) {
     }
     out += fila(i, { h, drop, tipo, num_, kg, reps, sig: !pc && i === hechas.length });
     if (tipo === 'c') cales++;
-    if (h && D.aj.rir && H.rir && H.rir.ej === e.id && H.rir.s === h) { out += rirHTML(h); }
+    if (h && D.aj.rir) { const abierto = H.rir && H.rir.ej === e.id; if (abierto && H.rir.s === h) out += rirHTML(h); else if (!abierto && i === hechas.length - 1) out += rirPlegado(hechas); }
   }
   if (total === lead) calientes();
   return out + `</div><div class="acciones"><button data-menos ${pd || pc || (e.series > 1 && filasDe(e).quedan) ? '' : 'disabled'} aria-label="Quitar una serie">− Serie</button><button data-mas aria-label="Añadir una serie">+ Serie</button>${e.drop ? '<button data-bajada>Bajada de peso</button>' : ''}<button data-otros aria-label="Más opciones">Más</button></div></div>`;
@@ -215,14 +215,22 @@ function tarjeta(e) {
 /* repeticiones en reserva: aparece debajo de la serie recién marcada; se puede ignorar */
 function rirHTML(s) {
   const entra = H.rirNuevo; H.rirNuevo = false;
-  return `<div class="rir ${entra ? 'entra' : ''}" role="group" aria-label="Repeticiones en reserva"><span aria-hidden="true">RIR</span>${[0, 1, 2, 3].map((v) => `<button data-rv="${v}" class="${s.rir === v ? 'on' : ''}" aria-pressed="${s.rir === v}" aria-label="Me quedaban ${textoRir(v)}">${textoRir(v)}</button>`).join('')}</div>`;
+  return `<div class="rir ${entra ? 'entra' : ''}" role="group" aria-label="Repeticiones en reserva"><button class="rir-t" data-rvok aria-expanded="true" aria-label="Cerrar RIR">RIR${IC.sigue}</button>${[0, 1, 2, 3].map((v) => `<button data-rv="${v}" class="${s.rir === v ? 'on' : ''}" aria-pressed="${s.rir === v}" aria-label="Me quedaban ${textoRir(v)}">${textoRir(v)}</button>`).join('')}<button class="rir-ok" data-rvok aria-label="Listo"><span>${IC.check}</span></button></div>`;
 }
+/* plegado: una línea con lo apuntado en cada serie; la flecha abre la última y cada número, la suya */
+const llevaRir = (x) => !x.drop && !x.tipo;
+function rirPlegado(hechas) {
+  const l = hechas.map((s, i) => ({ s, i })).filter((x) => llevaRir(x.s)); if (!l.length) return '';
+  return `<div class="rir-p"><button class="rir-t" data-rvab="${l[l.length - 1].i}" aria-expanded="false" aria-label="Cambiar RIR">RIR${IC.sigue}</button>${l.some((x) => x.s.rir != null) ? l.map((x) => `<button data-rvab="${x.i}" aria-label="Serie ${hechas.slice(0, x.i + 1).filter((y) => !y.drop && !esCal(y)).length}: RIR ${x.s.rir != null ? textoRir(x.s.rir) : 'sin apuntar'}">${x.s.rir != null ? textoRir(x.s.rir) : '–'}</button>`).join('') : ''}</div>`;
+}
+function abreRir(b) { const id = b.closest('.ej').dataset.ej, s = regHoy(id)?.series[+b.dataset.rvab]; if (!s) return; H.rir = { ej: id, s }; H.rirNuevo = true; vibrar(6); pintar(); ajusta(); }
+function cierraRir() { const sigue = H.sigue; clearTimeout(H.tSost); H.rir = null; vibrar(6); pintar(); ajusta(); if (sigue) sigue(); }
 function eligeRir(v) {
   const s = H.rir && H.rir.s; if (!s) return;
   if (s.rir === v) delete s.rir; else s.rir = v;
   guardar(); vibrar(6);
-  document.querySelectorAll('#app .rir button').forEach((x) => { const on = s.rir === +x.dataset.rv; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
-  if (H.sigue) { clearTimeout(H.tSost); H.tSost = setTimeout(H.sigue, 250); } // lo que esperaba a que contestaras
+  document.querySelectorAll('#app .rir [data-rv]').forEach((x) => { const on = s.rir === +x.dataset.rv; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+  clearTimeout(H.tSost); // ha contestado: ya no se mueve nada hasta el ✓
 }
 /* tocar el número: normal, calentamiento o al fallo */
 const cierraTipo = () => document.querySelectorAll('.tmenu').forEach((x) => x.remove());
@@ -339,7 +347,7 @@ function aEntreno() {
   en('#ejHoy', hojaEjHoy);
   en('#enAtras', () => { sinSostener(); D.activa.oculta = true; guardar(); pintar(); scrollTo(0, 0); });
   en('#guardarEnt', () => terminar());
-  en('.rir [data-rv]', (b) => eligeRir(+b.dataset.rv));
+  en('.rir [data-rv]', (b) => eligeRir(+b.dataset.rv)); en('.rir [data-rvok]', cierraRir); en('.rir-p [data-rvab]', abreRir);
   en('#terminar', () => { if (lista.some((e) => hechasDe(e))) { terminar(); return; } D.activa = null; cerrarD(); guardar(); pintar(); scrollTo(0, 0); });
   en('[data-abrir]', (b) => {
     const id = b.dataset.abrir, h = hoy(); sinSostener();

@@ -11,7 +11,8 @@ function vComparar() {
   const mide = ([a, b]) => { const rs = D.regs.filter((r) => hayEf(r) && r.fecha >= a && r.fecha < b); return { entrenos: new Set(rs.map((r) => r.fecha)).size, series: nSeries(rs), records: rs.reduce((s, r) => s + r.series.filter((x) => x.pr).length, 0), rs }; };
   const a = mide(A), b = mide(B);
   // fuerza: mismos ejercicios en los dos periodos, mejor máximo estimado de cada uno
-  const mejor_ = (rs) => { const m = new Map(); for (const r of rs) for (const s of deFuerza(r)) if (s.kg > 0) m.set(r.ej, Math.max(m.get(r.ej) || 0, e1rm(s.kg, s.reps))); return m; };
+  const cr = new Map([...new Set([...a.rs, ...b.rs].map((r) => r.ej))].map((id) => [id, conRir([...a.rs, ...b.rs].filter((r) => r.ej === id))]));
+  const mejor_ = (rs) => { const m = new Map(); for (const r of rs) for (const s of deFuerza(r)) if (s.kg > 0) m.set(r.ej, Math.max(m.get(r.ej) || 0, e1s(s, cr.get(r.ej)))); return m; };
   const ma = mejor_(a.rs), mb = mejor_(b.rs), com = [...ma.keys()].filter((k) => mb.has(k)), fz = com.length ? com.reduce((s, k) => s + (ma.get(k) / mb.get(k) - 1), 0) / com.length * 100 : null;
   const fila = (n, k) => `<tr><td>${n}</td><td class="cifra">${b[k]}</td><td class="cifra">${a[k]}</td></tr>`;
   return `<div class="card"><div class="chips f seg-cmp">${[['sem', '4 semanas'], ['mes', 'Mes'], ['tri', '12 semanas']].map(([k, t]) => `<button class="chip ${cmpDe === k ? 'on' : ''}" data-cmp="${k}">${t}</button>`).join('')}</div>
