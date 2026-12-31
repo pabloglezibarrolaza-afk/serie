@@ -900,6 +900,140 @@ const RW = (() => {
   }
 
   /* kilos: bloque a bloque sale una pirámide */
+  /* cuánto duran: una esfera de 60 piedras que se enciende minuto a minuto (si pasa de la hora, da otra vuelta) */
+  function tiempo(S) {
+    const { media, max, n } = S.tiempo,
+      ini = 0.7,
+      fin = 3.2,
+      h = Math.floor(max.min / 60),
+      largo = h ? `${h} h${max.min % 60 ? ` ${max.min % 60} min` : ''}` : `${max.min} min`;
+    return {
+      dur: 6.4,
+      entra: 'espiral',
+      texto: `Tus entrenos duran ${media} minutos de media. El más largo, ${largo}`,
+      golpes: [fin],
+      pinta(c, t) {
+        fondo(c, P.bg);
+        const R = Math.min(162, (G.B - G.A) * 0.23),
+          cy = G.A + 62 + R + Math.max(0, (G.B - G.A - 2 * R - 170) * 0.35),
+          q = media * io(tr(t, ini, fin)),
+          on = tr(t, fin, fin + 0.6);
+        luz(c, 0, cy, R * 1.9, P.ac, 0.06 + 0.14 * tr(t, ini, fin));
+        polvo(c, t);
+        frase(c, 'Tus entrenos duran', G.A + 26, 23, t - 0.1, { w: 700 });
+        for (let i = 0; i < 60; i++) {
+          const k = sal(tr(t, 0.1 + i * 0.008, 0.6 + i * 0.008));
+          if (!k) continue;
+          const gorda = i % 5 === 0,
+            la = gorda ? 24 : 17,
+            una = cl(q - i),
+            dos = cl(q - 60 - i),
+            br = Math.max(0, 1 - Math.abs(q - 0.5 - i - (q > 60 ? 60 : 0)) / 2) * (t < fin ? 1 : 0),
+            col = mz(mz(P.pi, P.ac, una * (q > 60 ? 0.45 + 0.55 * dos : 0.9)), '#FFFFFF', br * 0.45);
+          c.save();
+          c.translate(0, cy);
+          c.rotate((i / 60) * TAU);
+          c.globalAlpha = k;
+          losa(c, -4, -R - (1 - k) * 60, 8, la, col, { r: 2, g: 0 });
+          c.restore();
+        }
+        aro(c, 0, cy, on, R * 1.5, P.ac, 2);
+        const e = 1 + 0.12 * (1 - sal(on)) * (t > fin ? 1 : 0);
+        c.save();
+        c.globalAlpha = tr(t, 0.5, 0.8);
+        c.translate(0, cy + 22);
+        c.scale(e, e);
+        talla(c, String(Math.round(q)), 0, 0, 84, P.tx);
+        c.restore();
+        frase(c, 'minutos', cy + 50, 18, t - 0.7, { col: P.ac });
+        const y = cy + R + 54;
+        frase(c, 'de media por entreno', y, 17, t - fin, { fam: FX, w: 600 });
+        frase(c, `El más largo, ${largo}, el ${fCorta(max.fecha)}`, y + 28, 15, t - fin - 0.4, { fam: FX, w: 500, col: P.tx2 });
+        if (n < S.fechas.length) frase(c, `Medido en ${n} entrenos`, y + 50, 14, t - fin - 0.7, { fam: FX, w: 500, col: P.tx2 });
+      },
+    };
+  }
+  /* a cuántas repeticiones del fallo te quedas: un pilar por RIR y una marca que se para en tu media */
+  function reserva(S) {
+    const { n, c: cuenta, media } = S.rir,
+      tope = Math.max(...cuenta),
+      ini = 0.7,
+      sube = 2.2,
+      fin = 3.7,
+      num = media > 2.95 ? '3+' : media.toFixed(1).replace('.', ',').replace(',0', ''),
+      pie =
+        media < 0.5
+          ? 'Casi siempre hasta el fallo'
+          : media < 1.5
+            ? 'Te guardas más o menos una repetición'
+            : media < 2.5
+              ? 'Te guardas un par de repeticiones'
+              : 'Te guardas tres repeticiones o más';
+    return {
+      dur: 7,
+      entra: 'columnas',
+      texto: `Normalmente vas a RIR ${num}. ${pie}`,
+      golpes: [sube, fin],
+      pinta(c, t) {
+        fondo(c, P.bg);
+        const suelo = G.A + (G.B - G.A) * 0.57,
+          alto = suelo - G.A - 96,
+          paso = 82,
+          w = 60,
+          X = (v) => (v - 1.5) * paso,
+          va = lerp(3, media, io(tr(t, sube, fin))),
+          on = tr(t, fin, fin + 0.6);
+        luz(c, X(media), suelo - alto * 0.4, 210, P.ac, 0.2 * sal(on));
+        polvo(c, t);
+        frase(c, 'Normalmente vas a', G.A + 26, 23, t - 0.1, { w: 700 });
+        c.save();
+        c.translate(0, temblor(t, [[fin, 1]], 5));
+        cuenta.forEach((x, i) => {
+          const k = sal(tr(t, ini + i * 0.13, ini + 0.9 + i * 0.13)),
+            hh = Math.max(6, (alto * x) / tope) * k,
+            cerca = t > sube ? cl(1 - Math.abs(va - i)) : 0,
+            piedras = Math.max(1, Math.round(hh / 17)),
+            a = hh / piedras;
+          for (let j = 0; j < piedras; j++)
+            losa(c, X(i) - w / 2, suelo - (j + 1) * a + 1, w, a - 2, mz(P.pi, P.ac, 0.12 + 0.8 * cerca), { r: 3, g: 0 });
+          c.save();
+          c.globalAlpha = k;
+          txt(c, `${Math.round((x / n) * 100)} %`, X(i), suelo - hh - 10, 14, { fam: FX, w: 600, col: cerca > 0.5 ? P.tx : P.tx2 });
+          txt(c, i === 3 ? '3+' : String(i), X(i), suelo + 30, 18, { w: 700, col: cerca > 0.5 ? P.ac : P.tx2 });
+          c.restore();
+        });
+        c.fillStyle = P.li;
+        c.fillRect(-172 * sal(tr(t, 0.3, 0.9)), suelo + 1, 344 * sal(tr(t, 0.3, 0.9)), 2);
+        /* la marca */
+        const m = tr(t, sube - 0.3, sube);
+        if (m) {
+          c.save();
+          c.globalAlpha = m;
+          c.translate(X(va), suelo + 40 + (1 - sal(m)) * 16);
+          c.fillStyle = P.ac;
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.lineTo(9, 14);
+          c.lineTo(-9, 14);
+          c.closePath();
+          c.fill();
+          c.restore();
+        }
+        esquirlas(c, X(media), suelo + 44, t - fin, 18, 71, { f: 200 });
+        c.restore();
+        const y = suelo + 122 + Math.max(0, (G.B - suelo - 200) * 0.2),
+          e = 1 + 0.14 * (1 - sal(on)) * (t > fin ? 1 : 0);
+        c.save();
+        c.globalAlpha = tr(t, sube, sube + 0.3);
+        c.translate(0, y);
+        c.scale(e, e);
+        talla(c, `RIR ${t >= fin ? num : va.toFixed(1).replace('.', ',')}`, 0, 0, 62, P.tx);
+        c.restore();
+        frase(c, pie, y + 38, 17, t - fin - 0.1, { fam: FX, w: 600, max: 320 });
+        frase(c, `En las ${n} series que has apuntado`, y + 62, 14, t - fin - 0.5, { fam: FX, w: 500, col: P.tx2 });
+      },
+    };
+  }
   function kilos(S) {
     const keops = S.vol >= 10000,
       uni = keops ? 2500 : 500,
@@ -1296,8 +1430,10 @@ const RW = (() => {
     pon('constancia', constancia(S, an));
     /* el del mes es corto */ if (an && S.racha >= 3) pon('semanas', semanas(S));
     if (an && S.fechas.length >= 5) pon('dias7', dias7(S));
+    if (S.tiempo) pon('tiempo', tiempo(S));
     if (S.mo.length >= 3) pon('musculos', musculos(S));
     if (an && S.ej.length >= 3 && S.fechas.length >= 3) pon('carrera', carrera(S));
+    if (S.rir) pon('reserva', reserva(S));
     if (S.vol >= 500) pon('kilos', kilos(S));
     if (S.prs || S.saltos.length) pon('records', records(S));
     if (!an) {
@@ -1308,7 +1444,7 @@ const RW = (() => {
     if (an) pon('escultura', escultura(e, fechasEntreno().every((x) => x.startsWith(S.p)) ? 1 : e));
     pon('pedestal', pedestal(S, e, nom));
     // las que salen en el vídeo para compartir
-    l.forEach((q) => (q.corta = CORTAS.has(q.nombre)));
+    l.forEach((q) => (q.corta = an ? CORTAS.has(q.nombre) : !['tiempo', 'reserva'].includes(q.nombre)));
     return l;
   }
 
@@ -1655,7 +1791,7 @@ function abrirResumen(p) {
     REPOSO = 2;
   async function video(avance, sigue) {
     await listo;
-    const l = an ? esc.filter((q) => q.corta) : esc,
+    const l = esc.filter((q) => q.corta),
       vel = Math.max(1, l.reduce((s, q) => s + q.dur, 0) / SEGUNDOS),
       ini = [];
     let tot = 0;

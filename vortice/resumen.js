@@ -75,9 +75,33 @@ function datosResumen(p) {
   const mo = Object.entries(mus)
     .filter((x) => x[0] !== 'otro')
     .sort((a, b) => b[1] - a[1]);
+  // RIR: las series apuntadas, y las marcadas al fallo como 0. Con menos de 10 la media no dice nada
+  const rir = [0, 0, 0, 0];
+  let apuntadas = 0;
+  for (const s of rs.flatMap(normales)) {
+    if (s.tipo === 'f') rir[0]++;
+    else if (s.rir != null) {
+      rir[Math.min(3, s.rir)]++;
+      apuntadas++;
+    }
+  }
+  const nRir = rir.reduce((a, b) => a + b, 0),
+    mRir = apuntadas >= 5 && nRir >= 10 ? { n: nRir, c: rir, media: rir.reduce((a, x, i) => a + x * i, 0) / nRir } : null;
+  // duración: solo las medidas, y sin las que se quedaron abiertas por olvido
+  const largas = D.sesiones.filter((s) => set.has(s.fecha) && s.min >= 10 && s.min <= 240),
+    tiempo =
+      largas.length >= 5
+        ? {
+            n: largas.length,
+            media: Math.round(largas.reduce((a, s) => a + s.min, 0) / largas.length),
+            max: largas.reduce((a, s) => (s.min > a.min ? s : a)),
+          }
+        : null;
   return {
     p,
     rs,
+    rir: mRir,
+    tiempo,
     fechas,
     set,
     series,
