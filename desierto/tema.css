@@ -17,7 +17,7 @@
 .figura .anillo{stroke-width:3.6}.figura.grande .anillo{stroke-width:3}
 
 /* 3 · lámina de luz */
-nav.tabs button.on::before{content:'';position:absolute;top:0;left:50%;width:24px;height:3px;margin-left:-12px;background:var(--ac-lin)}
+.marca-t::before{border-radius:0;inset:0 calc(50% - 12px)}
 .pg-rec,.res-card{border-left:3px solid var(--ac-lin)}
 /* letra y números de instrumento */
 h1,h2,h3{letter-spacing:-.02em}

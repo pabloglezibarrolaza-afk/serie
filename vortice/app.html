@@ -15,13 +15,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="marca/icono-180.png">
 <link rel="preload" href="marca/letras/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="marca/letras/sora.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="marca/marca.css?v=26">
-<link rel="stylesheet" href="estilo.css?v=26">
-<link rel="stylesheet" href="hoy.css?v=26">
-<link rel="stylesheet" href="progreso.css?v=26">
-<link rel="stylesheet" href="perfil.css?v=26">
-<link rel="stylesheet" href="entrada.css?v=26">
-<link rel="stylesheet" href="funciones.css?v=26">
+<link rel="stylesheet" href="marca/marca.css?v=27">
+<link rel="stylesheet" href="estilo.css?v=27">
+<link rel="stylesheet" href="hoy.css?v=27">
+<link rel="stylesheet" href="progreso.css?v=27">
+<link rel="stylesheet" href="perfil.css?v=27">
+<link rel="stylesheet" href="entrada.css?v=27">
+<link rel="stylesheet" href="funciones.css?v=27">
 <script>try { const t = JSON.parse(localStorage.getItem('serie.prueba.vortice')).aj.tema; if (t === 'claro' || t === 'sistema') document.documentElement.dataset.tema = t; } catch {}</script>
 </head>
 <body>
@@ -30,25 +30,26 @@
 <div id="velo"></div><div id="hoja"></div>
 <div id="toast" role="status"></div>
 <nav class="tabs"><div class="in">
-  <button data-t="entreno"><svg class="i"><use href="marca/iconos.svg#hoy"/></svg>Hoy</button>
+  <i class="marca-t" aria-hidden="true"></i><button data-t="entreno"><svg class="i"><use href="marca/iconos.svg#hoy"/></svg>Hoy</button>
   <button data-t="rutina"><svg class="i"><use href="marca/iconos.svg#rutina"/></svg>Rutina</button>
   <button data-t="progreso"><svg class="i"><use href="marca/iconos.svg#progreso"/></svg>Progreso</button>
   <button data-t="mas"><svg class="i"><use href="marca/iconos.svg#perfil"/></svg>Perfil</button>
 </div></nav>
-<script src="puntos.js?v=26"></script>
-<script src="mascota.js?v=26"></script>
-<script src="cuerpo.js?v=26"></script>
-<script src="ejercicios.js?v=26"></script>
-<script src="rangos.js?v=26"></script>
-<script src="companero.js?v=26"></script>
-<script src="resumen.js?v=26"></script>
-<script src="comparar.js?v=26"></script>
-<script src="pantallas.js?v=26"></script>
-<script src="entrada.js?v=26"></script>
-<script src="hoy.js?v=26"></script>
-<script src="progreso.js?v=26"></script>
-<script src="perfil.js?v=26"></script>
-<script src="editor.js?v=26"></script>
+<script src="puntos.js?v=27"></script>
+<script src="mascota.js?v=27"></script>
+<script src="cuerpo.js?v=27"></script>
+<script src="ejercicios.js?v=27"></script>
+<script src="rangos.js?v=27"></script>
+<script src="companero.js?v=27"></script>
+<script src="resumen.js?v=27"></script>
+<script src="rewind.js?v=27"></script>
+<script src="comparar.js?v=27"></script>
+<script src="pantallas.js?v=27"></script>
+<script src="entrada.js?v=27"></script>
+<script src="hoy.js?v=27"></script>
+<script src="progreso.js?v=27"></script>
+<script src="perfil.js?v=27"></script>
+<script src="editor.js?v=27"></script>
 <script>
 'use strict';
 const avisarBicho = (ev, dato) => { try { window.bicho && window.bicho(ev, dato); } catch {} };
@@ -204,13 +205,25 @@ const volumen = (rs) => rs.reduce((a, r) => a + efectivas(r).reduce((b, s) => b 
 
 // ================= navegación =================
 let pestana = 'entreno'; const borr = {}; // borradores de series sin confirmar
-document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { cerrarHoja(); if (pestana === 'bicho' && b.dataset.t !== 'bicho') salirBicho(); const OR = ['entreno', 'rutina', 'progreso', 'mas'], dx = OR.indexOf(b.dataset.t) - OR.indexOf(pestana); if (dx && pestana !== 'bicho') { const A = $('#app'); A.style.setProperty('--d', Math.sign(dx)); A.classList.remove('va'); void A.offsetWidth; A.classList.add('va'); A.onanimationend = (e) => { if (e.target === A) A.classList.remove('va'); }; } vibrar(6); pestana = b.dataset.t; pintar(); window.scrollTo(0, 0); });
+const ORDEN = ['entreno', 'rutina', 'progreso', 'mas'];
+document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { cerrarHoja(); if (pestana === 'bicho' && b.dataset.t !== 'bicho') salirBicho(); const dx = pestana === 'bicho' ? 0 : ORDEN.indexOf(b.dataset.t) - ORDEN.indexOf(pestana); vibrar(6); pestana = b.dataset.t; pasaPestana(Math.sign(dx), () => { pintar(); window.scrollTo(0, 0); }); });
+/* la pantalla nueva entra por el lado de su pestaña y la vieja se queda atrás; si el móvil no sabe hacerlo, entra solo la nueva */
+let pasoN = 0;
+function pasaPestana(d, cambia) {
+  const R = document.documentElement, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!d || quieto) return cambia();
+  R.style.setProperty('--d', d); marcaPestana();
+  if (!document.startViewTransition) { cambia(); const A = $('#app'); A.classList.remove('va'); void A.offsetWidth; A.classList.add('va'); A.onanimationend = (e) => { if (e.target === A) A.classList.remove('va'); }; return; }
+  const n = ++pasoN; R.classList.add('pasa'); const v = document.startViewTransition(cambia), fin = () => { if (n === pasoN) R.classList.remove('pasa'); };
+  v.ready.catch(() => {}); v.finished.then(fin, fin);
+}
+function marcaPestana() { const m = $('nav.tabs .marca-t'), i = ORDEN.indexOf(pestana); m.classList.toggle('no', i < 0); if (i >= 0) m.style.setProperty('--i', i); }
 let vuelta = 'entreno'; // de dónde venías al abrir el chat
 function abrirChat() { if (pestana === 'bicho') return; vuelta = pestana; cerrarHoja(); const habia = !!D.preguntaSinResp; calmarBicho(true); pestana = 'bicho'; pintar(); window.scrollTo(0, 0); if (habia) $('#chatIn')?.focus(); }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-chat]')) abrirChat(); else if (e.target.closest('[data-cambia-tema]')) cambiaTema(); else if (e.target.closest('.hv-fig')) (pestana = 'mas', pintar(), scrollTo(0, 0)); });
 function pintar() {
   asegurarEtapas();
-  document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === pestana));
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === pestana)); marcaPestana();
   // La barra de días (A1, B1, A2, B2) NO se vuelve a dibujar: se reutiliza la misma, así no se mueve al tocar un día.
   // (sacarla del DOM aunque sea un instante le reinicia el scroll, así que se queda quieta y se cambia lo de alrededor)
   const app = $('#app'), vieja = app.querySelector('.dias'), tmp = document.createElement('div');
