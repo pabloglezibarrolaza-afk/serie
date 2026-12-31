@@ -1,0 +1,78 @@
+/* Portada del estilo Desierto */
+:root[data-piel='desierto'] {
+  --r1: 4px;
+  --r2: 4px;
+  --r3: 4px;
+  --f-cifra: 'IBM Plex Mono', 'Inter', monospace;
+}
+:where([data-piel='desierto']) .boton {
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+}
+:where([data-piel='desierto']) .boton:focus-visible {
+  clip-path: none;
+}
+:where([data-piel='desierto']) .hornacina,
+:where([data-piel='desierto']) .cuerpos,
+:where([data-piel='desierto']) .notas {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+:where([data-piel='desierto']) .hero h1 {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+:where([data-piel='desierto']) .reloj,
+:where([data-piel='desierto']) .salto dd {
+  font-family: var(--f-cifra);
+  font-weight: 600;
+  letter-spacing: -0.07em;
+}
+:where([data-piel='desierto']) .hero .heroe {
+  bottom: 34px;
+}
+:where([data-piel='desierto']) .fondo img {
+  object-position: 50% 100%;
+}
+:where([data-piel='desierto']) .fondo::after {
+  background: linear-gradient(#11181c 0, #11181cb3 26%, transparent 46%), linear-gradient(transparent 88%, #11181c);
+}
+:where([data-piel='desierto']) .texto::before {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 3px;
+  background: var(--ac);
+  margin-bottom: 18px;
+}
+:where([data-piel='desierto']) .hornacina {
+  background:
+    linear-gradient(#11181c80, #11181c80),
+    url(marca/desierto/lamina.webp) 50% 50% / cover;
+}
+:where([data-piel='desierto']) .movil {
+  border-radius: 12px;
+}
+:where([data-piel='desierto']) .movil img {
+  border-radius: 7px;
+}
+@media (min-width: 700px) {
+  :where([data-piel='desierto']) .texto::before {
+    margin-inline: auto;
+  }
+}
+@media (min-width: 980px) {
+  :where([data-piel='desierto']) .texto::before {
+    margin-inline: 0;
+  }
+  :where([data-piel='desierto']) .fondo img {
+    object-position: 100% 100%;
+  }
+  :where([data-piel='desierto']) .fondo::after {
+    background:
+      linear-gradient(90deg, #11181c 6%, transparent 58%), linear-gradient(#11181c, transparent 16%),
+      linear-gradient(transparent 88%, #11181c);
+  }
+  :where([data-piel='desierto']) .hero .heroe {
+    bottom: 9svh;
+    height: min(74svh, 680px, 58vw);
+  }
+}

@@ -132,31 +132,126 @@ Giro ruso|core|c||russian twist
 Oblicuos en polea|core|p||lenador,woodchopper
 Press Pallof|core|p||antirrotacion
 Dead bug|core|c||bicho muerto
-Mountain climbers|core|c||escaladores`.split('\n').map((l) => { const [n, g, eq, sec, alt] = l.split('|'); return { n, g, eq, sec: sec ? sec.split(',') : [], alt: alt || '' }; });
+Mountain climbers|core|c||escaladores`
+  .split('\n')
+  .map((l) => {
+    const [n, g, eq, sec, alt] = l.split('|');
+    return { n, g, eq, sec: sec ? sec.split(',') : [], alt: alt || '' };
+  });
 
-const _norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const _norm = (t) =>
+  String(t)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 const _VACIAS = new Set(['de', 'en', 'con', 'la', 'el', 'al', 'los', 'las', 'a', 'por', 'para', 'del', 'una', 'un', 'y']);
 const _raiz = (w) => w.replace(/(es|s)$/, '');
-const _fichas = (t) => _norm(t).split(' ').filter((w) => w && !_VACIAS.has(w)).map(_raiz);
-LISTA_EJ.forEach((e) => { e.k = _norm(e.n); e.f = _fichas(e.n); e.fa = _fichas(e.n + ' ' + e.alt.replace(/,/g, ' ') + ' ' + EQUIPO[e.eq]); });
-const _dist = (a, b) => { if (a === b) return 0; if (Math.abs(a.length - b.length) > 1 || a.length < 5) return 9; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return 9; if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; } } return d + (a.length - i) + (b.length - j); };
+const _fichas = (t) =>
+  _norm(t)
+    .split(' ')
+    .filter((w) => w && !_VACIAS.has(w))
+    .map(_raiz);
+LISTA_EJ.forEach((e) => {
+  e.k = _norm(e.n);
+  e.f = _fichas(e.n);
+  e.fa = _fichas(e.n + ' ' + e.alt.replace(/,/g, ' ') + ' ' + EQUIPO[e.eq]);
+});
+const _dist = (a, b) => {
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > 1 || a.length < 5) return 9;
+  let i = 0,
+    j = 0,
+    d = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i++;
+      j++;
+      continue;
+    }
+    if (++d > 1) return 9;
+    if (a.length > b.length) i++;
+    else if (a.length < b.length) j++;
+    else {
+      i++;
+      j++;
+    }
+  }
+  return d + (a.length - i) + (b.length - j);
+};
 /* cuánto se parece lo escrito a un ejercicio: cada palabra tiene que aparecer (aunque esté a medias o con una errata) */
-function parecido(q, e) { let s = 0; for (const w of q) { let m = 0; for (const x of e.fa) { if (x === w) { m = 3; break; } if (x.startsWith(w)) m = Math.max(m, 2.2); else if (_dist(w, x) <= 1) m = Math.max(m, 1.6); } if (!m) return 0; s += m; } const enNombre = q.filter((w) => e.f.some((x) => x.startsWith(w))).length; return s / q.length + enNombre / q.length - e.f.length * .04; }
-/* al crear uno: los de la lista que podrían ser el mismo con otro nombre */
-const JERGA = [[/\bcul[eoi]|glute/, ['Abductores en máquina', 'Hip thrust', 'Patada de glúteo en máquina', 'Hip thrust en máquina']], [/bola|martillo/, ['Curl martillo']], [/pajarit|pajaro/, ['Hombro posterior', 'Pájaros']], [/cuadri/, ['Extensión de cuádriceps', 'Prensa']], [/isquio|femoral/, ['Femoral sentado', 'Femoral tumbado', 'Peso muerto rumano']]];
-function candidatosEj(nombre) {
-  const n = sinTilde(nombre), q = _fichas(nombre).filter((w) => !['maquina', 'polea', 'barra', 'mancuerna', 'con', 'en', 'de'].includes(w)), j = JERGA.filter((x) => x[0].test(n)).flatMap((x) => x[1]), sale = (w, e) => e.fa.some((x) => x === w || (w.length > 3 && (x.startsWith(w) || _dist(w, x) <= 1))), raras = q.map((w) => [w, 1 / Math.sqrt(LISTA_EJ.filter((e) => sale(w, e)).length || 1)]), tot = raras.reduce((a, x) => a + x[1], 0) || 1, // «bayesian» pesa más que «press»
-    pts = (e) => raras.reduce((a, [w, k]) => a + (sale(w, e) ? k : 0), 0) / tot + (j.includes(e.n) ? 1 - j.indexOf(e.n) * .01 : 0);
-  return LISTA_EJ.map((e) => [pts(e) - (pts(e) ? e.f.length * .02 : 0), e]).filter((x) => x[0] > .12).sort((a, b) => b[0] - a[0]).slice(0, 5).map((x) => x[1]);
+function parecido(q, e) {
+  let s = 0;
+  for (const w of q) {
+    let m = 0;
+    for (const x of e.fa) {
+      if (x === w) {
+        m = 3;
+        break;
+      }
+      if (x.startsWith(w)) m = Math.max(m, 2.2);
+      else if (_dist(w, x) <= 1) m = Math.max(m, 1.6);
+    }
+    if (!m) return 0;
+    s += m;
+  }
+  const enNombre = q.filter((w) => e.f.some((x) => x.startsWith(w))).length;
+  return s / q.length + enNombre / q.length - e.f.length * 0.04;
 }
-function buscarLista(txt, grupo) { const q = _fichas(txt); return LISTA_EJ.filter((e) => !grupo || e.g === grupo).map((e) => [q.length ? parecido(q, e) : 1, e]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).map((x) => x[1]); }
+/* al crear uno: los de la lista que podrían ser el mismo con otro nombre */
+const JERGA = [
+  [/\bcul[eoi]|glute/, ['Abductores en máquina', 'Hip thrust', 'Patada de glúteo en máquina', 'Hip thrust en máquina']],
+  [/bola|martillo/, ['Curl martillo']],
+  [/pajarit|pajaro/, ['Hombro posterior', 'Pájaros']],
+  [/cuadri/, ['Extensión de cuádriceps', 'Prensa']],
+  [/isquio|femoral/, ['Femoral sentado', 'Femoral tumbado', 'Peso muerto rumano']],
+];
+function candidatosEj(nombre) {
+  const n = sinTilde(nombre),
+    q = _fichas(nombre).filter((w) => !['maquina', 'polea', 'barra', 'mancuerna', 'con', 'en', 'de'].includes(w)),
+    j = JERGA.filter((x) => x[0].test(n)).flatMap((x) => x[1]),
+    sale = (w, e) => e.fa.some((x) => x === w || (w.length > 3 && (x.startsWith(w) || _dist(w, x) <= 1))),
+    raras = q.map((w) => [w, 1 / Math.sqrt(LISTA_EJ.filter((e) => sale(w, e)).length || 1)]),
+    tot = raras.reduce((a, x) => a + x[1], 0) || 1, // «bayesian» pesa más que «press»
+    pts = (e) => raras.reduce((a, [w, k]) => a + (sale(w, e) ? k : 0), 0) / tot + (j.includes(e.n) ? 1 - j.indexOf(e.n) * 0.01 : 0);
+  return LISTA_EJ.map((e) => [pts(e) - (pts(e) ? e.f.length * 0.02 : 0), e])
+    .filter((x) => x[0] > 0.12)
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, 5)
+    .map((x) => x[1]);
+}
+function buscarLista(txt, grupo) {
+  const q = _fichas(txt);
+  return LISTA_EJ.filter((e) => !grupo || e.g === grupo)
+    .map((e) => [q.length ? parecido(q, e) : 1, e])
+    .filter((x) => x[0] > 0)
+    .sort((a, b) => b[0] - a[0])
+    .map((x) => x[1]);
+}
 /* ficha de un ejercicio por su nombre (o por uno de sus otros nombres): exacta o la que comparte casi todas las palabras */
 const _fichaCache = {};
-LISTA_EJ.forEach((e) => { e.formas = [e.n, ...e.alt.split(',').filter(Boolean)].map(_fichas); });
+LISTA_EJ.forEach((e) => {
+  e.formas = [e.n, ...e.alt.split(',').filter(Boolean)].map(_fichas);
+});
 function fichaEj(nombre) {
-  const k = _norm(nombre); if (k in _fichaCache) return _fichaCache[k];
+  const k = _norm(nombre);
+  if (k in _fichaCache) return _fichaCache[k];
   let r = LISTA_EJ.find((e) => e.k === k) || null;
-  if (!r) { const q = _fichas(nombre); let b = 0; for (const e of LISTA_EJ) for (const fm of e.formas) { const c = fm.reduce((a, x) => a + (q.includes(x) ? 1 : q.some((w) => _dist(w, x) <= 1) ? .95 : 0), 0), // «aductor» no es «abductor»: la palabra exacta manda
-      p = c / Math.max(fm.length, q.length); if (p > b) { b = p; r = e; } } if (b < .6) r = null; }
+  if (!r) {
+    const q = _fichas(nombre);
+    let b = 0;
+    for (const e of LISTA_EJ)
+      for (const fm of e.formas) {
+        const c = fm.reduce((a, x) => a + (q.includes(x) ? 1 : q.some((w) => _dist(w, x) <= 1) ? 0.95 : 0), 0), // «aductor» no es «abductor»: la palabra exacta manda
+          p = c / Math.max(fm.length, q.length);
+        if (p > b) {
+          b = p;
+          r = e;
+        }
+      }
+    if (b < 0.6) r = null;
+  }
   return (_fichaCache[k] = r);
 }

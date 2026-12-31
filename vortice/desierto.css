@@ -1,0 +1,236 @@
+/* Estilo Desierto: la forma. Los colores están en marca/desierto.css.
+   Tres firmas: esquinas cortadas, corona de 24 segmentos y lámina de luz.
+   Todo va con :where() para no pesar más que las reglas normales; se carga la última. */
+:root[data-piel='desierto'] {
+  --r0: 2px;
+  --r1: 4px;
+  --r2: 4px;
+  --r3: 4px;
+  --corte: 10px;
+  --corte-b: 7px;
+  --f-cifra: 'IBM Plex Mono', 'Inter', monospace;
+}
+/* 1 · piezas protagonistas y botones con dos esquinas cortadas; el degradado dibuja la línea del corte */
+:where([data-piel='desierto']) .hv-heroe,
+:where([data-piel='desierto']) .pf-hero,
+:where([data-piel='desierto']) .pg-sig,
+:where([data-piel='desierto']) .pg-ficha,
+:where([data-piel='desierto']) .bienvenida,
+:where([data-piel='desierto']) .rec-f,
+:where([data-piel='desierto']) .en-listo,
+:where([data-piel='desierto']) .pg-silex,
+:where([data-piel='desierto']) .ej.card,
+:where([data-piel='desierto']) #preg > div {
+  clip-path: polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, var(--corte) 100%, 0 calc(100% - var(--corte)));
+}
+:where([data-piel='desierto']) .hv-heroe::after,
+:where([data-piel='desierto']) .pf-hero::after,
+:where([data-piel='desierto']) .pg-sig::after,
+:where([data-piel='desierto']) .en-listo::after,
+:where([data-piel='desierto']) .pg-silex::after,
+:where([data-piel='desierto']) .ej.card::after,
+:where([data-piel='desierto']) .rec-f::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(225deg, var(--linea) calc(var(--corte) * 0.7071 + 1px), transparent 0) 100% 0/20px 20px no-repeat,
+    linear-gradient(45deg, var(--linea) calc(var(--corte) * 0.7071 + 1px), transparent 0) 0 100%/20px 20px no-repeat;
+}
+:where([data-piel='desierto']) .hv-heroe,
+:where([data-piel='desierto']) .pf-hero,
+:where([data-piel='desierto']) .pg-sig,
+:where([data-piel='desierto']) .en-listo,
+:where([data-piel='desierto']) .pg-silex,
+:where([data-piel='desierto']) .ej.card {
+  position: relative;
+}
+:where([data-piel='desierto']) .rec-f::after {
+  --linea: var(--ac-lin);
+}
+:where([data-piel='desierto']) .btn:not(#descanso .btn),
+:where([data-piel='desierto']) .boton,
+:where([data-piel='desierto']) #descanso #dfin,
+:where([data-piel='desierto']) .fila.hecha .ok::before,
+:where([data-piel='desierto']) .pg-tabs button.on,
+:where([data-piel='desierto']) .hv-sem .dd button.es {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--corte-b)) 0,
+    100% var(--corte-b),
+    100% 100%,
+    var(--corte-b) 100%,
+    0 calc(100% - var(--corte-b))
+  );
+}
+:where([data-piel='desierto']) .btn.hueco,
+:where([data-piel='desierto']) .hv-heroe .hoy-sec {
+  background:
+    linear-gradient(225deg, var(--linea) calc(var(--corte-b) * 0.7071 + 1px), transparent 0) 100% 0/14px 14px no-repeat,
+    linear-gradient(45deg, var(--linea) calc(var(--corte-b) * 0.7071 + 1px), transparent 0) 0 100%/14px 14px no-repeat;
+}
+:where([data-piel='desierto']) .pg-tabs button.on,
+:where([data-piel='desierto']) .hv-sem .dd button.es {
+  --corte-b: 5px;
+}
+:where([data-piel='desierto']) :is(.btn, .boton, .seg.igual button, .pg-tabs button, .hv-sem .dd button, .pg-sig, .pg-silex):focus-visible {
+  clip-path: none;
+}
+/* 2 · corona calibrada: 24 segmentos de 11 grados con 4 de hueco; el relleno sigue siendo exacto */
+:where([data-piel='desierto']) .anillo {
+  -webkit-mask: repeating-conic-gradient(from 2deg, #000 0 11deg, transparent 0 15deg);
+  mask: repeating-conic-gradient(from 2deg, #000 0 11deg, transparent 0 15deg);
+}
+:where([data-piel='desierto']) .anillo .hecho {
+  stroke-linecap: butt;
+}
+:where([data-piel='desierto']) .anillo .pista {
+  stroke: #4f5d63;
+}
+:where([data-piel='desierto']) .figura .anillo {
+  stroke-width: 3.6;
+}
+:where([data-piel='desierto']) .figura.grande .anillo {
+  stroke-width: 3;
+}
+
+/* 3 · lámina de luz */
+:where([data-piel='desierto']) .marca-t::before {
+  border-radius: 0;
+  inset: 0 calc(50% - 12px);
+}
+:where([data-piel='desierto']) .pg-rec,
+:where([data-piel='desierto']) .res-card {
+  border-left: 3px solid var(--ac-lin);
+}
+/* letra y números de instrumento */
+:where([data-piel='desierto']) h1,
+:where([data-piel='desierto']) h2,
+:where([data-piel='desierto']) h3 {
+  letter-spacing: -0.02em;
+}
+:where([data-piel='desierto']) .campo input,
+:where([data-piel='desierto']) #descanso .t,
+:where([data-piel='desierto']) .en .obj b,
+:where([data-piel='desierto']) .hv-heroe .cifra,
+:where([data-piel='desierto']) .kpi .v,
+:where([data-piel='desierto']) .heroe .grande-p,
+:where([data-piel='desierto']) .reloj,
+:where([data-piel='desierto']) .tabla td:last-child,
+:where([data-piel='desierto']) .crono,
+:where([data-piel='desierto']) .en-top .cifra {
+  font-family: var(--f-cifra);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.04em;
+}
+:where([data-piel='desierto']) .pf-de,
+:where([data-piel='desierto']) .hv-cab > span {
+  font-family: var(--f-texto);
+}
+:where([data-piel='desierto']) h1,
+:where([data-piel='desierto']) h2,
+:where([data-piel='desierto']) h3,
+:where([data-piel='desierto']) .palabra,
+:where([data-piel='desierto']) .pg-ficha h1 {
+  font-feature-settings: 'ss04';
+}
+:where([data-piel='desierto']) .campo input {
+  font-size: 20px;
+}
+:where([data-piel='desierto']) #descanso .t {
+  font-size: 44px;
+}
+:where([data-piel='desierto']) #descanso.conrec .t {
+  font-size: 34px;
+}
+:where([data-piel='desierto']) #descanso.fin .t {
+  font-family: var(--f-texto);
+  letter-spacing: 0;
+  font-size: 18px;
+}
+/* rectos: botones de arriba, tics, barras y puntos de la semana */
+:where([data-piel='desierto']) .b-chat,
+:where([data-piel='desierto']) .x,
+:where([data-piel='desierto']) .fila .ok::before,
+:where([data-piel='desierto']) .en-fila.hecho .est,
+:where([data-piel='desierto']) .hv-sem .m {
+  border-radius: 4px;
+}
+:where([data-piel='desierto']) .hv-sem .m.plan::before {
+  border-radius: 1px;
+  width: 6px;
+  height: 6px;
+}
+:where([data-piel='desierto']) .avance,
+:where([data-piel='desierto']) .avance i,
+:where([data-piel='desierto']) .semb b,
+:where([data-piel='desierto']) .mapa i,
+:where([data-piel='desierto']) .en-av,
+:where([data-piel='desierto']) .pg-barra,
+:where([data-piel='desierto']) .pg-barra i,
+:where([data-piel='desierto']) .barra-n,
+:where([data-piel='desierto']) .mus .barra-m,
+:where([data-piel='desierto']) .mus .barra-m i,
+:where([data-piel='desierto']) .cl i,
+:where([data-piel='desierto']) .cl u,
+:where([data-piel='desierto']) .tramos i,
+:where([data-piel='desierto']) .semanas i,
+:where([data-piel='desierto']) .r-cal i,
+:where([data-piel='desierto']) .r-pila i {
+  border-radius: 1px;
+}
+:where([data-piel='desierto']) .pg-barra,
+:where([data-piel='desierto']) .en-av {
+  height: 4px;
+}
+:where([data-piel='desierto']) .pg-medalla em {
+  border-radius: 2px;
+}
+/* fondos de ChatGPT, solo donde manda la escultura */
+:where([data-piel='desierto']) .hv-heroe:not(.sin) {
+  background:
+    linear-gradient(var(--pz0) 44%, var(--pz) 84%),
+    linear-gradient(90deg, var(--pz) 0, var(--pz0) 46%),
+    linear-gradient(var(--pzv), var(--pzv)),
+    url(marca/desierto/horizonte.webp) 100% 42% / cover no-repeat,
+    var(--pz);
+}
+:where([data-piel='desierto']) .pf-hero {
+  background:
+    linear-gradient(var(--pz0) 52%, var(--pz) 90%),
+    linear-gradient(var(--pzv), var(--pzv)),
+    url(marca/desierto/sala.webp) 50% 28% / cover no-repeat,
+    var(--pz);
+}
+:where([data-piel='desierto']) .intro,
+:where([data-piel='desierto']) .bienvenida,
+:where([data-piel='desierto']) .pf-cmp,
+:where([data-piel='desierto']) .fin-c .halo {
+  background:
+    radial-gradient(ellipse at 50% 42%, #f1c08722 0%, transparent 62%),
+    linear-gradient(#11181cb8, #11181cb8),
+    url(marca/desierto/lamina.webp) 50% 50% / cover,
+    #11181c;
+}
+:where([data-piel='desierto']) .entrada .ent-fondo {
+  background:
+    linear-gradient(#11181c 4%, #11181c66 40%, #11181cd9 82%),
+    url(marca/desierto/abierto.webp) 50% 100% / cover,
+    #11181c;
+}
+:where([data-piel='desierto']) .ent-luz {
+  opacity: 0.5;
+}
+/* lo cortado y relleno va sin borde: el corte lo dejaría abierto */
+:where([data-piel='desierto']) .pg-tabs button.on,
+:where([data-piel='desierto']) .fila.hecha .ok::before,
+:where([data-piel='desierto']) .ej .fila.hecha .ok::before,
+:where([data-piel='desierto']) .seg.igual button.on {
+  box-shadow: none;
+}
+:where([data-piel='desierto']) .hv-sem .dd button.es,
+:where([data-piel='desierto']) #descanso #dfin {
+  border-color: var(--ac);
+}

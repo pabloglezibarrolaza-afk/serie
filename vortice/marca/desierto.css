@@ -1,0 +1,156 @@
+/* Estilo Desierto: solo las variables que cambian respecto a marca.css. Lo usan la app y la portada. */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(letras/space-grotesk.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(letras/ibm-plex-mono.woff2) format('woff2');
+}
+:root[data-piel='desierto'] {
+  --ac-rgb: 241, 192, 135;
+  --pista: #43525a;
+  --tx-foto: #d9dad3;
+  --ac-toque: #f7d2a5;
+  --dorado: #f1c087;
+  --mineral: #f3d3ac;
+  --musculo: #f1c087;
+  --bg-oscuro: #11181c;
+  --sup: #1b2428;
+  --sup2: #263137;
+  --linea: #43525a;
+  --linea-campo: #84949a;
+  --tx: #f6f1e8;
+  --tx2: #b7c1c1;
+  --ac: #f1c087;
+  --ac-tx: #172125;
+  --ac-letra: #f1c087;
+  --ac-lin: #f1c087;
+  --dest: #f6f1e8;
+  --rango-1: #98a5a8;
+  --rango-5: #f1c087;
+  --rango-7: #f6f1e8;
+  --pz: #1b2428;
+  --pz0: #1b242800;
+  --f-titulo: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+:root[data-piel='desierto'][data-tema='claro'] {
+  --pz: #4f5e65;
+  --pz0: #4f5e6500;
+  --pzv: rgba(122, 116, 105, 0.38);
+  --bg: #d8d9d4;
+  --sup: #eaeae5;
+  --sup2: #caccc7;
+  --linea: #adb2af;
+  --linea-campo: #667174;
+  --tx: #182529;
+  --tx2: #445158;
+  --dorado: #dec9aa;
+  --musculo: #dfc6a2;
+  --ac: #cdb391;
+  --ac-tx: #172125;
+  --ac-letra: #6a4117;
+  --ac-lin: #6a4117;
+  --dest: var(--tx);
+  --ok: #2f5741;
+  --mal: #9e1f2c;
+  --area: rgba(124, 76, 29, 0.14);
+  --rango-1: #625a50;
+  --rango-2: #63553f;
+  --rango-3: #67502f;
+  --rango-4: #6c4722;
+  --rango-5: #6a4117;
+  --rango-6: #4e3412;
+  --rango-7: #182529;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-piel='desierto'][data-tema='sistema'] {
+    --pz: #4f5e65;
+    --pz0: #4f5e6500;
+    --pzv: rgba(122, 116, 105, 0.38);
+    --bg: #d8d9d4;
+    --sup: #eaeae5;
+    --sup2: #caccc7;
+    --linea: #adb2af;
+    --linea-campo: #667174;
+    --tx: #182529;
+    --tx2: #445158;
+    --dorado: #dec9aa;
+    --musculo: #dfc6a2;
+    --ac: #cdb391;
+    --ac-tx: #172125;
+    --ac-letra: #6a4117;
+    --ac-lin: #6a4117;
+    --dest: var(--tx);
+    --ok: #2f5741;
+    --mal: #9e1f2c;
+    --area: rgba(124, 76, 29, 0.14);
+    --rango-1: #625a50;
+    --rango-2: #63553f;
+    --rango-3: #67502f;
+    --rango-4: #6c4722;
+    --rango-5: #6a4117;
+    --rango-6: #4e3412;
+    --rango-7: #182529;
+  }
+}
+/* piezas que van siempre en oscuro */
+:root[data-piel='desierto'] :is(.nicho, .resumen) {
+  --bg: #11181c;
+  --sup: #1b2428;
+  --sup2: #263137;
+  --linea: #43525a;
+  --linea-campo: #84949a;
+  --tx: #f6f1e8;
+  --tx2: #b7c1c1;
+  --ac: #f1c087;
+  --ac-tx: #172125;
+  --ac-letra: #f1c087;
+  --ac-lin: #f1c087;
+  --dest: #f6f1e8;
+  --rango-1: #98a5a8;
+  --rango-5: #f1c087;
+  --rango-7: #f6f1e8;
+}
+:root[data-piel='desierto'][data-tema='claro'] :is(.nicho, .resumen, .pf-cmp, .rec-f) {
+  --pz: #4f5e65;
+  --pz0: #4f5e6500;
+  --bg: #435157;
+  --sup: #4f5e65;
+  --sup2: #5a6970;
+  --linea: #74848a;
+  --linea-campo: #a2aeb1;
+  --tx2: #dce1df;
+  --ac: #d8c1a0;
+  --ac-letra: #e6d5bb;
+  --ac-lin: #dec9aa;
+  --musculo: #dfc6a2;
+  --rango-1: #bdb6ab;
+  --rango-2: #c9bda9;
+  --rango-3: #d3bb99;
+  --luz: radial-gradient(ellipse at 50% 46%, rgba(var(--ac-rgb), 0.141) 0%, transparent 64%), #435157;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-piel='desierto'][data-tema='sistema'] :is(.nicho, .resumen, .pf-cmp, .rec-f) {
+    --pz: #4f5e65;
+    --pz0: #4f5e6500;
+    --bg: #435157;
+    --sup: #4f5e65;
+    --sup2: #5a6970;
+    --linea: #74848a;
+    --linea-campo: #a2aeb1;
+    --tx2: #dce1df;
+    --ac: #d8c1a0;
+    --ac-letra: #e6d5bb;
+    --ac-lin: #dec9aa;
+    --musculo: #dfc6a2;
+    --rango-1: #bdb6ab;
+    --rango-2: #c9bda9;
+    --rango-3: #d3bb99;
+    --luz: radial-gradient(ellipse at 50% 46%, rgba(var(--ac-rgb), 0.141) 0%, transparent 64%), #435157;
+  }
+}
