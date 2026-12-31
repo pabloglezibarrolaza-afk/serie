@@ -28,33 +28,27 @@ document.querySelectorAll('nav.tabs button').forEach(
       });
     }),
 );
-/* la pantalla nueva entra por el lado de su pestaña y la vieja se queda atrás; si el móvil no sabe hacerlo, entra solo la nueva */
-let pasoN = 0;
+/* La pantalla nueva se dibuja al momento y entra deslizándose por el lado de su pestaña.
+   Sin View Transitions a propósito: en el iPhone congelan la pantalla mientras le hacen la foto y la colocan más arriba. */
+let paso = null;
 function pasaPestana(d, cambia) {
-  const R = document.documentElement,
-    quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!d || quieto) return cambia();
-  R.style.setProperty('--d', d);
-  marcaPestana();
-  if (!document.startViewTransition) {
-    cambia();
-    const A = $('#app');
-    A.classList.remove('va');
-    void A.offsetWidth;
-    A.classList.add('va');
-    A.onanimationend = (e) => {
-      if (e.target === A) A.classList.remove('va');
-    };
-    return;
-  }
-  const n = ++pasoN;
-  R.classList.add('pasa');
-  const v = document.startViewTransition(cambia),
-    fin = () => {
-      if (n === pasoN) R.classList.remove('pasa');
-    };
-  v.ready.catch(() => {});
-  v.finished.then(fin, fin);
+  if (paso) paso.cancel();
+  paso = null;
+  cambia();
+  const A = $('#app');
+  if (!d || _quieto() || !A.animate) return;
+  const yo = A.animate(
+    [
+      { transform: `translate3d(${d * 72}px, 0, 0)`, opacity: 0.4 },
+      { opacity: 1, offset: 0.4 },
+      { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+    ],
+    { duration: 280, easing: 'cubic-bezier(0.22, 0.9, 0.24, 1)' },
+  );
+  paso = yo;
+  yo.onfinish = () => {
+    if (paso === yo) paso = null;
+  };
 }
 function marcaPestana() {
   const m = $('nav.tabs .marca-t'),

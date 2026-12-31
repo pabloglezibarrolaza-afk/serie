@@ -112,6 +112,7 @@ body {
 }
 body {
   min-height: 100dvh;
+  overflow-x: clip; /* al pasar de pestaña, lo que asoma por el lado no ensancha la página */
 }
 body::before {
   content: '';
@@ -2905,16 +2906,6 @@ body.en-chat.con-descanso .chat-vista {
     padding: 4px 10px;
   }
 }
-/* al cambiar de pestaña: fundido y 8 px */
-@keyframes lado {
-  from {
-    opacity: 0;
-    transform: translateX(calc(var(--d) * 56px));
-  }
-}
-#app.va {
-  animation: lado var(--t-medio) var(--curva);
-}
 @media (max-width: 380px) {
   #app {
     padding-left: 12px;
@@ -3206,7 +3197,7 @@ header.hoy.nicho h1,
   width: calc((100% - 12px) / 4);
   height: 3px;
   transform: translateX(calc(var(--i, 0) * 100%));
-  transition: transform 340ms cubic-bezier(0.3, 0.9, 0.25, 1);
+  transition: transform 280ms cubic-bezier(0.22, 0.9, 0.24, 1);
   pointer-events: none;
 }
 .marca-t::before {
@@ -3218,59 +3209,6 @@ header.hoy.nicho h1,
 }
 .marca-t.no {
   opacity: 0;
-}
-.pasa nav.tabs {
-  view-transition-name: pestanas;
-}
-.pasa #descanso.on {
-  view-transition-name: descanso;
-}
-.pasa::view-transition {
-  pointer-events: none;
-  background: var(--bg);
-}
-.pasa::view-transition-group(pestanas),
-.pasa::view-transition-group(descanso) {
-  z-index: 5;
-  animation: none;
-}
-.pasa::view-transition-old(pestanas),
-.pasa::view-transition-old(descanso) {
-  display: none;
-}
-.pasa::view-transition-new(pestanas),
-.pasa::view-transition-new(descanso) {
-  animation: none;
-}
-.pasa::view-transition-image-pair(root) {
-  isolation: auto;
-}
-.pasa::view-transition-old(root),
-.pasa::view-transition-new(root) {
-  mix-blend-mode: normal;
-  animation-duration: 380ms;
-  animation-timing-function: cubic-bezier(0.22, 0.9, 0.24, 1);
-  animation-fill-mode: both;
-}
-.pasa::view-transition-old(root) {
-  animation-name: pasa-sale;
-}
-.pasa::view-transition-new(root) {
-  animation-name: pasa-entra;
-  box-shadow:
-    0 0 0 1px var(--ac-lin),
-    0 0 60px rgba(0, 0, 0, 0.55);
-}
-@keyframes pasa-sale {
-  to {
-    transform: translateX(calc(var(--d) * -26%)) scale(0.94);
-    opacity: 0.25;
-  }
-}
-@keyframes pasa-entra {
-  from {
-    transform: translateX(calc(var(--d) * 100%));
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .marca-t {
