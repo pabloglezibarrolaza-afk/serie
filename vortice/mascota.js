@@ -1,84 +1,59 @@
 /* ================= LA ESCULTURA =================
-   Siete niveles. El nivel sale de datos reales (marca/MARCA.md), mide constancia (no físico ni fuerza) y nunca baja.
+   Siete niveles. El nivel dice lo fuerte que estás para lo que pesas (rangos.js); la constancia va aparte, en los logros.
    Las imágenes son las del paquete, tal cual. crearMascota() mantiene la interfaz de siempre: montar, forma, golpe, salta… */
 'use strict';
-const NIVELES_M = ['Principiante', 'Básico', 'Intermedio', 'Normal', 'Avanzado', 'Élite', 'Extremo'];
+const NIVELES_M = RANGOS.map((r) => r.n);
 const ARCHIVOS_M = ['01-principiante', '02-basico', '03-intermedio', '04-normal', '05-avanzado', '06-elite', '07-extremo'];
-const ETAPAS_M = [
-  { puntos: 0 },
-  { puntos: 10 },
-  { puntos: 25 },
-  { puntos: 50 },
-  { puntos: 90 },
-  { puntos: 140, meses: 6 },
-  { puntos: 200, meses: 12 },
-];
 
-/* función pura: nivel que corresponde a unos datos.
-   puntos = entrenos + 2 × semanas con el objetivo cumplido + récords ÷ 10 (sin decimales) */
-function etapaMascota(D, hoyS = new Date().toISOString().slice(0, 10)) {
+/* días entrenados, semanas con el objetivo cumplido y récords. No dan nivel */
+function recuento(D) {
   const obj = (D.rutina && D.rutina.objetivo) || 4,
-    fechas = [...new Set(D.regs.filter((r) => r.series.some((s) => s.tipo !== 'c')).map((r) => r.fecha))].sort();
-  const porSem = new Map();
-  for (const f of fechas) {
-    const d = new Date(f + 'T12:00');
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-    const k = d.getTime();
-    porSem.set(k, (porSem.get(k) || 0) + 1);
-  }
-  const semanas = [...porSem.values()].filter((n) => n >= obj).length;
-  const records = D.regs.reduce((a, r) => a + r.series.filter((s) => s.pr).length, 0);
-  const puntos = Math.floor(fechas.length + 2 * semanas + records / 10);
-  let meses = 0;
-  if (fechas.length) {
-    const a = new Date(fechas[0] + 'T12:00'),
-      b = new Date(hoyS + 'T12:00');
-    meses = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() - (b.getDate() < a.getDate() ? 1 : 0);
-    meses = Math.max(0, meses);
-  }
-  let e = 1;
-  ETAPAS_M.forEach((x, i) => {
-    if (puntos >= x.puntos && meses >= (x.meses || 0)) e = i + 1;
-  });
-  return { e, puntos, entrenos: fechas.length, semanas, records, meses };
-}
-/* el que se enseña: nunca menor que el mayor que ya viste */
-function mascEtapa() {
-  return Math.min(7, Math.max(etapaMascota(D).e, D.etapaVista || 1));
-}
-function faltaEtapa() {
-  const c = etapaMascota(D),
-    e = mascEtapa();
-  if (e >= 7) return null;
-  const s = ETAPAS_M[e];
+    fechas = [...new Set(D.regs.filter((r) => r.series.some((s) => s.tipo !== 'c')).map((r) => r.fecha))],
+    porSem = new Map();
+  for (const f of fechas) porSem.set(lunes(f), (porSem.get(lunes(f)) || 0) + 1);
   return {
-    e: e + 1,
-    puntos: Math.max(0, s.puntos - c.puntos),
-    meses: Math.max(0, (s.meses || 0) - c.meses),
-    tienes: c.puntos,
-    pide: s.puntos,
+    entrenos: fechas.length,
+    semanas: [...porSem.values()].filter((n) => n >= obj).length,
+    records: D.regs.reduce((a, r) => a + r.series.filter((s) => s.pr).length, 0),
   };
 }
-function textoFalta() {
-  const x = faltaEtapa();
-  if (!x) return 'Has llegado al último nivel.';
-  const p = [];
-  if (x.puntos) p.push(`${x.puntos} punto${x.puntos > 1 ? 's' : ''}`);
-  if (x.meses) p.push(`${x.meses} ${x.meses > 1 ? 'meses' : 'mes'} desde tu primer entreno`);
-  return p.length
-    ? `Para ${NIVELES_M[x.e - 1]} ${p.length === 1 && (x.puntos || x.meses) === 1 ? 'falta' : 'faltan'} ${p.join(' y ')}.`
-    : `${NIVELES_M[x.e - 1]} llega al terminar tu próximo entreno.`;
+/* tu nivel, de 1 a 7. «sin» = qué falta para saberlo; «faltan» = músculos grandes que aún no has apuntado (mientras, es provisional) */
+function nivelFuerza() {
+  if (faltanDatos()) return { e: 1, nota: 0, sin: 'datos', faltan: [] };
+  const R = rangos();
+  if (!R.hay) {
+    // sin entrenos todavía: vale lo que se dijo al entrar (press banca a 10 repeticiones), hasta el primer entreno
+    const B = D.partida && cortesEj('', 'Press banca');
+    if (!B) return { e: 1, nota: 0, sin: 'entrenos', faltan: [] };
+    const nota = Math.min(6.99, _nota(e1rm(D.partida, 10), B.c));
+    return { e: Math.floor(nota) + 1, nota, sin: '', partida: true, faltan: R.faltan, mus: R.mus, ejs: [] };
+  }
+  return { e: Math.min(7, R.i + 1), nota: R.nota, sin: '', faltan: R.faltan, mus: R.mus, ejs: R.ejs };
 }
-/* avance real hacia el siguiente nivel, de 0 a 1 */
-function avanceNivel() {
-  const e = mascEtapa();
-  if (e >= 7) return 1;
-  const c = etapaMascota(D),
-    a = ETAPAS_M[e - 1],
-    b = ETAPAS_M[e];
-  let p = (c.puntos - a.puntos) / (b.puntos - a.puntos);
-  if (b.meses) p = Math.min(p, c.meses / b.meses);
-  return Math.max(0, Math.min(1, p));
+/* el que se enseña. Con todos los músculos apuntados ya no baja: descansar o probar un ejercicio flojo no quita nivel */
+function mascEtapa(N = nivelFuerza()) {
+  return N.sin || N.faltan.length ? N.e : Math.min(7, Math.max(N.e, D.nivelFijo || 1));
+}
+const nombreNivel = () => (nivelFuerza().sin ? 'Sin nivel' : NIVELES_M[mascEtapa() - 1]);
+/* avance hacia el siguiente nivel, de 0 a 1 */
+function avanceNivel(N = nivelFuerza()) {
+  const e = mascEtapa(N);
+  return N.sin ? 0 : e >= 7 ? 1 : Math.max(0, Math.min(1, N.nota - (e - 1)));
+}
+const _ylista = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`);
+/* «corto»: sin el porcentaje, para cuando ya se ve al lado */
+function textoFalta(corto = false) {
+  const N = nivelFuerza(),
+    e = mascEtapa(N);
+  if (N.sin === 'datos') return 'Pon tu peso y tu sexo para ver tu nivel.';
+  if (N.sin) return 'Apunta tu primer entreno para ver tu nivel.';
+  if (N.partida) return 'Provisional, según tu press banca.';
+  if (N.faltan.length) return `Provisional: falta apuntar ${_ylista(N.faltan.map((g) => nombreGrupo(g).toLowerCase()))}.`;
+  if (e >= 7) return 'Has llegado al último nivel.';
+  const flojo = Object.keys(N.mus)
+    .filter((g) => g !== 'core' && N.mus[g])
+    .sort((a, b) => N.mus[a].nota - N.mus[b].nota)[0];
+  return `${corto ? '' : `Llevas un ${Math.round(100 * avanceNivel(N))} % hacia ${NIVELES_M[e]}. `}Donde más puedes ganar: ${nombreGrupo(flojo).toLowerCase()}.`;
 }
 const anilloNivel = (p = avanceNivel()) =>
   `<svg class="anillo" viewBox="0 0 100 100" aria-hidden="true"><circle class="pista" cx="50" cy="50" r="47"/>${p > 0 ? `<circle class="hecho" cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="${(100 * p).toFixed(1)} 100" transform="rotate(-90 50 50)"/>` : ''}</svg>`;

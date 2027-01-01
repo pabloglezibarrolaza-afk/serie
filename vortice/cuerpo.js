@@ -109,7 +109,7 @@ const tio = (() => {
         await cargar();
         cs.forEach((c, i) => pinta(c, i ? 'detras' : 'delante', o));
       } catch {
-        el.innerHTML = '<p class="texto">Sin conexión no puedo cargar el dibujo.</p>';
+        el.innerHTML = '<p class="texto">Sin conexión no se puede cargar el dibujo.</p>';
       }
     },
     /* el mismo cuerpo hecho de puntos, para los resúmenes */

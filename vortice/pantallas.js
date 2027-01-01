@@ -248,7 +248,7 @@ function hojaElegir({ titulo, extra = '', elegir, puestos = () => [], atar, cerr
     $('.busca').style.display = 'none';
     const pinta = () => {
       $('#blista').innerHTML =
-        `<div class="card stack"><div><span class="lab">Nombre</span><input class="ent" id="cnom" value="${esc(nombre)}" maxlength="50"></div><div><span class="lab">${sabe ? 'Músculo: he puesto el que creo que es, cámbialo si no' : 'No sé qué músculo es. Tócalo en el cuerpo'}</span><div class="c3d elegir"></div><div class="chips f">${MUS_ORDEN.map((x) => `<button class="chip ${x === m ? 'on' : ''}" data-m="${x}" >${nombreGrupo(x)}</button>`).join('')}</div></div><div><span class="lab">Con qué se hace</span><div class="chips f">${Object.entries(
+        `<div class="card stack"><div><span class="lab">Nombre</span><input class="ent" id="cnom" value="${esc(nombre)}" maxlength="50"></div><div><span class="lab">${sabe ? 'Músculo: el más probable, cámbialo si no es' : 'Toca en el cuerpo qué músculo trabaja'}</span><div class="c3d elegir"></div><div class="chips f">${MUS_ORDEN.map((x) => `<button class="chip ${x === m ? 'on' : ''}" data-m="${x}" >${nombreGrupo(x)}</button>`).join('')}</div></div><div><span class="lab">Con qué se hace</span><div class="chips f">${Object.entries(
           EQUIPO,
         )
           .map(([k, t]) => `<button class="chip ${k === e ? 'on' : ''}" data-e="${k}" >${t}</button>`)
@@ -342,15 +342,36 @@ const COLORES = {
 /* la pantalla Perfil está en perfil.js */
 /* cuanto más arriba, más fuerza */
 const escalera = (i) =>
-  `<div class="escalera">${RANGOS.map((r, k) => `<div class="${k === i ? 'aqui' : k < i ? 'ya' : ''}">${capasRango(k)}<b>${r.n}</b><small>${NIVEL[k]}</small></div>`).join('')}</div>`;
-const formCuerpo = () =>
-  `<div class="card"><span class="lab">Tu peso</span><div class="campo"><input id="fcP" inputmode="decimal" placeholder="70" value="${pesoCorporal() ? f(pesoCorporal()) : ''}" aria-label="Tu peso en kilos"><span>kg</span></div><span class="lab" style="margin-top:14px">Sexo, para comparar con gente como tú</span><div class="chips f" id="fcS" style="margin:4px 0 14px">${[
+  `<div class="escalera">${RANGOS.map((r, k) => `<div class="${k === i ? 'aqui' : k < i ? 'ya' : ''}">${capasRango(k)}<b>${r.n}</b><small>${k ? `más que el ${PCT_CORTES[k]} %` : 'el punto de partida'}</small></div>`).join('')}</div>`;
+const formCuerpo = (extra = '') =>
+  `<div class="card"><span class="lab">Tu peso</span><div class="campo"><input id="fcP" inputmode="decimal" placeholder="70" value="${pesoCorporal() ? f(pesoCorporal()) : ''}" aria-label="Tu peso en kilos"><span>kg</span></div>${extra}<span class="lab" style="margin-top:14px">Sexo, para comparar con gente como tú</span><div class="chips f" id="fcS" style="margin:4px 0 14px">${[
     ['h', 'Hombre'],
     ['m', 'Mujer'],
     ['n', 'Prefiero no decirlo'],
   ]
     .map(([k, t]) => `<button class="chip ${D.sexo === k ? 'on' : ''}" data-s="${k}">${t}</button>`)
-    .join('')}</div><button class="btn pri" id="fcOk">Ver mi rango</button></div>`;
+    .join('')}</div><button class="btn pri" id="fcOk">Ver mi nivel</button></div>`;
+/* sin peso ni sexo no hay nivel: se pide donde se vería */
+const avisoPeso = () =>
+  faltanDatos() && D.regs.length
+    ? `<button class="card aviso-g" data-ppeso><span><b>Pon tu peso y verás tu nivel</b><small>Sale de lo que levantas, comparado con gente de tu peso.</small></span>${IC.sigue}</button>`
+    : '';
+const atarAvisoPeso = (donde) => donde.querySelectorAll('[data-ppeso]').forEach((b) => (b.onclick = () => abrirAjuste('cuerpo')));
+/* de la edad se guarda el año en que naces, para que cumplas años solo */
+const edadMia = () => (D.nacio ? new Date().getFullYear() - D.nacio : 0);
+function ponMedidas(edad, altura) {
+  if (edad >= 10 && edad <= 99) D.nacio = new Date().getFullYear() - Math.round(edad);
+  if (altura >= 120 && altura <= 230) D.altura = Math.round(altura);
+}
+function ponCuerpoMio(kg, sexo) {
+  D.sexo = sexo;
+  if (kg !== pesoCorporal()) {
+    D.peso = D.peso.filter((p) => p.fecha !== hoy());
+    D.peso.push({ fecha: hoy(), kg });
+  }
+  recalcularNivel();
+  guardar();
+}
 function atarForm(cierra) {
   const ok = $('#fcOk');
   if (!ok) return;
@@ -374,21 +395,16 @@ function atarForm(cierra) {
       return;
     }
     const nuevoR = faltanDatos();
-    D.sexo = s;
-    D.peso = D.peso.filter((p) => p.fecha !== hoy());
-    D.peso.push({ fecha: hoy(), kg: v });
-    if (nuevoR) {
-      D.rangoVisto = null;
-      D.rangosMus = {};
-    }
-    guardar();
+    if ($('#fcA')) ponMedidas(num($('#fcE').value), num($('#fcA').value));
+    ponCuerpoMio(v, s);
     if (cierra) cerrarHoja();
-    pintar();
-    if (nuevoR) presentarRango();
-    else {
-      revisarRango();
-      toast('Guardado');
+    if (nuevoR && !nivelFuerza().sin) {
+      pestana = 'mas'; // tu nivel, a lo grande
+      pfEntra = true;
+      scrollTo(0, 0);
     }
+    pintar();
+    toast(nuevoR && !nivelFuerza().sin ? `Tu nivel: ${nombreNivel()}` : 'Guardado');
     revisarLogros();
   };
 }
@@ -401,12 +417,12 @@ function hojaRangoMus(g, volver = null) {
   }
   const m = rangos().mus[g];
   if (!m) {
-    toast('Entrena ese músculo y te digo el nivel');
+    toast('Entrena ese músculo para ver su nivel');
     return;
   }
   abrirHoja(
-    `<div class="eyebrow">${nombreGrupo(g)}</div><h1 style="color:${RANGOS[m.i].ac}">${RANGOS[m.i].n}</h1><p class="texto" style="margin:4px 4px 14px">Nivel ${NIVEL[m.i].toLowerCase()}. Cuentan tus tres mejores ejercicios; las máquinas, la mitad.</p>
-   <div class="stack">${m.ejs.map((e, k) => `<button class="card rej" data-rej="${esc(e.id)}" data-nom="${esc(e.nombre)}"><div class="ej-h"><b>${esc(e.nombre)}</b><b style="color:${RANGOS[e.i].ac}">${RANGOS[e.i].n}</b></div>${reglaRango(e)}<small>${e.reps ? `Haces ${Math.round(e.v)}. La mitad de la gente, ${Math.round(e.normal)} o más.` : `Tu máximo ronda los <b>${f(e.v, 0)} kg</b>. La mitad de la gente de tu peso pasa de <b>${f(e.normal, 0)} kg</b>.`} ${frasePct(e)}${e.falta ? ` Para ${RANGOS[e.i + 1].n}, ${e.falta}.` : ''}${e.doble ? ' Cuento la mitad: parece la suma de las dos mancuernas.' : ''}${k < 3 ? '' : ' Este no cuenta.'}</small></button>`).join('')}</div>`,
+    `<div class="eyebrow">${nombreGrupo(g)}</div><h1 style="color:${RANGOS[m.i].ac}">${RANGOS[m.i].n}</h1><p class="texto" style="margin:4px 4px 14px">Cuentan tus tres mejores ejercicios.</p>
+   <div class="stack">${m.ejs.map((e, k) => `<button class="card rej" data-rej="${esc(e.id)}" data-nom="${esc(e.nombre)}"><div class="ej-h"><b>${esc(e.nombre)}</b><b style="color:${RANGOS[e.i].ac}">${RANGOS[e.i].n}</b></div>${reglaRango(e)}<small>${e.reps ? `Haces ${Math.round(e.v)}. La mitad de la gente, ${Math.round(e.normal)} o más.` : `Tu máximo ronda los <b>${f(e.v, 0)} kg</b>. La mitad de la gente de tu peso pasa de <b>${f(e.normal, 0)} kg</b>.`} ${frasePct(e)}${e.falta ? ` Para ${RANGOS[e.i + 1].n}, ${e.falta}.` : ''}${e.doble ? ' Cuenta la mitad: parece la suma de las dos mancuernas.' : ''}${k < 3 ? '' : ' Este no cuenta.'}</small></button>`).join('')}</div>`,
     { volver },
   );
   document
@@ -428,29 +444,21 @@ const HOJAS = {
       .join('')}</div>`,
   cuerpo: () => {
     const peso = [...D.peso].sort((a, b) => a.fecha.localeCompare(b.fecha));
-    return `<h1>Peso y sexo</h1><p class="texto" style="margin:4px 4px 14px">Sirven para saber qué nivel tiene lo que levantas. No salen de tu móvil.</p>${formCuerpo().replace('Ver mi rango', 'Guardar')}${peso.length >= 2 ? `<h2>Tu peso</h2><div class="card">${linea(peso.map((p) => ({ x: fCorta(p.fecha), y: p.kg })))}</div>` : ''}`;
+    return `<h1>Peso, altura y edad</h1><p class="texto" style="margin:4px 4px 14px">El nivel sale del peso y el sexo. No salen de este móvil.</p>${formCuerpo(`<div class="fc-dos"><div><span class="lab">Altura</span><div class="campo"><input id="fcA" inputmode="numeric" placeholder="175" value="${D.altura || ''}" aria-label="Tu altura en centímetros"><span>cm</span></div></div><div><span class="lab">Edad</span><div class="campo"><input id="fcE" inputmode="numeric" placeholder="25" value="${edadMia() || ''}" aria-label="Tu edad"><span>años</span></div></div></div>`).replace('Ver mi nivel', faltanDatos() && D.regs.length ? 'Ver mi nivel' : 'Guardar')}${peso.length >= 2 ? `<h2>Tu peso</h2><div class="card">${linea(peso.map((p) => ({ x: fCorta(p.fecha), y: p.kg })))}</div>` : ''}`;
   },
-  rangos: () => {
-    const pc = pesoCorporal() || 75,
-      ej = ['Press banca', 'Prensa', 'Curl con barra', 'Curl de bíceps'],
-      mio = (n) => cortesEj('', n);
-    return `<h1>Cómo se calcula</h1><div class="stack" style="margin-top:12px">
-    <div class="card"><h3>1. Tu máximo</h3><p class="texto" style="margin-top:6px">De cada serie saco lo que podrías levantar una sola vez: <b>kilos × (1 + repeticiones ÷ 30)</b>. A las repeticiones les sumo las que te quedaban (RIR). Al fallo no sumo ninguna y los calentamientos no cuentan.</p>
-     <table class="tabla" style="margin-top:8px"><tr><td>60 kg × 8, sin apuntar RIR</td><td>${f(e1rm(60, 8), 0)} kg</td></tr><tr><td>60 kg × 8, RIR 2</td><td>${f(e1rm(60, 10), 0)} kg</td></tr></table><p class="texto" style="margin-top:8px">Cuento 10 repeticiones como mucho: por encima deja de ser fiable.</p></div>
-    <div class="card"><h3>2. Con quién lo comparo</h3><p class="texto" style="margin-top:6px">Con gente de tu peso y tu sexo <b>en ese mismo ejercicio</b>. Estos máximos superan a la mitad de la gente de ${f(pc)} kg:</p>
-     <table class="tabla" style="margin-top:8px">${ej.map((n) => `<tr><td>${n === 'Curl de bíceps' ? 'Curl con mancuernas, cada una' : n}</td><td>${f(mio(n).c[3], 0)} kg</td></tr>`).join('')}</table></div>
-    <div class="card"><h3>3. Los rangos</h3><table class="tabla" style="margin-top:8px">${RANGOS.map((r, k) => `<tr><td><b style="color:${r.ac}">${r.n}</b> · ${NIVEL[k]}</td><td>${k ? `más que el ${PCT_CORTES[k]} %` : 'el resto'}</td></tr>`).join('')}</table></div>
-    <div class="card"><h3>Máquinas y poleas</h3><p class="texto" style="margin-top:6px">50 kg no pesan igual en todas, así que es aproximado. Cuentan la mitad y no pasan de ${RANGOS[4].n}.</p></div>
-    <div class="card"><h3>Rango general</h3><p class="texto" style="margin-top:6px">La media de pecho, espalda, hombro, bíceps, tríceps y pierna, con tus tres mejores ejercicios de cada uno. Si no entrenas uno, cuenta cero.</p></div>
-    <p class="texto" style="padding:0 4px;font-size:14px">Los niveles salen de los datos públicos de Strength Level: gente que apunta sus entrenos, así que el listón es algo más alto que el de cualquier gimnasio. Es orientativo.</p></div>`;
-  },
+  rangos: () => `<h1>Cómo se calcula</h1><div class="stack" style="margin-top:12px">
+    <div class="card"><h3>Tu máximo</h3><p class="texto" style="margin-top:6px">Lo que podrías levantar una sola vez, según los kilos y las repeticiones de tu mejor serie.</p></div>
+    <div class="card"><h3>La comparación</h3><p class="texto" style="margin-top:6px">Con gente de tu peso y tu sexo, en ese mismo ejercicio. A igual peso levantado, quien pesa menos tiene más nivel.</p></div>
+    <div class="card"><h3>Tu nivel</h3><p class="texto" style="margin-top:6px">La media de pecho, espalda, hombro, bíceps, tríceps y pierna. No baja por descansar.</p></div>
+    <div class="card"><h3>Los niveles</h3><table class="tabla" style="margin-top:8px">${RANGOS.map((r, k) => `<tr><td><b style="color:${r.ac}">${r.n}</b></td><td>${k ? `más que el ${PCT_CORTES[k]} %` : 'el punto de partida'}</td></tr>`).join('')}</table></div>
+    <p class="texto" style="padding:0 4px;font-size:14px">Datos públicos de Strength Level. Es orientativo.</p></div>`,
   copia: () =>
     `<h1>Copia de seguridad</h1><p class="texto" style="margin:4px 4px 14px">Todo se guarda <b>solo en este móvil</b>, sin cuentas. Si lo pierdes o borras la app, se va. Mándate una copia de vez en cuando.</p><div class="stack"><button class="btn pri" id="exp">Guardar o enviar copia</button><button class="btn" id="imp">Recuperar una copia</button><button class="btn hueco" id="csv">Exportar a Excel (CSV)</button>${lee(ANTES) ? '<button class="btn hueco" id="deshaz">Volver a lo que tenía antes de poner la copia</button>' : ''}<input type="file" id="impf" accept="application/json,.json" hidden></div>`,
   enlace: () => `<h1>Cargar un enlace</h1><div style="margin-top:14px">${cajaEnlace()}</div>`,
   descanso: () =>
     `<h1>Descanso entre series</h1><div class="lista" style="margin-top:14px">${[0, 60, 90, 120, 150, 180, 240].map((s) => `<button class="item" data-desc="${s}"><div class="c"><b>${s ? `${Math.floor(s / 60)}:${pad(s % 60)} min` : 'Sin temporizador'}</b></div>${s === D.aj.descanso ? '<span class="etq">Puesto</span>' : ''}</button>`).join('')}</div>`,
   avisos: () =>
-    `<h1>Avisos</h1><p class="texto" style="margin:4px 4px 14px">Te aviso cuando acaba el descanso si estás en otra app, y cuando consigues un logro. En iPhone solo funciona con la app añadida a la pantalla de inicio.</p><button class="btn pri" id="avisos">${'Notification' in window && Notification.permission === 'granted' ? 'Ya están activados' : 'Activar avisos'}</button>`,
+    `<h1>Avisos</h1><p class="texto" style="margin:4px 4px 14px">Al acabar el descanso y al conseguir un logro. En iPhone hace falta tener la app en la pantalla de inicio. Con el móvil bloqueado, el del descanso puede no llegar.</p><button class="btn pri" id="avisos">${avisosPuestos() ? 'Ya están activados' : 'Activar avisos'}</button>`,
   calc: () => {
     const l = ejsCalc();
     return `<h1>Calculadoras</h1><h2>Tu máximo en un ejercicio</h2><div class="card"><label class="lab" for="rj">Ejercicio</label><select class="ent" id="rj">${l.map((x) => `<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('')}${l.length ? '' : '<option value="">Cualquiera</option>'}</select>
@@ -568,7 +576,7 @@ function abrirAjuste(k) {
     const p = await Notification.requestPermission();
     if (p === 'granted') {
       toast('Avisos activados');
-      notificar('Avisos activados', 'Así te aviso.');
+      notificar('Avisos activados', 'Salen así.');
     } else toast('Sin permiso para avisar');
     cerrarHoja();
     pintar();
@@ -593,7 +601,7 @@ function abrirAjuste(k) {
     const kg2 = subirPeso(kg, id),
       sal = Math.round((kg2 / kg - 1) * 100),
       quedan = Math.max(0, Math.floor(30 * (m / kg2 - 1) + 1e-6));
-    el.innerHTML = `<div class="grande">${prensa && f(bajo, 0) !== f(m, 0) ? `${f(bajo, 0)} a ${f(m, 0)}` : f(m, m < 30 ? 1 : 0)} kg</div><p class="texto">Lo que podrías levantar una vez.${prensa ? ' En prensa se aguantan más repeticiones con el mismo peso, por eso es un margen.' : ''}${n > 10 ? ' Cuento 10 repeticiones: por encima deja de ser fiable.' : ''}</p>
+    el.innerHTML = `<div class="grande">${prensa && f(bajo, 0) !== f(m, 0) ? `${f(bajo, 0)} a ${f(m, 0)}` : f(m, m < 30 ? 1 : 0)} kg</div><p class="texto">Lo que podrías levantar una vez.${prensa ? ' En prensa se aguantan más repeticiones con el mismo peso, por eso es un margen.' : ''}${n > 10 ? ' Cuentan 10 repeticiones como mucho: por encima deja de ser fiable.' : ''}</p>
      <table class="tabla" style="margin-top:8px">${[3, 5, 8, 10].map((k) => `<tr><td>Para ${k} reps</td><td>${red(m / (1 + k / 30))} kg</td></tr>`).join('')}</table>
      <p class="texto" style="margin-top:10px"><b>Siguiente peso: ${f(kg2)} kg.</b> Es un ${sal} % más${quedan ? `: te saldrían unas ${plur(quedan, 'repetición', 'repeticiones')}.` : ': todavía es mucho salto.'}</p>`;
   };
@@ -664,7 +672,7 @@ function abrirAjuste(k) {
     )
       return;
     if (!deshazCopia()) {
-      toast('No he podido recuperarlo');
+      toast('No se ha podido recuperar');
       return;
     }
     aplicarTema();

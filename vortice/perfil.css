@@ -157,9 +157,19 @@
   line-height: 1.25;
   margin-top: 2px;
 }
-.pf-nota {
-  font-size: 13.5px;
-  margin: 10px 4px 0;
+.pf-med {
+  margin-top: 8px;
+}
+.pf-sale {
+  margin: 0 4px 12px;
+}
+.pf-pie {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pf-sep {
+  margin-top: 8px;
 }
 .pf-atras {
   width: 46px;

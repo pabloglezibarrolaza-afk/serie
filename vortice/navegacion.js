@@ -22,6 +22,7 @@ document.querySelectorAll('nav.tabs button').forEach(
       const dx = pestana === 'bicho' ? 0 : ORDEN.indexOf(b.dataset.t) - ORDEN.indexOf(pestana);
       vibrar(6);
       pestana = b.dataset.t;
+      if (sencilla()) progTiempo = 'resumen';
       pasaPestana(Math.sign(dx), () => {
         pintar();
         window.scrollTo(0, 0);
@@ -75,6 +76,11 @@ document.addEventListener('click', (e) => {
 });
 function pintar() {
   asegurarEtapas();
+  document.body.classList.toggle('sencilla', sencilla());
+  if (sencilla() && pestana === 'mas') {
+    pestana = 'progreso'; // en la sencilla el nivel vive en Progreso
+    progTiempo = 'resumen';
+  }
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === pestana));
   marcaPestana();
   // La barra de días (A1, B1, A2, B2) NO se vuelve a dibujar: se reutiliza la misma, así no se mueve al tocar un día.
@@ -99,6 +105,7 @@ function pintar() {
     app.replaceChildren(...tmp.childNodes);
   }
   ({ entreno: aEntreno, bicho: aBicho, progreso: aProgreso, rutina: aRutina, mas: aMas })[pestana]();
+  atarAvisoPeso(app);
   verElegido();
   marcarNoLeido();
   colocarOrbe();
@@ -123,7 +130,7 @@ document.fonts?.ready.then(verElegido);
 const tarjetaCargar = () =>
   D.saltarCarga
     ? ''
-    : `<div class="card stack" style="margin-bottom:16px"><b>¿Tienes un enlace con tus entrenos?</b><p class="texto">Cópialo, toca «Pegar enlace» y lo cargo todo: tus marcas, tu progreso y tu rutina. Si no tienes, sáltatelo.</p>
+    : `<div class="card stack" style="margin-bottom:16px"><b>¿Tienes un enlace con tus entrenos?</b><p class="texto">Cópialo, toca «Pegar enlace» y se carga todo: tus marcas, tu progreso y tu rutina. Si no tienes, sáltatelo.</p>
     <button class="btn pri" id="codPegar">Pegar enlace y cargar</button>
     <div style="display:flex;gap:8px"><input class="ent" id="codIn2" placeholder="o pégalo a mano" autocomplete="off" autocapitalize="off"><button class="btn peq" id="codOk2">Cargar</button></div>
     <div class="fila-btn"><button class="btn" id="impAbrir2">Importar notas o Excel</button><button class="btn" id="saltarCarga">Saltar</button></div></div>`;
@@ -160,7 +167,7 @@ const atarCargar = () => {
         }
         cargarCodigo(c, true);
       } catch {
-        toast('No me deja leer lo copiado: pégalo abajo a mano');
+        toast('No se puede leer lo copiado: pégalo abajo a mano');
         $('#codIn2')?.focus();
       }
     };

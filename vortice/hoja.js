@@ -19,7 +19,7 @@ function aplicarTema() {
   else d.dataset.piel = pielPuesta();
   coloresRango();
   document.querySelector('meta[name=theme-color]').content = _css('--bg');
-  ponerColor(Math.max(0, D.rangoVisto || 0));
+  ponerColor(mascEtapa() - 1);
 }
 
 // ================= hoja inferior =================

@@ -82,10 +82,10 @@ function cargaDatos() {
   escribe(ROTA, crudo);
   const c = abre(lee(COPIA));
   if (!c) {
-    avisoGuardado = 'No he podido leer tus datos. Recupera una copia en Ajustes';
+    avisoGuardado = 'No se han podido leer tus datos. Recupera una copia en Ajustes';
     return nuevo();
   }
-  avisoGuardado = `Lo guardado estaba dañado. He recuperado la copia del ${(lee(COPIA_DIA) || '').split('-').reverse().slice(0, 2).join('/')}`;
+  avisoGuardado = `Lo guardado estaba dañado. Se ha recuperado la copia del ${(lee(COPIA_DIA) || '').split('-').reverse().slice(0, 2).join('/')}`;
   return c;
 }
 let D = ponAlDia(cargaDatos());

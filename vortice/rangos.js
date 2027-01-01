@@ -1,11 +1,10 @@
 /* ================= FUERZA COMPARADA =================
    Cada ejercicio tiene su propia escala, según lo que pesas y tu sexo. Sale de los niveles públicos de Strength Level
    (consultados el 30-dic-2026: millones de marcas de gente que apunta sus entrenos), ajustados con una curva por ejercicio.
-   Los cortes son: por encima del 5, 20, 35, 50, 80 y 95 % de esa gente (el del 35 está interpolado entre el 20 y el 50).
-   Las máquinas cambian de un gimnasio a otro: pesan la mitad en la nota y no pasan de Titanio. */
+   Los cortes son: por encima del 5, 20, 50, 80, 95 y 99 % de esa gente. Normal llega hasta el promedio; Intermedio empieza justo por encima.
+   Hasta el 95 son datos de la web; el del 99 sale de alargar la misma curva. Máquinas y pesos libres cuentan igual. */
 'use strict';
-const NIVEL = ['Empezando', 'Principiante', 'Medio-bajo', 'Medio', 'Fuerte', 'Muy fuerte', 'Élite'];
-const PCT_CORTES = [0, 5, 20, 35, 50, 80, 95, 99];
+const PCT_CORTES = [0, 5, 20, 50, 80, 95, 99, 100];
 /* por ejercicio: máximo a una rep (o repeticiones, si es con tu peso) para el 5, 20, 50, 80 y 95 %, y cómo cambia con el peso corporal
    (exponente del primer corte y del último). Primero hombre de 75 kg; tras el «;», mujer de 60 kg */
 const TABLA_F = {};
@@ -60,7 +59,7 @@ function _cortesT(n, pc, sexo) {
     M = de(m, 60),
     v = sexo === 'm' ? M : sexo === 'n' ? H.map((x, i) => Math.sqrt(x * M[i])) : H;
   for (let i = 3; i >= 0; i--) v[i] = Math.min(v[i], v[i + 1] * 0.92); // en orden siempre
-  return [v[0], v[1], Math.sqrt(v[1] * v[2]), v[2], v[3], v[4]];
+  return [...v.slice(0, 5), v[4] * Math.pow(v[4] / v[3], 0.85)]; // del 80 al 95 hay 0,80 desviaciones; del 95 al 99, 0,68
 }
 
 const _limpio = (n) =>
@@ -95,7 +94,7 @@ const pesoCorporal = () => {
   const p = [...(D.peso || [])].sort((a, b) => a.fecha.localeCompare(b.fecha));
   return p.length ? p[p.length - 1].kg : null;
 };
-/* posición continua en la escala: 0 = principio de Barro, 1 = Bronce… 6 = Sol */
+/* posición continua en la escala: 0 = principio de Principiante, 1 = Básico… 6 = Extremo */
 function _nota(v, c) {
   if (v < c[0]) return Math.max(0, v / c[0]);
   for (let i = 1; i < 6; i++) if (v < c[i]) return i + (v - c[i - 1]) / (c[i] - c[i - 1]);
@@ -116,12 +115,17 @@ function cortesEj(id, nombre) {
     return t ? { reps: true, c: _cortesT(t, pc, D.sexo), pc } : null;
   }
   let t = fi && fi.eq === eq && TABLA_F[fi.n] ? [fi.n, 1] : null;
-  const aprox = !t;
+  let aprox = !t;
   if (aprox) t = (fi && fi.eq === eq && PARECIDO[fi.n]) || (PORGRUPO[g] || {})[eq];
   if (!t) return null;
   let k = t[1];
   if (aprox && !(fi && PARECIDO[fi.n]) && /unilateral|una mano|una pierna/.test(n) && eq !== 'm') k *= 0.55;
-  return { c: _cortesT(t[0], pc, D.sexo).map((x) => x * k), aprox, lado: /por lado/.test(n) ? 2 : 1, maq: eq === 'q' || eq === 'p', pc };
+  // a una mano, pero la tabla es a dos: se compara con algo más de la mitad
+  if (fi && /unilateral|una mano|una pierna/.test(n) && !/unilateral|una mano|una pierna/.test(sinTilde(fi.n)) && eq !== 'm') {
+    k *= 0.55;
+    aprox = true;
+  }
+  return { c: _cortesT(t[0], pc, D.sexo).map((x) => x * k), aprox, lado: /por lado/.test(n) ? 2 : 1, pc };
 }
 /* lo que vale una serie: máximo estimado (con el RIR) o, con tu peso, repeticiones; el lastre se pasa a repeticiones */
 const _valor = (B, s) =>
@@ -138,7 +142,7 @@ const pctNota = (nota) => {
     i = Math.floor(x);
   return Math.max(1, Math.min(99, Math.round(PCT_CORTES[i] + (PCT_CORTES[i + 1] - PCT_CORTES[i]) * (x - i))));
 };
-const frasePct = (e) => `Más que el ${pctNota(e.nota)} % de la gente de tu peso${e.aprox || e.maq ? ', más o menos' : ''}.`;
+const frasePct = (e) => `Más que el ${pctNota(e.nota)} % de la gente de tu peso${e.aprox ? ', más o menos' : ''}.`;
 function rangoEj(id) {
   if (faltanDatos()) return null;
   const rs = regsDe(id);
@@ -147,7 +151,7 @@ function rangoEj(id) {
     B = cortesEj(id, nombre);
   if (!B) return null;
   const g = grupoDe(id, nombre),
-    maxN = B.maq || B.aprox ? 4.99 : 6.99;
+    maxN = B.aprox ? 4.99 : 6.99;
   let v = 0,
     sr = null,
     v0 = 0;
@@ -163,7 +167,7 @@ function rangoEj(id) {
     }
   if (!v) return null;
   // nadie mueve eso con una sola mancuerna: es la suma de las dos, así que cuenta la mitad
-  const doble = equipoDe(id, nombre) === 'm' && v > B.c[5];
+  const doble = equipoDe(id, nombre) === 'm' && v > B.c[4];
   if (doble) {
     v /= 2;
     v0 /= 2;
@@ -185,25 +189,32 @@ function rangoEj(id) {
     serie: sr,
     c: B.c,
     reps: !!B.reps,
-    maq: !!B.maq,
     aprox: !!B.aprox,
-    peso: B.aprox ? 0.35 : B.maq ? 0.5 : 1,
-    normal: B.c[3],
+    peso: B.aprox ? 0.35 : 1,
+    normal: B.c[2],
     falta:
-      i >= 6 || ((B.maq || B.aprox) && i === 4)
+      i >= 6 || (B.aprox && i === 4)
         ? ''
         : B.reps
           ? `${Math.max(1, Math.ceil(B.c[i] - v))} reps más`
           : `${f(Math.max(0.5, B.c[i] - v), 1)} kg más de máximo`,
   };
 }
-/* un músculo es la media de tus tres mejores ejercicios (las máquinas pesan la mitad); el general, la de los seis músculos grandes */
+/* un músculo es la media de tus tres mejores ejercicios; el general, la de los músculos grandes que hayas apuntado */
 function rangos() {
   const ids = [...new Set(D.regs.filter((r) => r.series.length).map((r) => r.ej))],
     ejs = ids.map(rangoEj).filter(Boolean),
     mus = {};
   for (const g of MUS_ORDEN) {
-    const l = ejs.filter((e) => e.g === g).sort((a, b) => b.nota - a.nota);
+    const fichas = new Set(),
+      l = ejs
+        .filter((e) => e.g === g)
+        .sort((a, b) => b.nota - a.nota)
+        .filter((e) => {
+          // el mismo ejercicio apuntado con dos nombres cuenta una vez, el mejor
+          const k = fichaDe(e.id, e.nombre)?.n || e.id;
+          return !fichas.has(k) && fichas.add(k);
+        });
     if (!l.length) {
       mus[g] = null;
       continue;
@@ -213,8 +224,26 @@ function rangos() {
     mus[g] = { nota, i: Math.floor(nota), top, ejs: l };
   }
   const gr = MUS_ORDEN.filter((g) => g !== 'core'),
-    nota = gr.reduce((a, g) => a + (mus[g] ? mus[g].nota : 0), 0) / gr.length;
-  return { nota, i: Math.floor(nota), mus, ejs, hay: ejs.length > 0 };
+    con = gr.filter((g) => mus[g]),
+    nota = con.length ? con.reduce((a, g) => a + mus[g].nota, 0) / con.length : 0;
+  return { nota, i: Math.floor(nota), mus, ejs, hay: con.length > 0, faltan: gr.filter((g) => !mus[g]) };
+}
+/* nivel que tenías con lo de tus primeras dos semanas dentro de un periodo («2026», «2026-12»), para contar cuánto has subido */
+function nivelPrimero(p) {
+  const todos = D.regs,
+    f0 = todos
+      .map((r) => r.fecha)
+      .filter((x) => x.startsWith(p))
+      .sort()[0];
+  if (!f0) return 7;
+  const d = new Date(f0 + 'T12:00');
+  d.setDate(d.getDate() + 14);
+  try {
+    D.regs = todos.filter((r) => r.fecha < fechaDe(d));
+    return nivelFuerza().e;
+  } finally {
+    D.regs = todos;
+  }
 }
 /* el cuerpo va siempre sobre pieza oscura: usa los tonos claros también en modo claro */
 const colorRango = (R) => (g) => (R.mus[g] ? piel().rangos[R.mus[g].i] : '');

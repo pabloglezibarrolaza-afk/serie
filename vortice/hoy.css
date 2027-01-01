@@ -562,8 +562,10 @@ body.con-descanso #record {
 .fin-l b {
   color: var(--tx);
 }
-.fin-l .pts {
-  color: var(--ac-letra);
+.fin-c .nivel-p {
+  margin: 4px 12px 0;
+  font-size: 14px;
+  color: var(--tx2);
 }
 .fin-m {
   text-align: center;

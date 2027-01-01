@@ -1,8 +1,8 @@
-/* Base de la marca para el JavaScript: los siete rangos (sus colores salen de marca.css) y utilidades de color. */
+/* Base de la marca para el JavaScript: los siete niveles (sus colores salen de marca.css) y utilidades de color. */
 'use strict';
 /* «1 serie», «2 series» */
 const plur = (n, uno, varios) => `${n} ${+n === 1 ? uno : varios || uno + 's'}`;
-const RANGOS = ['Barro', 'Bronce', 'Hierro', 'Acero', 'Titanio', 'Meteorito', 'Sol'].map((n) => ({ n, ac: '', c: ['', '', ''] }));
+const RANGOS = ['Principiante', 'Básico', 'Normal', 'Intermedio', 'Avanzado', 'Élite', 'Extremo'].map((n) => ({ n, ac: '', c: ['', '', ''] }));
 const _css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const _rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const _aHex = (c) =>

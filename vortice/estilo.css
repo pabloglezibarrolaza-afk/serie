@@ -3207,6 +3207,12 @@ header.hoy.nicho h1,
   border-radius: 0 0 3px 3px;
   background: var(--ac-lin);
 }
+body.sencilla .marca-t {
+  width: calc((100% - 12px) / 3);
+}
+body.sencilla nav.tabs [data-t='mas'] {
+  display: none;
+}
 .marca-t.no {
   opacity: 0;
 }

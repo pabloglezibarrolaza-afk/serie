@@ -363,3 +363,68 @@
   padding-right: 14px;
   text-overflow: ellipsis;
 }
+
+/* versión sencilla */
+.sen-par {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.pg-cal + .sen-par {
+  margin-top: 10px;
+}
+.sen-cab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sen-cab .b-atras {
+  position: static;
+  flex: none;
+}
+.sen-cab h1 {
+  flex: 1;
+  min-width: 0;
+}
+.sen-sube {
+  margin: -4px 4px 10px;
+}
+.sen-sube b {
+  color: var(--ac-lin);
+}
+.sen-nivel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 14px 12px;
+  padding: 16px;
+  border: 1px solid var(--linea);
+  border-radius: var(--r2);
+  background: var(--bg);
+}
+.sen-nivel .figura {
+  grid-area: 1 / 2;
+}
+.sen-nivel .c {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.sen-nivel .c small,
+.sen-nivel .c p {
+  color: var(--tx2);
+}
+.sen-nivel .c h2 {
+  margin: 2px 0 6px;
+  font-size: 26px;
+}
+.sen-nivel > .btn {
+  grid-column: 1 / -1;
+}
+
+.fc-dos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}

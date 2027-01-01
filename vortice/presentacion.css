@@ -1,0 +1,257 @@
+/* presentación: la escultura arriba, quieta en su sitio, y los datos pasando por debajo */
+.present {
+  overflow: hidden;
+}
+.pr-form {
+  position: relative;
+  height: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--safe-t) + 10px) 0 calc(var(--safe-b) + 14px);
+  text-align: center;
+}
+.pr-cab {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 72px 1fr 72px;
+  align-items: center;
+  padding: 0 12px 10px;
+}
+.pr-cab button {
+  min-height: 44px;
+  color: var(--tx2);
+  font-weight: 600;
+  font-size: 15px;
+}
+.pr-atras {
+  justify-self: start;
+  width: 44px;
+  display: grid;
+  place-items: center;
+}
+.pr-saltar {
+  justify-self: end;
+  padding: 0 6px;
+}
+.pr-quien {
+  justify-self: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--f-titulo);
+  font-weight: 650;
+  font-size: 17px;
+  color: var(--dest);
+}
+.pr-linea {
+  position: absolute;
+  inset: auto 20px 0;
+  height: 2px;
+  background: var(--linea);
+  overflow: hidden;
+}
+.pr-linea i {
+  display: block;
+  height: 100%;
+  background: var(--ac-lin);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pr-esc {
+  position: relative;
+  flex: 1;
+  min-height: 150px;
+}
+.pr-esc canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pr-fig {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.pr-fig .v-mascot {
+  display: block;
+  width: auto;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.pr-fig .v-mascot__shadow {
+  display: none;
+}
+.pr-fig .v-mascot__figure {
+  display: block;
+  height: 100%;
+  transform: none;
+}
+.pr-fig img {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: none;
+  transform: none;
+}
+.pr-pasos {
+  position: relative;
+  display: grid;
+  height: 226px;
+}
+.pr-paso {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.pr-paso h1 {
+  font-size: 22px;
+  color: var(--dest);
+}
+.pr-paso p {
+  margin: 0 !important;
+  padding: 0 28px;
+  color: var(--tx2);
+  font-size: 15px !important;
+}
+.pr-form .pr-paso .ent {
+  width: calc(100% - 48px);
+  margin: 12px 0 0;
+}
+.pr-dato {
+  width: 100%;
+}
+.pr-cifra {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 6px;
+}
+.pr-cifra input {
+  width: 3.3ch;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: right;
+  font-family: var(--f-titulo);
+  font-weight: 650;
+  font-size: 62px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--tx);
+}
+.pr-cifra span {
+  width: 3.4em;
+  text-align: left;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--tx2);
+}
+.pr-barra {
+  position: relative;
+  height: 64px;
+  margin-top: 4px;
+}
+.pr-riel {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-x;
+  scrollbar-width: none;
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
+}
+.pr-riel::-webkit-scrollbar {
+  display: none;
+}
+.pr-riel::before,
+.pr-riel::after {
+  content: '';
+  flex: 0 0 50%;
+}
+.pr-marcas {
+  position: relative;
+  flex: none;
+  height: 100%;
+}
+.pr-marcas::before {
+  content: '';
+  position: absolute;
+  inset: 0 -2px 0 -1px;
+  background:
+    repeating-linear-gradient(90deg, var(--tx2) 0 2px, transparent 2px var(--gr)) 0 0 / 100% 30px no-repeat,
+    repeating-linear-gradient(90deg, var(--linea) 0 2px, transparent 2px var(--px)) 0 0 / 100% 18px no-repeat;
+}
+.pr-marcas b {
+  position: absolute;
+  bottom: 2px;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx2);
+  font-variant-numeric: tabular-nums;
+}
+.pr-barra > i {
+  position: absolute;
+  left: calc(50% - 2px);
+  top: -4px;
+  width: 4px;
+  height: 40px;
+  border-radius: 2px;
+  background: var(--ac-lin);
+  pointer-events: none;
+}
+.pr-ops {
+  display: grid;
+  gap: 8px;
+  width: calc(100% - 48px);
+  margin-top: 8px;
+}
+.pr-ops .btn {
+  min-height: 46px;
+}
+.pr-ops .btn.on {
+  border-color: var(--ac-lin);
+}
+.pr-pie {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: flex-start;
+  height: 104px;
+  padding: 8px 24px 0;
+}
+.pr-pie .enlace {
+  min-height: 44px;
+}
+.pr-final h1 {
+  font-size: 44px;
+  line-height: 1.1;
+}
+.pr-med {
+  color: var(--dorado) !important;
+  font-weight: 600;
+}
+@media (max-height: 620px) {
+  .pr-pasos {
+    height: 206px;
+  }
+  .pr-cifra input {
+    font-size: 50px;
+  }
+}

@@ -4,6 +4,9 @@
 /* Los logros están en progreso.js */
 
 // ================= AVISOS (notificaciones del móvil) =================
+/* 'no' = este navegador no puede (en iPhone, hasta que la app está en la pantalla de inicio) */
+const permisoAvisos = () => ('Notification' in window ? Notification.permission : 'no');
+const avisosPuestos = () => permisoAvisos() === 'granted';
 async function notificar(titulo, cuerpo) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   try {

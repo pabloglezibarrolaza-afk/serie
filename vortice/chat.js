@@ -309,7 +309,7 @@ function contextoIA() {
     'Si dice que está flojo, cansado o sin ganas, dale una opción práctica (bajar peso, hacer solo parte o descansar). Si habla de dolor o lesión, prudencia: que pare ese ejercicio y lo mire un fisio o un médico. Nada de consejos médicos ni de dietas extremas.',
     `Hoy es ${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`,
     '--- DATOS DEL USUARIO ---',
-    `Rango de fuerza: ${RANGOS[Math.max(0, D.rangoVisto || 0)].n} (escala: ${RANGOS.map((r) => r.n).join(', ')}). Por músculo: ${(() => {
+    `Nivel (lo fuerte que está para lo que pesa): ${nombreNivel()} (escala, de menos a más: ${RANGOS.map((r) => r.n).join(', ')}). Por músculo: ${(() => {
       const R = rangos();
       return (
         MUS_ORDEN.filter((g) => R.mus[g])

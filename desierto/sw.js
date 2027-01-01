@@ -1,6 +1,6 @@
 /* Generado por herramientas/preparar.py: no editar a mano. Lo que hace está en vortice/sw-comun.js */
 const PREFIJO = 'desierto-';
-const VERSION = PREFIJO + 'v31';
+const VERSION = PREFIJO + 'v32';
 const COMUN = '../vortice/';
 const ARCHIVOS = [
   "./",
@@ -106,6 +106,8 @@ const ARCHIVOS = [
   "../vortice/piel.js",
   "../vortice/portada.css",
   "../vortice/portada.js",
+  "../vortice/presentacion.css",
+  "../vortice/presentacion.js",
   "../vortice/progreso-base.js",
   "../vortice/progreso.css",
   "../vortice/progreso.js",
@@ -115,6 +117,7 @@ const ARCHIVOS = [
   "../vortice/rewind.js",
   "../vortice/rutina-editar.js",
   "../vortice/rutinas.js",
+  "../vortice/sencilla.js",
   "../vortice/tio/delante-mapa.webp",
   "../vortice/tio/delante.webp",
   "../vortice/tio/detras-mapa.webp",

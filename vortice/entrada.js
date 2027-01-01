@@ -83,8 +83,14 @@ function entrada(soloNombre) {
     sessionStorage.setItem(CLAVE_ENT, '1');
   } catch {}
   if (!soloNombre && (vista || (activaHoy() && !D.activa.oculta))) return; // a mitad de un entreno se entra directo
-  const pide = soloNombre || D.quien === undefined,
-    corta = D.entradaDia === hoy() && !pide,
+  const nombre = soloNombre || D.quien === undefined;
+  if (nombre || !D.vistoDatos) {
+    D.entradaDia = hoy();
+    guardar();
+    presentacion(nombre); // una sola vez: nombre y datos (presentacion.js)
+    return;
+  }
+  const corta = D.entradaDia === hoy(),
     e = mascEtapa();
   D.entradaDia = hoy();
   guardar();
@@ -94,9 +100,7 @@ function entrada(soloNombre) {
   el.setAttribute('aria-label', 'Entrada');
   el.innerHTML = `<div class="ent-fondo"></div><div class="ent-luz"></div><div class="ent-c"><div class="ent-m">${mascHTML(e, 'grande')}</div>
     <div class="ent-txt"><div class="ent-marca">${NOMBRE_APP.toUpperCase()}</div>${
-      pide
-        ? `<form class="ent-form"><h1>Nombre de usuario</h1><input class="ent" id="entNom" maxlength="24" autocomplete="nickname" enterkeyhint="go" aria-label="Nombre de usuario" placeholder="Opcional"><button class="btn pri">Entrar</button><p>Sale en tu perfil. Tus entrenos se guardan en este móvil, sin correo ni contraseña.</p></form>`
-        : `<h1>${D.quien ? esc(D.quien) : NIVELES_M[e - 1]}</h1>${D.quien ? `<p>${NIVELES_M[e - 1]}</p>` : ''}`
+      D.quien || !nivelFuerza().sin ? `<h1>${D.quien ? esc(D.quien) : NIVELES_M[e - 1]}</h1>${D.quien && !nivelFuerza().sin ? `<p>${NIVELES_M[e - 1]}</p>` : ''}` : ''
     }</div></div>`;
   document.body.append(el);
   document.body.classList.add('en-entrada');
@@ -116,20 +120,8 @@ function entrada(soloNombre) {
     el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' });
     setTimeout(() => el.remove(), 270);
   };
-  if (!pide) tFin = setTimeout(salir, corta ? 700 : 1500);
-  if (pide) {
-    const pon = (n) => {
-      D.quien = n;
-      guardar();
-      $('#entNom')?.blur();
-      if (!D.vistoIntro && !$('.intro')) introEncima();
-      salir();
-    };
-    el.querySelector('form').onsubmit = (ev) => {
-      ev.preventDefault();
-      pon($('#entNom').value.trim());
-    };
-  } else el.onclick = salir;
+  tFin = setTimeout(salir, corta ? 700 : 1500);
+  el.onclick = salir;
 }
 
 /* ---------- récord ---------- */

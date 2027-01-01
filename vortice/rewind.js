@@ -1441,7 +1441,7 @@ const RW = (() => {
         A2 = datosResumen(m === 1 ? `${y - 1}-12` : `${y}-${pad(m - 1)}`);
       if (A2) pon('contra', contra(S, A2));
     }
-    if (an) pon('escultura', escultura(e, fechasEntreno().every((x) => x.startsWith(S.p)) ? 1 : e));
+    if (an && !nivelFuerza().sin) pon('escultura', escultura(e, Math.min(e, nivelPrimero(S.p))));
     pon('pedestal', pedestal(S, e, nom));
     // las que salen en el vídeo para compartir
     l.forEach((q) => (q.corta = an ? CORTAS.has(q.nombre) : !['tiempo', 'reserva'].includes(q.nombre)));

@@ -155,11 +155,11 @@ function vEntreno() {
     pend && !a
       ? `<button class="res-card" data-res="${pend}"><div class="c"><b>${pend.length === 4 ? `Tu ${pend} en un minuto` : `Tu ${nomPeriodo(pend)} en un minuto`}</b><small>Tu resumen ya está listo</small></div>${IC.sigue}</button>`
       : '';
-  return `<div class="hv ${entra ? 'entra' : ''}" data-estado="${estado}"><header class="hv-top"><div><h1>Hoy</h1><p>${esc(hoyMayus(diaLargo(h)))}</p></div><div class="b-cab">${botonTema()}${botonChat()}</div></header>${cuerpo}${resu}</div>`;
+  return `<div class="hv ${entra ? 'entra' : ''}" data-estado="${estado}"><header class="hv-top"><div><h1>Hoy</h1><p>${esc(hoyMayus(diaLargo(h)))}</p></div><div class="b-cab">${botonTema()}${botonChat()}${botonAjustes()}</div></header>${avisoPeso()}${cuerpo}${sencilla() ? '' : resu}</div>`;
 }
 /* tarjeta principal: a la izquierda qué toca y el botón; a la derecha, la escultura en su anillo */
 function heroe(titulo, sub, accion, conFigura) {
-  return `<section class="hv-heroe nicho ${conFigura ? '' : 'sin'}"><div class="c"><h2>${esc(titulo)}</h2><p>${sub}</p></div>${conFigura ? `<div class="lado">${figura('hv-fig')}<small>${NIVELES_M[mascEtapa() - 1]}</small></div>` : ''}<div class="acc">${accion}</div></section>`;
+  return `<section class="hv-heroe nicho ${conFigura ? '' : 'sin'}"><div class="c"><h2>${esc(titulo)}</h2><p>${sub}</p></div>${conFigura ? `<div class="lado">${figura('hv-fig')}<small>${nombreNivel()}</small></div>` : ''}<div class="acc">${accion}</div></section>`;
 }
 function semanaTira() {
   const h = hoy(),
@@ -1273,7 +1273,6 @@ function terminar(forzado) {
   let min = a && !a.sinReloj ? Math.round((Date.now() - a.inicio) / 60000) : null;
   if (antes && antes.min != null) min = (min || 0) + antes.min;
   const prs = rs.flatMap((r) => r.series.filter((s) => s.pr).map(() => r.nombre));
-  const pts = etapaMascota(D).puntos - etapaMascota({ ...D, regs: D.regs.filter((r) => !(r.fecha === h && r.dia === dId)) }).puntos;
   const ses = {
     fecha: h,
     dia: dId,
@@ -1284,7 +1283,6 @@ function terminar(forzado) {
     hora: a && !a.sinReloj ? new Date(a.inicio).getHours() : null,
     hechas: c.hechas,
     prev: c.prev,
-    pts,
   };
   D.sesiones = D.sesiones.filter((s) => !(s.fecha === h && s.dia === dId));
   D.sesiones.push(ses);
@@ -1330,12 +1328,12 @@ function cierre(ses, fiesta) {
         .join(' · '),
     }));
   abrirHoja(
-    `<div class="fin-c ${fiesta ? 'fiesta' : ''}"><div class="halo nicho">${mascHTML(sube ? et[0] : mascEtapa(), 'grande', true)}${et ? `<p class="nivel-n">Nivel nuevo: <b>${NIVELES_M[et[1] - 1]}</b></p>` : ''}</div>
+    `<div class="fin-c ${fiesta ? 'fiesta' : ''}"><div class="halo nicho">${mascHTML(sube ? et[0] : mascEtapa(), 'grande', true)}${et ? `<p class="nivel-n">${et[2] ? 'Tu nivel' : 'Nivel nuevo'}: <b>${NIVELES_M[et[1] - 1]}</b></p>${nivelFuerza().faltan.length ? `<p class="nivel-p">${textoFalta()}</p>` : ''}` : ''}</div>
     <h1>Entreno guardado</h1><p class="texto">${esc(nombreDia(ses.dia, ses.fecha))}</p></div>
    <div class="kpis"><div class="card kpi"><div class="v">${n}<small>/${ses.prev ?? n}</small></div><div class="l">Series</div></div>
    <div class="card kpi"><div class="v">${ses.min ?? '–'}${ses.min != null ? '<small> min</small>' : ''}</div><div class="l">Tiempo</div></div>
    <div class="card kpi"><div class="v">${ses.prs.length}</div><div class="l">${ses.prs.length === 1 ? 'Récord' : 'Récords'}</div></div></div>
-   <div class="fin-l">${ses.pts > 0 ? `<p><b class="pts">+${ses.pts} ${ses.pts === 1 ? 'punto' : 'puntos'}</b> de constancia</p>` : ''}<p>Esta semana, ${sem} de ${o} días. Lo próximo: ${esc(siguiente(ses.dia))}.</p></div>
+   <div class="fin-l">${avisoPeso()}<p>Esta semana, ${sem} de ${o} días. Lo próximo: ${esc(siguiente(ses.dia))}.</p></div>
    ${logros.length ? `<h2>${logros.length > 1 ? 'Logros nuevos' : 'Logro nuevo'}</h2><div class="logros nicho">${logros.map(cartaLogro).join('')}</div>` : ''}
    ${prs.length ? `<h2>${prs.length === 1 ? 'Récord' : 'Récords'}</h2><div class="lista">${prs.map((p) => `<div class="item"><div class="c"><b>${esc(p.n)}</b><small class="num">${p.t}</small></div><div class="d sube">${ICO('record')}</div></div>`).join('')}</div>` : ''}
    <h2>Lo que has trabajado</h2><div class="card fisico"><div id="c3dHoy" class="nicho cu"></div></div>
@@ -1346,6 +1344,7 @@ function cierre(ses, fiesta) {
    <button class="btn pri" id="finVale">Listo</button>`,
     { alta: true },
   );
+  atarAvisoPeso($('#hoja'));
   $('#finVale').onclick = () => {
     cerrarHoja();
     pintar();

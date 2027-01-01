@@ -140,7 +140,7 @@ function hojaEjercicio(id, nombre, volver = null) {
   const maxKg = rs.length ? Math.max(...rs.flatMap((r) => r.series.map((s) => s.kg))) : 0;
   const pct = [100, 95, 90, 85, 80, 75, 70];
   abrirHoja(
-    `<div class="eyebrow">${nombreGrupo(grupoDe(id, nombre))}, ${EQUIPO[equipoDe(id, nombre)].toLowerCase()}</div><h1 style="margin-bottom:14px">${esc(nombre)}</h1>${rk ? `<div class="card" style="margin-bottom:12px"><b style="color:${RANGOS[rk.i].ac};font-size:20px">${RANGOS[rk.i].n}</b>${reglaRango(rk)}<p class="texto">Nivel ${NIVEL[rk.i].toLowerCase()} en este ejercicio. ${frasePct(rk)}${rk.falta ? ` Para ${RANGOS[rk.i + 1].n}, ${rk.falta}.` : ''}</p></div>` : ''}
+    `<div class="eyebrow">${nombreGrupo(grupoDe(id, nombre))}, ${EQUIPO[equipoDe(id, nombre)].toLowerCase()}</div><h1 style="margin-bottom:14px">${esc(nombre)}</h1>${rk ? `<div class="card" style="margin-bottom:12px"><b style="color:${RANGOS[rk.i].ac};font-size:20px">${RANGOS[rk.i].n}</b>${reglaRango(rk)}<p class="texto">Tu nivel en este ejercicio. ${frasePct(rk)}${rk.falta ? ` Para ${RANGOS[rk.i + 1].n}, ${rk.falta}.` : ''}</p></div>` : ''}
    ${
      rs.length
        ? `<div class="kpis"><div class="card kpi"><div class="v">${f(m.e1, 0)}<small> kg</small></div><div class="l">Máximo estimado</div></div><div class="card kpi"><div class="v">${f(maxKg)}<small> kg</small></div><div class="l">Más peso</div></div><div class="card kpi"><div class="v">${new Set(rs.map((r) => r.fecha)).size}</div><div class="l">Sesiones</div></div></div>

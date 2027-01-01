@@ -272,8 +272,7 @@ async function guardarEditor() {
   for (const l of LOGROS) if ((D.logros || {})[l.id] && l.ok(antes) && !l.ok(des)) delete D.logros[l.id];
   revisarLogros(true);
   for (const s of D.sesiones) if (s.logros) s.logros = s.logros.filter((id) => D.logros[id]);
-  revisarEtapa(true);
-  revisarRango(true);
+  recalcularNivel();
   guardar();
   H.guarda = null;
   ED = null;

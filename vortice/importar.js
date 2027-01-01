@@ -353,7 +353,7 @@ async function impLeerArchivo(file) {
         const s = document.createElement('script');
         s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
         s.onload = ok;
-        s.onerror = () => mal(new Error('Sin internet no puedo abrir Excel'));
+        s.onerror = () => mal(new Error('Sin internet no se puede abrir Excel'));
         document.head.appendChild(s);
       });
     const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
@@ -388,7 +388,7 @@ async function impAnalizar(texto, file, ultFecha) {
 function hojaImportar() {
   abrirHoja(
     `<div class="eyebrow">Importar</div><h1 style="margin-bottom:6px">Tu entrenamiento</h1>
-   <p class="texto" style="margin-bottom:12px">Pega tus notas del gym o sube tu Excel. Lo analizo aquí mismo y te enseño lo que he entendido antes de cargar nada. Ejemplo de notas:<br><span class="num" style="color:var(--tx)">7 sep<br>Press banca<br>60(10)<br>60(8-7)<br>50(12)+40(10)</span></p>
+   <p class="texto" style="margin-bottom:12px">Pega tus notas del gym o sube tu Excel. Se analiza en el móvil y se ve el resultado antes de cargar nada. Ejemplo de notas:<br><span class="num" style="color:var(--tx)">7 sep<br>Press banca<br>60(10)<br>60(8-7)<br>50(12)+40(10)</span></p>
    <textarea id="impTxt" rows="7" placeholder="Pega aquí tus notas…" class="ent"></textarea>
    <div class="fila-btn" style="margin-top:8px"><button class="btn" id="impArch">Subir Excel o archivo</button><input type="file" id="impFile" accept=".xlsx,.xls,.ods,.csv,.txt,.json,text/plain" hidden></div>
    <p class="texto" id="impArchNom" style="margin-top:6px"></p>
@@ -410,15 +410,15 @@ function hojaImportar() {
       const m = await impAnalizar($('#impTxt').value, file, $('#impFecha').value || hoy());
       if (!m || !m.regs.length) {
         out.innerHTML =
-          '<p class="texto">No he encontrado entrenos. Mira que cada día empiece por la fecha («7 sep») y que las series vayan como «kilos(reps)».</p>';
+          '<p class="texto">No hay entrenos reconocibles. Mira que cada día empiece por la fecha («7 sep») y que las series vayan como «kilos(reps)».</p>';
         return;
       }
       const fs = [...new Set(m.regs.map((r) => r.fecha))],
         nser = m.regs.reduce((a, r) => a + r.series.length, 0),
         nej = new Set(m.regs.map((r) => r.ej)).size;
-      out.innerHTML = `<div class="card stack"><b>He encontrado ${plur(fs.length, 'entreno')}</b><p class="texto">Del ${fCorta(fs[0])} al ${fCorta(fs[fs.length - 1])} · ${plur(nser, 'serie')} · ${plur(nej, 'ejercicio')}.</p>
+      out.innerHTML = `<div class="card stack"><b>Encontrados: ${plur(fs.length, 'entreno')}</b><p class="texto">Del ${fCorta(fs[0])} al ${fCorta(fs[fs.length - 1])} · ${plur(nser, 'serie')} · ${plur(nej, 'ejercicio')}.</p>
         <p class="texto"><b>Tu rutina:</b><br>${m.rutina.dias.map((d) => `${esc(d.nombre)}: ${d.ejercicios.map((e) => esc(e.nombre)).join(', ')}`).join('<br>')}</p>
-        ${m.raros.length ? `<p class="texto">No he sabido leer ${m.raros.length} línea${m.raros.length > 1 ? 's' : ''}: <span class="num">${m.raros.slice(0, 4).map(esc).join(' · ')}</span></p>` : ''}
+        ${m.raros.length ? `<p class="texto">Sin leer: ${m.raros.length} línea${m.raros.length > 1 ? 's' : ''}: <span class="num">${m.raros.slice(0, 4).map(esc).join(' · ')}</span></p>` : ''}
         <p class="texto">${D.regs.length ? 'Lo que ya tienes apuntado en otros días se queda; la rutina se cambia por esta.' : ''}</p>
         <button class="btn pri" id="impOk">Cargar mis entrenos</button></div>`;
       $('#impOk').onclick = () => {
@@ -436,10 +436,10 @@ function hojaImportar() {
         };
         asegurarEtapas(true);
         revisarRango(true);
-        if (D.etapas.length) toast(`He visto ${D.etapas.length + 1} rutinas distintas: las tienes en Rutina y en Progreso`);
+        if (D.etapas.length) toast(`Hay ${D.etapas.length + 1} rutinas distintas: las tienes en Rutina y en Progreso`);
         revisarLogros(true);
         D.rangoVisto = null;
-        D.etapaVista = 0;
+        D.etapaVista = D.nivelFijo = 0;
         revisarEtapa(true);
         guardar();
         cerrarHoja();
@@ -451,7 +451,7 @@ function hojaImportar() {
         setTimeout(() => window.bichoDecir && window.bichoDecir('Ya tengo todo tu historial. Mira cuánto has subido.', 6), 1500);
       };
     } catch (err) {
-      out.innerHTML = `<p class="texto">${esc(err.message || 'No he podido leerlo')}</p>`;
+      out.innerHTML = `<p class="texto">${esc(err.message || 'No se ha podido leer')}</p>`;
     }
   };
 }

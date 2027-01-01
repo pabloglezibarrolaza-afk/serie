@@ -1,6 +1,6 @@
 /* ================= TE ACOMPAÑA =================
    Una sola escultura que va pasando de sitio: la cabecera de Hoy, Perfil y el chat. Mientras entrenas, solo su cara en la cabecera y la fiesta del récord (entrada.js).
-   Aquí están también el aviso de récord y las pantallas grandes (rango de fuerza y nivel nuevo). */
+   Aquí están también el aviso de récord y las pantallas grandes (nivel nuevo). */
 'use strict';
 const orbe = crearMascota(); // se llama «orbe» porque conserva su interfaz
 /* dónde toca estar ahora mismo */
@@ -68,53 +68,46 @@ function abrirPantalla(html, clase = '') {
   document.body.append(p);
   return p;
 }
-/* la fuerza en siete tramos, uno por rango conseguido */
+/* la fuerza en siete tramos, uno por nivel conseguido */
 const capasRango = (i) =>
   `<div class="tramos">${RANGOS.map((r, k) => `<i style="${k <= i ? `background:var(--rango-${k + 1})` : ''}"></i>`)
     .reverse()
     .join('')}</div>`;
-/* subir de rango: a lo grande. «primera» = la primera vez que la app te coloca */
-function fiestaRango(antes, ahora, primera) {
-  const R = rangos(),
-    mus = MUS_ORDEN.filter((g) => R.mus[g]).sort((a, b) => R.mus[b].nota - R.mus[a].nota)[0];
+/* subir de nivel fuera de un entreno (al editar uno antiguo, por ejemplo) */
+function fiestaRango(antes, ahora) {
   const p = abrirPantalla(
-    `<div class="centro"><div class="sub-r">${primera ? 'Tu rango de fuerza' : 'Subes de rango de fuerza'}</div><div class="g">${RANGOS[ahora].n}</div>
-    <p>${primera ? `Nivel ${NIVEL[ahora].toLowerCase()} para lo que pesas. ${mus ? `Lo más fuerte, ${nombreGrupo(mus).toLowerCase()}.` : ''}` : `Nivel ${NIVEL[ahora].toLowerCase()} para lo que pesas. Dejas atrás ${RANGOS[antes].n}.`}</p>${capasRango(ahora)}</div>
-    <div class="pie"><button class="btn pri">${primera ? 'Ver de dónde sale' : 'Seguir'}</button>${primera ? '<button class="btn hueco" data-no>Ahora no</button>' : ''}</div>`,
+    `<div class="centro"><div class="sub-r">Subes de nivel</div><div class="g">${RANGOS[ahora].n}</div>
+    <p>Por lo que levantas para lo que pesas. Dejas atrás ${RANGOS[antes].n}.</p>${capasRango(ahora)}</div>
+    <div class="pie"><button class="btn pri">Seguir</button></div>`,
     'momento nicho',
   );
   vibrar([80, 50, 80]);
-  const fuera = () => {
+  p.querySelector('.btn.pri').onclick = () => {
     p.remove();
     ponerColor(ahora);
     pintar();
   };
-  p.querySelector('.btn.pri').onclick = () => {
-    if (primera) pestana = 'mas';
-    fuera();
-    scrollTo(0, 0);
-  };
-  const no = p.querySelector('[data-no]');
-  if (no) no.onclick = fuera;
 }
-/* nivel nuevo: aparece el anterior, se revela el nuevo (reveal del paquete) y lo celebra una vez */
-/* comprueba si hay nivel nuevo (solo al terminar un entreno) */
+/* comprueba si hay nivel nuevo (solo al terminar un entreno). D.etapaVista = el último que se celebró; D.nivelFijo = el que ya no baja */
 function revisarEtapa(silencio) {
-  const e = etapaMascota(D).e,
+  const N = nivelFuerza(),
     v = D.etapaVista;
-  if (!v || silencio) {
-    D.etapaVista = Math.max(v || 1, e);
-    guardar();
-    return null;
-  }
-  if (e > v) {
-    D.etapaVista = e;
-    guardar();
-    return [v, e];
-  }
-  return null;
+  if (N.sin) return null;
+  if (!N.faltan.length) D.nivelFijo = Math.max(D.nivelFijo || 1, N.e);
+  const e = mascEtapa(N);
+  if (silencio || e > (v || 0)) D.etapaVista = silencio ? e : Math.max(v || 0, e);
+  guardar();
+  return !silencio && e > (v || 0) ? [v || 1, e, !v] : null; // el tercero: es la primera vez que te la dice
 }
-/* después de cada cambio: ¿has subido? El rango que ves nunca baja */
+/* si se corrige el peso o un entreno antiguo, el nivel se vuelve a calcular entero */
+function recalcularNivel() {
+  D.nivelFijo = 0;
+  D.rangoVisto = null;
+  D.rangosMus = {};
+  revisarEtapa(true);
+  revisarRango(true);
+}
+/* después de cada cambio: ¿has subido? */
 /* los que ya tenías con nombre propio: si el nombre deja claro cuál es, se enlazan solos */
 function enlazaFichas() {
   for (const e of ejerciciosConocidos()) {
@@ -161,7 +154,7 @@ function revisarRango(silencio) {
     if (D.rangoPend !== R.i) {
       D.rangoPend = R.i;
       guardar();
-      setTimeout(() => avisoRecord(`Subes a ${RANGOS[R.i].n}`, 'Te lo enseño al terminar'), 3000);
+      setTimeout(() => avisoRecord(`Subes a nivel ${RANGOS[R.i].n}`, 'Se ve al terminar'), 3000);
     }
     return;
   }

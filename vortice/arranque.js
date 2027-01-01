@@ -71,9 +71,7 @@ async function cargarCodigo(cod, manual = false) {
     };
     recalcularRecords();
     revisarLogros(true);
-    D.rangoVisto = null;
-    D.etapaVista = 0;
-    revisarEtapa(true);
+    recalcularNivel();
     cerrarHoja();
     guardar();
     pintar();
@@ -87,7 +85,7 @@ async function cargarCodigo(cod, manual = false) {
     limpiar();
     toast(
       navigator.onLine
-        ? 'No he podido cargar los datos de este enlace'
+        ? 'No se han podido cargar los datos de este enlace'
         : 'Sin conexión: los datos del enlace se cargan cuando vuelvas a tener',
     );
   }
@@ -132,7 +130,7 @@ async function cargarRutina(cod) {
       2000,
     );
   } catch {
-    toast('No he podido cargar la rutina de este enlace');
+    toast('No se ha podido cargar la rutina de este enlace');
   }
 }
 cargarRutina(new URLSearchParams(location.search).get('rutina'));
@@ -144,9 +142,11 @@ if (D.prVersion !== 4) {
   guardar();
 }
 if (!D.logros || Object.values(D.logros).includes('-')) revisarLogros(true);
-// la primera vez con entrenos dentro, la app te dice en qué rango estás
-if (D.rangoV !== 3) {
-  D.rangoV = 3;
+// 1-ene-2027: el nivel pasa a medir la fuerza (antes, la constancia). Se recoloca una vez, sin avisos
+if (D.rangoV !== 4) {
+  D.rangoV = 4;
+  D.etapaVista = 0;
+  D.nivelFijo = 0;
   D.rangoVisto = null;
   D.rangosMus = {};
   delete D.rangoPend;
@@ -158,6 +158,7 @@ function presentarRango() {
   if (!R.hay) return;
   revisarRango(true);
 }
+if (new URLSearchParams(location.search).get('version') === 'sencilla') ponVersion('sencilla');
 aplicarTema();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   aplicarTema();
