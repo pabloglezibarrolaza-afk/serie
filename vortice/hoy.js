@@ -943,7 +943,10 @@ function aEntreno() {
       };
     });
     const clave = (k) => (k[0] === 'c' ? k : +k);
-    card.querySelectorAll('[data-ok]').forEach((b) => (b.onclick = () => confirmar(e, clave(b.dataset.ok), card)));
+    card.querySelectorAll('[data-ok]').forEach((b) => {
+      gatilloVibra(b);
+      b.onclick = () => trasVibrar(() => confirmar(e, clave(b.dataset.ok), card));
+    });
     card.querySelectorAll('[data-tipo]').forEach(
       (b) =>
         (b.onclick = () => {
@@ -1144,7 +1147,7 @@ async function confirmar(e, i, card, seguro) {
   const repetida = regsDe(e.id).some((x) => x.fecha === h && x.series.some((y) => y !== serie && y.kg === kg && y.reps === reps));
   const esPR = !esDrop && !cal && !repetida && esRecord(prevSeries, kg, reps);
   if (esPR) serie.pr = true;
-  else vibrar(15);
+  else vibrar(25);
   if (!activaHoy()) D.activa = { fecha: h, dia: r.dia, inicio: Date.now() };
   const a = D.activa;
   if (esDrop && pendDrop[e.id]) pendDrop[e.id]--;

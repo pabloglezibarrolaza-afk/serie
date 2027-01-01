@@ -38,9 +38,49 @@ const slug = (t) =>
     .slice(0, 30) || 'ej') +
   '_' +
   Math.random().toString(36).slice(2, 5);
+// ---------- vibración ----------
+// Android: navigator.vibrate. El iPhone no lo tiene, pero da un golpecito al mover un interruptor nativo:
+// - gatilloVibra(boton) pone encima una etiqueta transparente unida a un interruptor oculto; al tocarla con el dedo, vibra.
+// - por código solo funciona hasta iOS 26.4 (Apple lo cortó en 26.5), así que en los siguientes los patrones no hacen nada.
+const vibraIphone = !navigator.vibrate && 'switch' in HTMLInputElement.prototype;
+function interruptor() {
+  const et = document.createElement('label'),
+    sw = document.createElement('input');
+  sw.type = 'checkbox';
+  sw.setAttribute('switch', '');
+  sw.tabIndex = -1;
+  sw.style.cssText = 'position:absolute;width:1px;height:1px;margin:0;visibility:hidden';
+  sw.addEventListener('click', (e) => e.stopPropagation()); // la copia del toque no llega dos veces al botón
+  et.setAttribute('aria-hidden', 'true');
+  et.append(sw);
+  return et;
+}
+function gatilloVibra(boton) {
+  if (!vibraIphone || boton.querySelector(':scope > .vibra')) return;
+  const et = interruptor();
+  et.className = 'vibra';
+  et.style.cssText = 'position:absolute;inset:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent';
+  if (getComputedStyle(boton).position === 'static') boton.style.position = 'relative';
+  boton.append(et);
+}
+// en iPhone se espera un instante: si el botón se redibuja antes, el interruptor no llega a vibrar
+const trasVibrar = (fn) => (vibraIphone ? setTimeout(fn, 0) : fn());
+let etVibra;
 const vibrar = (p) => {
   try {
-    navigator.vibrate && navigator.vibrate(p);
+    if (navigator.vibrate) return void navigator.vibrate(p);
+    if (!vibraIphone || !Array.isArray(p)) return;
+    if (!etVibra) {
+      etVibra = interruptor();
+      etVibra.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+      etVibra.addEventListener('click', (e) => e.stopPropagation());
+      document.body.append(etVibra);
+    }
+    let t = 0;
+    p.forEach((ms, i) => {
+      if (i % 2 === 0) setTimeout(() => etVibra.click(), t);
+      t += ms + 30;
+    });
   } catch {}
 };
 let tT;

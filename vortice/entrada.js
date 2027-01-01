@@ -148,7 +148,7 @@ function celebraRecord(cifra, detalle, ejercicio, grande, rect) {
     const r = el.getBoundingClientRect();
     esquirlas.lanza(r.left + 60, r.top + r.height * 0.55, grande ? 60 : 28, grande ? 1.5 : 1.1);
   }, 260);
-  vibrar(grande ? [30, 40, 60, 40, 90] : [20, 30, 40]);
+  vibrar(grande ? [40, 50, 70, 50, 140] : [35, 50, 90]);
   setTimeout(
     () => {
       el.classList.add('sale');
