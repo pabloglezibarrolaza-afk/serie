@@ -1,6 +1,6 @@
 /* Generado por herramientas/preparar.py: no editar a mano. Lo que hace está en vortice/sw-comun.js */
 const PREFIJO = 'desierto-';
-const VERSION = PREFIJO + 'v32';
+const VERSION = PREFIJO + 'v33';
 const COMUN = '../vortice/';
 const ARCHIVOS = [
   "./",

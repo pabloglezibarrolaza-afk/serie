@@ -1,7 +1,7 @@
 /* ================= VERSIÓN SENCILLA =================
    Los mismos datos y las mismas piezas, con tres pestañas y cada cosa en un solo sitio:
    Hoy (entrenar), Rutina (qué toca) y Progreso (nivel, ejercicios, entrenos y «Más»). Tema, preguntar y ajustes, arriba en las tres.
-   Se elige en Ajustes, «Versión de la app», o entrando con ?version=sencilla. La completa no cambia. */
+   Se elige en Ajustes, «Versión de la app», o entrando con ?version=sencilla (?version=completa vuelve a la otra). La completa no cambia. */
 'use strict';
 const sencilla = () => D.aj.version === 'sencilla';
 function ponVersion(k) {

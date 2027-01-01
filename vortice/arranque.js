@@ -158,7 +158,8 @@ function presentarRango() {
   if (!R.hay) return;
   revisarRango(true);
 }
-if (new URLSearchParams(location.search).get('version') === 'sencilla') ponVersion('sencilla');
+const versionEnlace = new URLSearchParams(location.search).get('version');
+if (versionEnlace === 'sencilla' || versionEnlace === 'completa') ponVersion(versionEnlace === 'sencilla' ? 'sencilla' : '');
 aplicarTema();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   aplicarTema();
