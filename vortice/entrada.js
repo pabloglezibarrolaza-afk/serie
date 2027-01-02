@@ -115,10 +115,11 @@ function entrada(soloNombre) {
     el.style.pointerEvents = 'none';
     if (_quieto() || !el.animate) {
       el.remove();
+      revelaPendiente();
       return;
     }
     el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' });
-    setTimeout(() => el.remove(), 270);
+    setTimeout(() => (el.remove(), revelaPendiente()), 270);
   };
   tFin = setTimeout(salir, corta ? 700 : 1500);
   el.onclick = salir;

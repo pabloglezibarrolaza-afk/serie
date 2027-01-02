@@ -132,7 +132,7 @@ function analisis(rg = null) {
 }
 /* Progreso (pestañas, calendario, semanas) está en progreso.js */
 function hojaEjercicio(id, nombre, volver = null) {
-  const rk = rangoEj(id);
+  const rk = nivelFuerza().sin ? null : rangoEj(id);
   const rs = regsDe(id),
     todas = D.regs.filter((r) => r.ej === id && r.series.length);
   const m = { e1: rs.length ? Math.max(0, ...rs.flatMap(deFuerza).map((s) => e1s(s))) : 0 };

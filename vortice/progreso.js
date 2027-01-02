@@ -75,7 +75,8 @@ function ultimoRecord() {
   }
   return null;
 }
-function vResumen() {
+/* las piezas del resumen (la versión sencilla las usa en «Fuerza») */
+function piezasResumen() {
   const rg = rangoPer(),
     rs = regsEn(rg),
     dias = new Set(rs.map((r) => r.fecha)).size,
@@ -94,16 +95,22 @@ function vResumen() {
       curva = A.general,
       n = A.ejs.length;
     cuerpo = `<div class="kpis pg-kpis"><div class="card kpi"><div class="v">${dias}</div><div class="l">${dias === 1 ? 'Día' : 'Días'}</div></div><div class="card kpi"><div class="v">${nRecords(rs)}</div><div class="l">Récords</div></div><div class="card kpi"><div class="v">${sx}/${sy}</div><div class="l">Semanas</div></div></div>
-    <div class="card pg-fuerza">${n ? `<div class="pg-pct">${plano(A.sube) ? '0 %' : pct(A.sube)}</div><b class="pg-sub">Índice de fuerza estimado</b><p class="texto">${n === 1 ? '1 ejercicio comparable' : `${n} ejercicios comparables`}</p>${curva.length >= 2 ? `<div class="graf">${linea(curva, 320, 128, true, (v) => (plano(v) ? '0 %' : pct(v)), true)}</div><p class="pg-nota">El 0 % es la mejor marca de tus primeros días con cada ejercicio.</p>` : ''}` : '<b class="pg-sub">Fuerza</b><p class="texto">Aún no hay datos suficientes: hace falta repetir un ejercicio en dos días separados al menos una semana.</p>'}<button class="pg-link" data-pg="fuerza">Ver detalle de fuerza</button></div>`;
+    <div class="card pg-fuerza">${n ? `<div class="pg-pct">${plano(A.sube) ? '0 %' : pct(A.sube)}</div><b class="pg-sub">Índice de fuerza estimado</b><p class="texto">${n === 1 ? '1 ejercicio comparable' : `${n} ejercicios comparables`}</p>${curva.length >= 2 ? `<div class="graf">${linea(curva, 320, 128, true, (v) => (plano(v) ? '0 %' : pct(v)), true)}</div><p class="pg-nota">El 0 % es la mejor marca de tus primeros días con cada ejercicio.</p>` : ''}` : '<b class="pg-sub">Fuerza</b><p class="texto">Aún no hay datos suficientes: hace falta repetir un ejercicio en dos días separados al menos una semana.</p>'}${sencilla() ? '' : '<button class="pg-link" data-pg="fuerza">Ver detalle de fuerza</button>'}</div>`;
   }
   const silex = `<button class="card pg-silex nicho" data-pg="silex">${mascHTML()}<span class="c"><b>${nombreNivel()}</b><small>${textoFalta()}</small>${pgBarra(avanceNivel())}</span></button>`;
-  return `${cab}${cuerpo}${silex}
-  ${rec ? `<button class="card pg-rec" data-ejh="${esc(rec.r.ej)}" data-nom="${esc(nomEj(rec.r.ej, rec.r.nombre))}"><span class="pg-med nicho rec"><img src="marca/chapas/pr25.webp" alt="">${ARCO}</span><span class="c"><small>Último récord, ${fCorta(rec.r.fecha)}</small><b>${esc(nomEj(rec.r.ej, rec.r.nombre))} · ${marca(rec.x)}</b></span></button>` : ''}
-  ${prox ? `<button class="card pg-prox" data-pg="logros"><small>Próximo logro</small><b>${esc(prox.l.t)}</b>${pgBarra(prox.p)}<span class="cifra">${prox.txt}</span></button>` : ''}`;
+  const recT = rec ? `<button class="card pg-rec" data-ejh="${esc(rec.r.ej)}" data-nom="${esc(nomEj(rec.r.ej, rec.r.nombre))}"><span class="pg-med nicho rec"><img src="marca/chapas/pr25.webp" alt="">${ARCO}</span><span class="c"><small>Último récord, ${fCorta(rec.r.fecha)}</small><b>${esc(nomEj(rec.r.ej, rec.r.nombre))} · ${marca(rec.x)}</b></span></button>` : '',
+    proxT = prox ? `<button class="card pg-prox" data-pg="logros"><small>Próximo logro</small><b>${esc(prox.l.t)}</b>${pgBarra(prox.p)}<span class="cifra">${prox.txt}</span></button>` : '';
+  return { cab, cuerpo, silex, rec: recT, prox: proxT };
+}
+function vResumen() {
+  const p = piezasResumen();
+  return `${p.cab}${p.cuerpo}${p.silex}
+  ${p.rec}
+  ${p.prox}`;
 }
 function hojaPeriodo() {
   const l = etapas(),
-    conPer = progTiempo === 'resumen';
+    conPer = progTiempo === (sencilla() ? 'fuerza' : 'resumen');
   abrirHoja(
     `<h1>${conPer ? 'Qué periodo' : 'Qué rutina'}</h1>
    ${
@@ -186,7 +193,7 @@ function vFuerza() {
   const todos = ejerciciosPer(),
     A = analisis(rangoProg());
   const rut =
-    etapas().length > 1
+    !sencilla() && etapas().length > 1
       ? `<div class="pg-per"><span>${nomEtapa() ? esc(nomEtapa()) : 'Todas las rutinas'}</span><button class="pg-link" data-pg="periodo">Cambiar ${IC.sigue}</button></div>`
       : '';
   if (!todos.length)
@@ -199,8 +206,8 @@ function vFuerza() {
   <div class="pg-chips">${[[null, 'Todos'], ...mus.map((g) => [g, nombreGrupo(g)])].map(([g, t]) => `<button class="chip ${progMus === g ? 'on' : ''}" data-mf="${g || ''}">${t}</button>`).join('')}</div>
   <div id="pgEjs">${listaEjs(false)}</div>
   <p class="pg-nota">«Máx. est.» es lo que podrías levantar una vez, calculado con tus series y las repeticiones que te quedaban.</p>
-  <h2>Por músculo</h2>${A.grupos.length ? `<div class="card pg-mus"><div class="musculos">${A.grupos.map((g) => `<button class="mus" data-grupo="${g.g}"><span class="n">${esc(g.nombre)}</span><span class="barra-m"><i style="width:${Math.max(3, (100 * Math.max(0, g.sube)) / mx)}%"></i></span><span class="v num">${pct(g.sube)}</span></button>`).join('')}</div><p class="pg-nota">Cambio estimado desde tus primeros días con cada ejercicio.</p></div>` : '<p class="texto pg-vacio">Aún no hay datos suficientes para comparar.</p>'}
-  <h2>Más</h2><div class="lista">${pgFila('data-pg="comparar"', 'Comparar periodos', '4 semanas, mes o 12 semanas')}${saltos.length ? pgFila('data-pg="saltos"', 'Tus mayores saltos', 'Dónde has subido más kilos') : ''}${etapas().length > 1 && progEtapa === 'todo' ? pgFila('data-pg="rutinas"', 'Por rutina', 'Cuánto subiste con cada una') : ''}${progEtapa === 'todo' && reglaProgreso() ? pgFila('data-pg="viaje"', 'De tu primer día a hoy', 'En la escala de los siete niveles') : ''}</div>`;
+  <h2>${sencilla() ? 'Cuánto ha subido cada músculo' : 'Por músculo'}</h2>${A.grupos.length ? `<div class="card pg-mus"><div class="musculos">${A.grupos.map((g) => `<button class="mus" data-grupo="${g.g}"><span class="n">${esc(g.nombre)}</span><span class="barra-m"><i style="width:${Math.max(3, (100 * Math.max(0, g.sube)) / mx)}%"></i></span><span class="v num">${pct(g.sube)}</span></button>`).join('')}</div><p class="pg-nota">Cambio estimado desde tus primeros días con cada ejercicio.</p></div>` : '<p class="texto pg-vacio">Aún no hay datos suficientes para comparar.</p>'}
+  <h2>${sencilla() ? 'Comparar' : 'Más'}</h2><div class="lista">${pgFila('data-pg="comparar"', 'Comparar periodos', '4 semanas, mes o 12 semanas')}${saltos.length ? pgFila('data-pg="saltos"', 'Tus mayores saltos', 'Dónde has subido más kilos') : ''}${etapas().length > 1 && progEtapa === 'todo' ? pgFila('data-pg="rutinas"', 'Por rutina', 'Cuánto subiste con cada una') : ''}${progEtapa === 'todo' && reglaProgreso() ? pgFila('data-pg="viaje"', 'De tu primer día a hoy', 'En la escala de los siete niveles') : ''}</div>`;
 }
 function atarEjs(volver) {
   document
@@ -281,7 +288,7 @@ function hojaViaje() {
 }
 /* cada ejercicio en la escala de los siete niveles: el hueco es tu primer día y el lleno, hoy */
 function reglaProgreso() {
-  if (progEtapa !== 'todo') return '';
+  if (progEtapa !== 'todo' || nivelFuerza().sin === 'rutina') return '';
   if (faltanDatos())
     return avisoPeso();
   const l = rangos()
@@ -563,7 +570,7 @@ function vHistorial() {
   const nuevoE = '<button class="btn hueco pg-nuevo" data-pg="nuevo">Añadir entreno</button>';
   if (!l.length)
     return `${rut}${nuevoE}<div class="card pg-nada"><p>${nomEtapa() ? `Todavía no has entrenado con ${esc(nomEtapa())}.` : 'Aún no hay entrenos apuntados.'}</p></div>`;
-  const res = tarjetasResumen(true);
+  const res = sencilla() ? '' : tarjetasResumen(true);
   return `${rut}${nuevoE}${vCalendario()}
   <h2>Entrenos</h2><div class="lista">${l.slice(0, 4).map(itemDia).join('')}${l.length > 4 ? `<button class="pg-mas" data-pg="entrenos">Ver los ${l.length} entrenos</button>` : ''}</div>
   <h2>Tu semana</h2>${vSemana()}
@@ -580,6 +587,7 @@ function vProgreso() {
 }
 function aProgreso() {
   atarCargar();
+  if (sencilla()) atarPagina();
   const en = (s, fn) => document.querySelectorAll(`#app ${s}`).forEach((b) => (b.onclick = () => fn(b)));
   const quieto = () => {
     const y = window.scrollY;

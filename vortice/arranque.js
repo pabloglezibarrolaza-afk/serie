@@ -76,6 +76,7 @@ async function cargarCodigo(cod, manual = false) {
     guardar();
     pintar();
     entrada();
+    setTimeout(revelaPendiente, 500);
     presentarRango();
     delete D.rangoPend;
     setTimeout(() => tio.cargar().catch(() => {}), 800);
@@ -159,15 +160,16 @@ function presentarRango() {
   revisarRango(true);
 }
 const versionEnlace = new URLSearchParams(location.search).get('version');
-if (versionEnlace === 'sencilla' || versionEnlace === 'completa') ponVersion(versionEnlace === 'sencilla' ? 'sencilla' : '');
+if (versionEnlace === 'sencilla' || versionEnlace === 'completa') ponVersion(versionEnlace);
 aplicarTema();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   aplicarTema();
   pintar();
 });
-if (!D.etapaVista) revisarEtapa(true);
+if (!D.etapaVista || !D.rankeado) revisarEtapa(true);
 pintar();
 entrada();
+setTimeout(revelaPendiente, 500); // si la entrada está delante, lo abre ella al irse
 presentarRango();
 delete D.rangoPend;
 setTimeout(() => tio.cargar().catch(() => {}), 800);

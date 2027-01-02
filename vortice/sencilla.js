@@ -1,18 +1,33 @@
 /* ================= VERSIÓN SENCILLA =================
-   Los mismos datos y las mismas piezas, con tres pestañas y cada cosa en un solo sitio:
-   Hoy (entrenar), Rutina (qué toca) y Progreso (nivel, ejercicios, entrenos y «Más»). Tema, preguntar y ajustes, arriba en las tres.
-   Se elige en Ajustes, «Versión de la app», o entrando con ?version=sencilla (?version=completa vuelve a la otra). La completa no cambia. */
+   Tiene lo mismo que la completa, con tres pestañas y cada cosa en un solo sitio:
+   Hoy (entrenar), Rutina (qué toca) y Progreso, que es un índice corto con cinco páginas. Tema, preguntar y ajustes, arriba en las tres.
+   Es la de serie. La completa se elige en Ajustes, «Versión de la app», o entrando con ?version=completa. */
 'use strict';
-const sencilla = () => D.aj.version === 'sencilla';
+/* la sencilla es la de serie; '' es cómo se guardaba la completa hasta el 2-ene-2027 */
+const sencilla = () => D.aj.version !== 'completa' && D.aj.version !== '';
 function ponVersion(k) {
   D.aj.version = k;
   guardar();
 }
 const botonAjustes = () => (sencilla() ? `<button class="b-chat" data-ajustes aria-label="Ajustes">${ICO('ajustes')}</button>` : '');
+/* las páginas de Progreso. Las claves son las mismas que usa la completa, así los atajos de toda la app llegan a su sitio */
 const PAGINAS = {
-  logros: ['Logros', () => vLogros()],
-  fuerza: ['Fuerza al detalle', () => vFuerza()],
-  semanas: ['Semana a semana', () => `${vSemana()}<h2>Últimas 8 semanas</h2>${vOchoSemanas()}`],
+  nivel: [
+    'Tu nivel',
+    () => {
+      const p = piezasPerfil();
+      return `${p.hero}${p.niveles}<h2>Nivel de cada músculo</h2>${musculosNivel()}<button class="btn hueco" data-aj="rangos" style="margin-top:12px">Cómo se calcula</button>`;
+    },
+  ],
+  fuerza: [
+    'Fuerza',
+    () => {
+      const p = piezasResumen();
+      return `${p.cab}${p.cuerpo}${p.rec}${D.regs.length ? `<h2>Ejercicios</h2>${vFuerza()}` : ''}`;
+    },
+  ],
+  historial: ['Entrenos', () => vHistorial()],
+  logros: ['Logros y constancia', () => `${piezasPerfil().constancia}${vLogros()}`],
   resumenes: ['Tus resúmenes', () => `<div class="pg-res">${tarjetasResumen(true)}</div>`],
 };
 function vProgresoSencillo() {
@@ -21,34 +36,52 @@ function vProgresoSencillo() {
     return `<header class="top sen-cab"><button class="b-atras" data-pag="" aria-label="Volver a Progreso">${IC.atras}</button><h1>${pag[0]}</h1></header>${pag[1]()}`;
   progTiempo = 'resumen';
   progEtapa = 'todo';
+  progPer = 'todo'; // «Fuerza» se abre con la misma cifra que se ve aquí
   progMus = null;
   progBusca = '';
-  const cab = `<header class="top perfil-cab"><h1>Progreso</h1><div class="b-cab">${botonTema()}${botonChat()}${botonAjustes()}</div></header>`,
-    N = nivelFuerza(),
-    nivel = `<section class="sen-nivel nicho">${figura('hv-fig')}<div class="c"><small>Tu nivel</small><h2>${nombreNivel()}</h2><p>${N.sin ? textoFalta() : subNivel()}</p></div>${N.sin === 'datos' ? '<button class="btn pri" data-nivel>Poner peso y sexo</button>' : '<button class="btn hoy-sec" data-nivel>Ver por músculo</button>'}</section>`;
-  const fila = (k, t, s) => `<button class="item" data-pag="${k}"><div class="c"><b>${t}</b><small>${s}</small></div>${IC.sigue}</button>`,
-    res = tarjetasResumen(true),
-    mas = `<h2>Más</h2><div class="lista">${fila('logros', 'Logros', `${logrosHechos()} de ${LOGROS.length}`)}${D.regs.length ? `${fila('fuerza', 'Fuerza al detalle', 'Por músculo y entre periodos')}${fila('semanas', 'Semana a semana', 'Qué músculos has trabajado')}` : ''}${res ? fila('resumenes', 'Tus resúmenes', 'Del mes y del año') : ''}</div>`;
-  if (!D.regs.length)
-    return `${cab}${nivel}<div class="card pg-nada"><p>Al apuntar el primer entreno, aquí salen tus marcas.</p></div>${tarjetaCargar()}${mas}`;
-  const A = analisis(rangoProg()),
-    n = listaDias().length;
-  return `${cab}${nivel}
-  <h2>Ejercicios</h2>${A.ejs.length ? `<p class="texto sen-sube"><b>${plano(A.sube) ? '0 %' : pct(A.sube)}</b> de fuerza desde el principio</p>` : ''}<div id="pgEjs">${listaEjs(false)}</div>
-  <h2>Entrenos</h2>${vCalendario()}<div class="sen-par"><button class="btn hueco" data-pg="entrenos">Ver ${n === 1 ? 'el entreno' : `los ${n}`}</button><button class="btn hueco" data-pg="nuevo">Añadir</button></div>
-  ${mas}`;
+  const N = nivelFuerza(),
+    A = D.regs.length ? analisis(rangoProg()) : null,
+    prox = cercaLogros()[0],
+    fila = (k, t, s, n = '') =>
+      `<button class="item" data-pag="${k}"><div class="c"><b>${t}</b><small>${s}</small></div>${n ? `<span class="sen-n cifra">${n}</span>` : ''}${IC.sigue}</button>`;
+  return `<header class="top perfil-cab"><h1>Progreso</h1><div class="b-cab">${botonTema()}${botonChat()}${botonAjustes()}</div></header>
+  <button class="sen-nivel nicho" data-pag="nivel">${figura('sen-fig')}<span class="c"><small>Tu nivel</small><b class="t">${nombreNivel()}</b><small>${N.sin ? textoFalta() : subNivel()}</small><em>Ver tu nivel ${IC.sigue}</em></span></button>
+  ${D.regs.length ? '' : `<div class="card pg-nada"><p>Al apuntar el primer entreno, aquí salen tus marcas.</p></div>${tarjetaCargar()}`}
+  <div class="lista sen-indice">${fila('fuerza', 'Fuerza', 'Ejercicios, récords y músculos', A && A.ejs.length ? (plano(A.sube) ? '0 %' : pct(A.sube)) : '')}${fila('historial', 'Entrenos', 'Calendario y semana a semana', D.regs.length ? String(listaDias().length) : '')}${fila('logros', 'Logros y constancia', prox ? `Siguiente: ${esc(prox.l.t)}` : 'Los tienes todos', `${logrosHechos()}/${LOGROS.length}`)}${tarjetasResumen(true) ? fila('resumenes', 'Tus resúmenes', 'Del mes y del año') : ''}</div>`;
 }
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-pag], [data-nivel], [data-ajustes]');
-  if (!b) return;
-  if (b.dataset.pag != null) {
-    progTiempo = b.dataset.pag || 'resumen';
+function irPagina(k) {
+  progTiempo = k || 'resumen';
+  pasaPestana(k ? 1 : -1, () => {
     pintar();
     scrollTo(0, 0);
+  });
+}
+/* lo que en la completa engancha Perfil (aMas) */
+function atarPagina() {
+  if (progTiempo === 'nivel') {
+    atarFormas();
+    atarMusculos(cerrarHoja);
+  }
+  document.querySelectorAll('#app [data-aj]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        deAjustes = false;
+        abrirAjuste(b.dataset.aj);
+      }),
+  );
+  const h = $('#app [data-hist-cal]');
+  if (h) h.onclick = () => irPagina('historial');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pag], [data-ajustes]');
+  if (!b) return;
+  if (b.dataset.pag != null) {
+    vibrar(6);
+    irPagina(b.dataset.pag);
     return;
   }
   deAjustes = false;
-  abrirAjuste('ajustes' in b.dataset ? 'ajustes' : nivelFuerza().sin === 'datos' ? 'cuerpo' : 'fuerza');
+  abrirAjuste('ajustes');
 });
 /* menos filas: lo de una sola vez va junto en «Tus datos» y «Ayuda» */
 function ajustesSencillos(aj, rir) {
@@ -60,7 +93,7 @@ function ajustesSencillos(aj, rir) {
 }
 const filaAj = (k, t, s) => `<button class="item" data-aj2="${k}"><div class="c"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</div>${IC.sigue}</button>`;
 HOJAS.datos = () =>
-  `<h1>Tus datos</h1><div class="lista" style="margin-top:14px">${filaAj('copia', 'Copia de seguridad', 'Viven solo en este móvil')}${filaAj('importar', 'Importar notas o Excel')}${filaAj('enlace', 'Cargar un enlace')}</div><button class="btn peligro" id="reset" style="margin-top:14px">Borrar todo y empezar de cero</button>`;
+  `<h1>Tus datos</h1><div class="lista" style="margin-top:14px">${filaAj('copia', 'Copia de seguridad', 'Viven solo en este móvil')}${filaAj('importar', 'Importar notas o Excel', 'Pega lo que tenías apuntado y se convierte en entrenos')}${filaAj('enlace', `Abrir un enlace de ${NOMBRE_APP}`, 'Una rutina o unos entrenos que te han mandado')}</div><button class="btn peligro" id="reset" style="margin-top:14px">Borrar todo y empezar de cero</button>`;
 HOJAS.ayuda = () =>
   `<h1>Ayuda</h1><div class="lista" style="margin-top:14px">${filaAj('guia', 'Cómo funciona')}${filaAj('rangos', 'Cómo se calcula el nivel')}${filaAj('calc', 'Calculadoras', 'Tu máximo en cada ejercicio y los discos')}<a class="item" href="${CASA}index.html"><div class="c"><b>Ver la portada</b></div>${IC.sigue}</a></div>`;
 HOJAS.objetivo = () =>
@@ -77,12 +110,12 @@ ATAR_AJUSTE.objetivo = () =>
   );
 HOJAS.version = () =>
   `<h1>Versión de la app</h1><p class="texto sangria">Tus entrenos son los mismos en las dos. Se puede cambiar cuando quieras.</p><div class="lista">${[
-    ['', 'Completa', 'Cuatro pestañas, con todo a la vista'],
-    ['sencilla', 'Sencilla', 'Tres pestañas y lo justo en cada una'],
+    ['sencilla', 'Sencilla', 'Tres pestañas, con cada cosa en su sitio'],
+    ['completa', 'Completa', 'Lo mismo en cuatro pestañas, con más a la vista'],
   ]
     .map(
       ([k, t, s]) =>
-        `<button class="item" data-version-op="${k}"><div class="c"><b>${t}</b><small>${s}</small></div>${(D.aj.version || '') === k ? '<span class="etq">Puesta</span>' : ''}</button>`,
+        `<button class="item" data-version-op="${k}"><div class="c"><b>${t}</b><small>${s}</small></div>${sencilla() === (k === 'sencilla') ? '<span class="etq">Puesta</span>' : ''}</button>`,
     )
     .join('')}</div>`;
 ATAR_AJUSTE.version = () =>

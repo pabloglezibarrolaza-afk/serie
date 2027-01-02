@@ -78,8 +78,8 @@ function pintar() {
   asegurarEtapas();
   document.body.classList.toggle('sencilla', sencilla());
   if (sencilla() && pestana === 'mas') {
-    pestana = 'progreso'; // en la sencilla el nivel vive en Progreso
-    progTiempo = 'resumen';
+    pestana = 'progreso'; // en la sencilla el nivel vive en Progreso, en su página
+    progTiempo = 'nivel';
   }
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === pestana));
   marcaPestana();

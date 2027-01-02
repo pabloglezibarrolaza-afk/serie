@@ -27,13 +27,19 @@ Dominadas agarre neutro|espalda|c|biceps|
 Dominadas asistidas|espalda|q|biceps|
 Jalón al pecho|espalda|p|biceps|lat pulldown,polea alta
 Jalón agarre neutro|espalda|p|biceps|
-Jalón agarre estrecho|espalda|p|biceps|
+Jalón agarre estrecho|espalda|p|biceps|jalon agarre cerrado,jalon triangulo
+Jalón agarre supino|espalda|p|biceps|
 Jalón en máquina|espalda|q|biceps|
 Jalón a una mano|espalda|p|biceps|
 Remo con barra|espalda|b|biceps|pendlay,barbell row
 Remo con mancuerna|espalda|m|biceps|serrucho,una mano
 Remo bajo|espalda|p|biceps|remo gironda,polea baja,seated row
-Remo gironda agarre amplio|espalda|p|hombro|
+Remo gironda agarre cerrado|espalda|p|biceps|remo gironda agarre estrecho,gironda triangulo,remo sentado en polea agarre cerrado
+Remo con barra agarre supino|espalda|b|biceps|yates,remo supino
+Remo en multipower|espalda|q|biceps|smith
+Remo alto en máquina|espalda|q|biceps|high row
+Remo a una mano en polea|espalda|p|biceps|remo unilateral en polea
+Remo gironda agarre amplio|espalda|p|hombro|remo gironda agarre abierto
 Remo en máquina|espalda|q|biceps|
 Remo en T|espalda|b|biceps|t bar,punta
 Remo con apoyo en pecho|espalda|m|biceps|chest supported
@@ -105,8 +111,10 @@ Peso muerto|pierna|b|espalda|deadlift
 Peso muerto rumano|pierna|b|espalda|rdl,peso muerto piernas rigidas
 Peso muerto rumano con mancuernas|pierna|m|espalda|rdl
 Peso muerto sumo|pierna|b|espalda|
+Peso muerto en multipower|pierna|q|espalda|smith
 Hip thrust|pierna|b||empuje de cadera,puente gluteo
 Hip thrust en máquina|pierna|q||
+Hip thrust en multipower|pierna|q||smith
 Puente de glúteo|pierna|c||
 Patada de glúteo en polea|pierna|p||kickback
 Patada de glúteo en máquina|pierna|q||
@@ -117,6 +125,7 @@ Zancadas caminando|pierna|m||walking lunges
 Zancadas inversas|pierna|m||
 Subida al cajón|pierna|m||step up
 Gemelos de pie|pierna|q||calf raise,pantorrilla
+Gemelos en multipower|pierna|q||smith,pantorrilla
 Gemelos sentado|pierna|q||soleo,pantorrilla
 Gemelos en prensa|pierna|q||pantorrilla
 Tibial|pierna|q||

@@ -30,6 +30,7 @@ const flecha = () => IC.sigue;
 function subNivel() {
   const N = nivelFuerza(),
     e = mascEtapa(N);
+  if (N.sin === 'rutina') return N.total ? `Completa tu rutina una vez · ${N.hechos} de ${plur(N.total, 'día')}` : 'Sale al completar tu rutina una vez';
   if (N.sin) return 'Mide lo fuerte que estás para lo que pesas';
   return `Nivel ${e} de 7${N.faltan.length ? ' · provisional' : e < 7 ? ` · ${Math.round(100 * avanceNivel(N))} % hacia ${NIVELES_M[e]}` : ''}`;
 }
@@ -51,7 +52,7 @@ function medallaConstancia() {
   return `<button class="logros-res nicho pf-med" data-logros><span class="f"><img class="${mia ? '' : 'no'}" src="${insigniaDe(m)}" alt=""></span><span class="c"><b>${mia ? esc(mia.t) : 'Medalla de constancia'}</b><small>${sig ? `Siguiente: ${esc(sig.t).toLowerCase()}, ${Math.min(sig.m, sig.v(s))}/${sig.m}` : 'Las tienes todas'}</small></span>${flecha()}</button>`;
 }
 /* el mapa del cuerpo y los siete músculos, cada uno con su nivel */
-const musculosNivel = (R) => `<div class="card fisico"><div id="c3dPerfil" class="nicho cu"></div></div>
+const musculosNivel = (R = nivelFuerza().sin ? { mus: {} } : rangos()) => `<div class="card fisico"><div id="c3dPerfil" class="nicho cu"></div></div>
     <div class="lista rmus">${MUS_ORDEN.map((g) => {
       const m = R.mus[g];
       return `<button class="item" data-mus3d="${g}"><b>${nombreGrupo(g)}</b><span class="via">${RANGOS.map((r, k) => `<i style="${m && k <= m.i ? `background:${RANGOS[m.i].ac}` : ''}"></i>`).join('')}</span><span class="r">${m ? RANGOS[m.i].n : 'Sin datos'}</span></button>`;
@@ -60,7 +61,7 @@ function atarMusculos(volver) {
   const h = $('#c3dPerfil');
   if (h)
     ponCuerpo(h, {
-      colorDe: colorRango(rangos()),
+      colorDe: colorRango(nivelFuerza().sin ? { mus: {} } : rangos()),
       tocar: (g) => {
         vibrar(8);
         hojaRangoMus(g, volver);
@@ -88,10 +89,10 @@ function piezasPerfil() {
       `<header class="top perfil-cab"><h1>${D.quien ? esc(D.quien) : 'Perfil'}</h1><div class="b-cab">${botonTema()}<button class="pf-ajustes" data-aj="ajustes">Ajustes</button></div></header>`,
     hero: `<section class="pf-hero nicho ${pfEntra ? 'entra' : ''}" aria-label="Tu escultura">${figura('grande')}<h2 class="pf-nivel">${nombreNivel()}</h2><p class="pf-de cifra">${subNivel()}</p></section>${avisoPeso()}`,
     niveles: `<h2>Niveles</h2>
-  <div class="pf-formas nicho" role="group" aria-label="Los siete niveles">${NIVELES_M.map((n, k) => `<button data-forma="${k + 1}" class="${k + 1 === e ? 'aqui sel' : k + 1 > e ? 'falta' : ''}" aria-pressed="${k + 1 === e}">${mascHTML(k + 1)}<b>${n}</b></button>`).join('')}</div>
+  <div class="pf-formas nicho" role="group" aria-label="Los siete niveles">${NIVELES_M.map((n, k) => `<button data-forma="${k + 1}" class="${nivelFuerza().sin ? 'falta' : k + 1 === e ? 'aqui sel' : k + 1 > e ? 'falta' : ''}" aria-pressed="${k + 1 === e && !nivelFuerza().sin}">${mascHTML(k + 1)}<b>${n}</b></button>`).join('')}</div>
   <p class="pf-falta" id="pfInfo" aria-live="polite">${textoFalta(true)}</p>
   <button class="btn hueco" id="pfCmp">Comparar</button>`,
-    constancia: `<button class="pf-const" data-hist-cal aria-label="Ver calendario y entrenos"><span><b class="cifra">${c.entrenos}</b><small>${c.entrenos === 1 ? 'día entrenado' : 'días entrenados'}</small></span><span><b class="cifra">${c.semanas}</b><small>${c.semanas === 1 ? 'semana cumplida' : 'semanas cumplidas'}</small></span><span><b class="cifra">${semanaActual()}/${obj}</b><small>esta semana</small></span></button>${medallaConstancia()}`,
+    constancia: `<button class="pf-const" data-hist-cal aria-label="Ver calendario y entrenos"><span><b class="cifra">${c.entrenos}</b><small>${c.entrenos === 1 ? 'día entrenado' : 'días entrenados'}</small></span><span><b class="cifra">${c.semanas}</b><small>${c.semanas === 1 ? 'semana cumplida' : 'semanas cumplidas'}</small></span><span><b class="cifra">${semanaActual()}/${obj}</b><small>esta semana</small></span></button>`,
     objetivo: `<p class="texto" style="margin-bottom:10px">Entrenos por semana</p><div class="chips f obj-ch">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button class="chip ${n === obj ? 'on' : ''}" data-obj="${n}" aria-pressed="${n === obj}">${n}</button>`).join('')}</div>`,
     peso: `<button class="enlace" data-aj="cuerpo">${pc ? `Tu peso: ${f(pc)} kg` : 'Apuntar tu peso'}</button>`,
   };
@@ -103,7 +104,7 @@ function vMas() {
   ${p.niveles}
   <button class="btn pf-preg" data-chat>Preguntar</button>
   <h2>Constancia</h2>
-  ${p.constancia}
+  ${p.constancia}${medallaConstancia()}
   ${vLogrosPerfil()}
   <h2>Objetivo</h2><div class="card">${p.objetivo}${p.peso}</div>`;
 }
@@ -135,7 +136,8 @@ function compararFormas(k) {
   );
   p.querySelector('.pf-atras').focus({ preventScroll: true });
 }
-function aMas() {
+/* los siete niveles que se deslizan, con su texto y «Comparar» */
+function atarFormas() {
   const e = mascEtapa();
   let sel = e;
   const fila = $('#app .pf-formas'),
@@ -182,6 +184,9 @@ function aMas() {
       }),
   );
   cmp.onclick = () => compararFormas(sel);
+}
+function aMas() {
+  atarFormas();
   document.querySelectorAll('#app [data-aj]').forEach(
     (b) =>
       (b.onclick = () => {
@@ -216,7 +221,7 @@ HOJAS.ajustes = () => {
   if (sencilla()) return ajustesSencillos(aj, rir);
   return `<h1>Ajustes</h1><h2>Tú</h2><div class="lista">${aj('nombre', 'Nombre de usuario', D.quien ? esc(D.quien) : 'Sin poner')}${aj('cuerpo', 'Peso, altura y edad', pc ? `${f(pc)} kg${D.sexo ? '' : ', falta el sexo'}` : 'Sin poner')}${aj('fuerza', 'De dónde sale tu nivel', 'Músculo a músculo, con gente de tu peso')}</div>
   <h2>La app</h2><div class="lista">${aj('descanso', 'Descanso entre series', D.aj.descanso ? `${Math.floor(D.aj.descanso / 60)}:${pad(D.aj.descanso % 60)} min` : 'Sin temporizador')}${rir}${aj('tema', 'Aspecto', `${piel().nombre}, ${TEMAS[D.aj.tema || 'oscuro'].toLowerCase()}`)}${aj('version', 'Versión de la app', 'Completa')}${aj('avisos', 'Avisos', avisosPuestos() ? 'Activados' : 'Apagados')}</div>
-  <h2>Tus entrenos</h2><div class="lista">${aj('copia', 'Copia de seguridad', 'Viven solo en este móvil')}${aj('importar', 'Importar notas o Excel')}${aj('enlace', 'Cargar un enlace')}</div><h2>Herramientas</h2><div class="lista">${aj('calc', 'Calculadoras', 'Tu máximo en cada ejercicio y los discos')}${aj('guia', 'Cómo funciona')}<a class="item" href="${CASA}index.html"><div class="c"><b>Ver la portada</b></div>${IC.sigue}</a></div><button class="btn peligro" id="reset" style="margin-top:14px">Borrar todo y empezar de cero</button>`;
+  <h2>Tus entrenos</h2><div class="lista">${aj('copia', 'Copia de seguridad', 'Viven solo en este móvil')}${aj('importar', 'Importar notas o Excel', 'Pega lo que tenías apuntado y se convierte en entrenos')}${aj('enlace', `Abrir un enlace de ${NOMBRE_APP}`, 'Una rutina o unos entrenos que te han mandado')}</div><h2>Herramientas</h2><div class="lista">${aj('calc', 'Calculadoras', 'Tu máximo en cada ejercicio y los discos')}${aj('guia', 'Cómo funciona')}<a class="item" href="${CASA}index.html"><div class="c"><b>Ver la portada</b></div>${IC.sigue}</a></div><button class="btn peligro" id="reset" style="margin-top:14px">Borrar todo y empezar de cero</button>`;
 };
 HOJAS.nombre = () =>
   `<h1>Nombre de usuario</h1><p class="texto sangria">Sale al abrir la app y en tu perfil. Se guarda en este móvil, sin cuenta ni correo.</p><input class="ent" id="ajNom" maxlength="24" autocomplete="nickname" aria-label="Nombre de usuario" value="${esc(D.quien || '')}"><button class="btn pri" id="ajNomOk" style="margin-top:12px">Guardar</button>`;
@@ -227,7 +232,7 @@ HOJAS.fuerza = () => {
     i = N.sin ? -1 : mascEtapa(N) - 1;
   if (N.sin === 'datos') return `${cab}${formCuerpo()}<h2>Los siete niveles</h2>${escalera(-1)}`;
   return `${cab}<div class="card rango-c"><div class="c"><b class="rn">${nombreNivel()}</b><p class="texto">${textoFalta()}</p></div>${capasRango(i)}</div>
-    <h2>Por músculo</h2>${musculosNivel(rangos())}
+    <h2>Por músculo</h2>${musculosNivel()}
     <h2>Los siete niveles</h2>${escalera(i)}<button class="btn hueco" data-aj2="rangos" style="margin-top:12px">Cómo se calcula</button>`;
 };
 /* lo que hay que enganchar en esas hojas (abrirAjuste lo llama al abrirlas) */
@@ -297,7 +302,7 @@ function vRutina() {
     di = d ? ds.indexOf(d) : -1,
     nom = D.rutina.nombre || l[l.length - 1].nombre;
   const nSem = hayS ? sem.filter((x) => x && diaPorId(x)).length : D.rutina.objetivo || 4;
-  const cab = `<header class="top rut-cab"><div><h1>Mi rutina</h1>${ds.length ? `<p class="sub">${plur(nSem, 'día')} por semana${hayS && nSem !== (D.rutina.objetivo || 4) ? `, objetivo ${D.rutina.objetivo || 4}` : ''}</p>` : ''}</div><div class="b-cab">${sencilla() && rutEditar ? '' : botonTema()}${sencilla() && !rutEditar ? botonChat() + botonAjustes() : ''}${ds.length && (!sencilla() || rutEditar) ? `<button class="rut-modo ${rutEditar ? 'on' : ''}" id="rutModo">${rutEditar ? 'Listo' : 'Editar'}</button>` : ''}</div></header>`;
+  const cab = `<header class="top rut-cab"><div><h1>Mi rutina</h1>${ds.length ? `<p class="sub">${sencilla() ? `${esc(baseRut(nom))} · ` : ''}${plur(nSem, 'día')} por semana${hayS && nSem !== (D.rutina.objetivo || 4) ? `, objetivo ${D.rutina.objetivo || 4}` : ''}</p>` : ''}</div><div class="b-cab">${sencilla() && rutEditar ? '' : botonTema()}${sencilla() && !rutEditar ? botonChat() + botonAjustes() : ''}${ds.length && (!sencilla() || rutEditar) ? `<button class="rut-modo ${rutEditar ? 'on' : ''}" id="rutModo">${rutEditar ? 'Listo' : 'Editar'}</button>` : ''}</div></header>`;
   const cambia = sencilla()
     ? ds.length && !rutEditar
       ? '<div class="sen-par"><button class="btn hueco" id="rutModo">Editar</button><button class="btn hueco" id="rutCambia">Otra rutina</button></div>'
@@ -895,7 +900,7 @@ const PASOS_INTRO = [
     'La app te propone el peso y las repeticiones según tu último entreno. Si lo has hecho, tocas el ✓; si no, lo cambias.',
   ],
   ['Mira si mejoras', 'En Progreso tienes tus récords, cuánto sube cada ejercicio y qué músculos has trabajado.'],
-  ['Tu escultura', 'Siete niveles según lo fuerte que estás para lo que pesas. Cuanto más levantas, más forma coge. Descansar no resta.'],
+  ['Tu escultura', 'Al completar tu rutina una vez descubres tu nivel: lo fuerte que estás para lo que pesas. Descansar no resta.'],
 ];
 function vIntro() {
   const art = [
@@ -938,6 +943,7 @@ function aIntro(cierra) {
     D.vistoIntro = true;
     guardar();
     if (cierra) cierra();
+    revelaPendiente();
     pintar();
     scrollTo(0, 0);
     if (D.quien === undefined) entrada(true);

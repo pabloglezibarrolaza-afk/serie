@@ -18,16 +18,21 @@ function recuento(D) {
   };
 }
 /* tu nivel, de 1 a 7. «sin» = qué falta para saberlo; «faltan» = músculos grandes que aún no has apuntado (mientras, es provisional) */
+/* ¿ya se sabe lo que levanta? Cuando ha hecho una vez cada día de su rutina. También vale quien trae historial de fuera
+   o cambió de rutina: con todos los músculos apuntados o con seis entrenos. Una vez dicho, no se vuelve atrás (D.rankeado) */
+function calibrado() {
+  const ds = ((D.rutina && D.rutina.dias) || []).filter((d) => d.ejercicios.length),
+    total = ds.length,
+    rs = D.regs.filter(hayEf),
+    hechos = ds.filter((d) => rs.some((r) => r.dia === d.id)).length,
+    n = new Set(rs.map((r) => r.fecha)).size;
+  return { total, hechos, listo: !!D.rankeado || (total > 0 && hechos === total) || n >= Math.max(6, total) || (n >= Math.max(3, total) && !rangos().faltan.length) };
+}
 function nivelFuerza() {
   if (faltanDatos()) return { e: 1, nota: 0, sin: 'datos', faltan: [] };
-  const R = rangos();
-  if (!R.hay) {
-    // sin entrenos todavía: vale lo que se dijo al entrar (press banca a 10 repeticiones), hasta el primer entreno
-    const B = D.partida && cortesEj('', 'Press banca');
-    if (!B) return { e: 1, nota: 0, sin: 'entrenos', faltan: [] };
-    const nota = Math.min(6.99, _nota(e1rm(D.partida, 10), B.c));
-    return { e: Math.floor(nota) + 1, nota, sin: '', partida: true, faltan: R.faltan, mus: R.mus, ejs: [] };
-  }
+  const C = calibrado(),
+    R = C.listo && rangos();
+  if (!R || !R.hay) return { e: 1, nota: 0, sin: 'rutina', hechos: C.hechos, total: C.total, faltan: [], mus: {} };
   return { e: Math.min(7, R.i + 1), nota: R.nota, sin: '', faltan: R.faltan, mus: R.mus, ejs: R.ejs };
 }
 /* el que se enseña. Con todos los músculos apuntados ya no baja: descansar o probar un ejercicio flojo no quita nivel */
@@ -38,7 +43,7 @@ const nombreNivel = () => (nivelFuerza().sin ? 'Sin nivel' : NIVELES_M[mascEtapa
 /* avance hacia el siguiente nivel, de 0 a 1 */
 function avanceNivel(N = nivelFuerza()) {
   const e = mascEtapa(N);
-  return N.sin ? 0 : e >= 7 ? 1 : Math.max(0, Math.min(1, N.nota - (e - 1)));
+  return N.sin ? (N.total ? N.hechos / N.total : 0) : e >= 7 ? 1 : Math.max(0, Math.min(1, N.nota - (e - 1)));
 }
 const _ylista = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`);
 /* «corto»: sin el porcentaje, para cuando ya se ve al lado */
@@ -46,8 +51,7 @@ function textoFalta(corto = false) {
   const N = nivelFuerza(),
     e = mascEtapa(N);
   if (N.sin === 'datos') return 'Pon tu peso y tu sexo para ver tu nivel.';
-  if (N.sin) return 'Apunta tu primer entreno para ver tu nivel.';
-  if (N.partida) return 'Provisional, según tu press banca.';
+  if (N.sin) return N.total ? `Completa tu rutina una vez y sale tu nivel. Llevas ${N.hechos} de ${plur(N.total, 'día')}.` : 'Tu nivel sale al completar tu rutina una vez.';
   if (N.faltan.length) return `Provisional: falta apuntar ${_ylista(N.faltan.map((g) => nombreGrupo(g).toLowerCase()))}.`;
   if (e >= 7) return 'Has llegado al último nivel.';
   const flojo = Object.keys(N.mus)

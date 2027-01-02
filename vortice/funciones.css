@@ -387,39 +387,62 @@
   flex: 1;
   min-width: 0;
 }
-.sen-sube {
-  margin: -4px 4px 10px;
-}
-.sen-sube b {
-  color: var(--ac-lin);
-}
 .sen-nivel {
   display: grid;
+  width: 100%;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 14px 12px;
-  padding: 16px;
+  gap: 12px;
+  padding: 18px 16px;
   border: 1px solid var(--linea);
   border-radius: var(--r2);
   background: var(--bg);
+  color: var(--tx);
+  text-align: left;
+}
+body.sencilla .pf-const + .pg-cuenta {
+  margin-top: 18px;
 }
 .sen-nivel .figura {
   grid-area: 1 / 2;
 }
 .sen-nivel .c {
+  display: grid;
   grid-area: 1 / 1;
   min-width: 0;
+  gap: 4px;
 }
-.sen-nivel .c small,
-.sen-nivel .c p {
+.sen-nivel small {
   color: var(--tx2);
+  font-size: 14px;
 }
-.sen-nivel .c h2 {
-  margin: 2px 0 6px;
-  font-size: 26px;
+.sen-nivel .t {
+  font-family: var(--f-titulo);
+  font-size: 30px;
+  line-height: 1.1;
 }
-.sen-nivel > .btn {
-  grid-column: 1 / -1;
+.sen-nivel em {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  gap: 4px;
+  color: var(--ac-letra);
+  font-style: normal;
+  font-weight: 600;
+}
+.sen-indice {
+  margin-top: 14px;
+}
+.sen-indice .item {
+  min-height: 74px;
+}
+.sen-indice .item b {
+  font-size: 17px;
+}
+.sen-n {
+  color: var(--tx);
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .fc-dos {

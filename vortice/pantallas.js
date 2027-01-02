@@ -398,13 +398,18 @@ function atarForm(cierra) {
     if ($('#fcA')) ponMedidas(num($('#fcE').value), num($('#fcA').value));
     ponCuerpoMio(v, s);
     if (cierra) cerrarHoja();
-    if (nuevoR && !nivelFuerza().sin) {
+    const sale = nuevoR && !nivelFuerza().sin,
+      ensena = sale && !D.revelado;
+    if (sale) {
       pestana = 'mas'; // tu nivel, a lo grande
       pfEntra = true;
       scrollTo(0, 0);
     }
     pintar();
-    toast(nuevoR && !nivelFuerza().sin ? `Tu nivel: ${nombreNivel()}` : 'Guardado');
+    if (ensena) {
+      revisarEtapa(true);
+      revelacion();
+    } else toast(sale ? `Tu nivel: ${nombreNivel()}` : 'Guardado');
     revisarLogros();
   };
 }
@@ -413,6 +418,10 @@ const reglaRango = (e) =>
 function hojaRangoMus(g, volver = null) {
   if (faltanDatos()) {
     toast('Primero pon tu peso');
+    return;
+  }
+  if (nivelFuerza().sin) {
+    toast('Sale al completar tu rutina una vez');
     return;
   }
   const m = rangos().mus[g];
@@ -448,13 +457,13 @@ const HOJAS = {
   },
   rangos: () => `<h1>Cómo se calcula</h1><div class="stack" style="margin-top:12px">
     <div class="card"><h3>Tu máximo</h3><p class="texto" style="margin-top:6px">Lo que podrías levantar una sola vez, según los kilos y las repeticiones de tu mejor serie.</p></div>
-    <div class="card"><h3>La comparación</h3><p class="texto" style="margin-top:6px">Con gente de tu peso y tu sexo, en ese mismo ejercicio. A igual peso levantado, quien pesa menos tiene más nivel.</p></div>
-    <div class="card"><h3>Tu nivel</h3><p class="texto" style="margin-top:6px">La media de pecho, espalda, hombro, bíceps, tríceps y pierna. No baja por descansar.</p></div>
+    <div class="card"><h3>Fuerza relativa</h3><p class="texto" style="margin-top:6px">No cuentan los kilos a secas, sino los kilos para lo que pesas. Ese máximo se compara con gente de tu peso y tu sexo en el mismo ejercicio: levantando lo mismo, quien pesa menos tiene más nivel.</p></div>
+    <div class="card"><h3>Tu nivel</h3><p class="texto" style="margin-top:6px">Sale al completar la rutina una vez. Es la media de pecho, espalda, hombro, bíceps, tríceps y pierna. No baja por descansar.</p></div>
     <div class="card"><h3>Los niveles</h3><table class="tabla" style="margin-top:8px">${RANGOS.map((r, k) => `<tr><td><b style="color:${r.ac}">${r.n}</b></td><td>${k ? `más que el ${PCT_CORTES[k]} %` : 'el punto de partida'}</td></tr>`).join('')}</table></div>
     <p class="texto" style="padding:0 4px;font-size:14px">Datos públicos de Strength Level. Es orientativo.</p></div>`,
   copia: () =>
     `<h1>Copia de seguridad</h1><p class="texto" style="margin:4px 4px 14px">Todo se guarda <b>solo en este móvil</b>, sin cuentas. Si lo pierdes o borras la app, se va. Mándate una copia de vez en cuando.</p><div class="stack"><button class="btn pri" id="exp">Guardar o enviar copia</button><button class="btn" id="imp">Recuperar una copia</button><button class="btn hueco" id="csv">Exportar a Excel (CSV)</button>${lee(ANTES) ? '<button class="btn hueco" id="deshaz">Volver a lo que tenía antes de poner la copia</button>' : ''}<input type="file" id="impf" accept="application/json,.json" hidden></div>`,
-  enlace: () => `<h1>Cargar un enlace</h1><div style="margin-top:14px">${cajaEnlace()}</div>`,
+  enlace: () => `<h1>Abrir un enlace de ${NOMBRE_APP}</h1><p class="texto sangria">Para poner una rutina o unos entrenos que te han mandado con un enlace de la app. Si lo que tienes son notas o un Excel, usa «Importar».</p><div style="margin-top:14px">${cajaEnlace()}</div>`,
   descanso: () =>
     `<h1>Descanso entre series</h1><div class="lista" style="margin-top:14px">${[0, 60, 90, 120, 150, 180, 240].map((s) => `<button class="item" data-desc="${s}"><div class="c"><b>${s ? `${Math.floor(s / 60)}:${pad(s % 60)} min` : 'Sin temporizador'}</b></div>${s === D.aj.descanso ? '<span class="etq">Puesto</span>' : ''}</button>`).join('')}</div>`,
   avisos: () =>

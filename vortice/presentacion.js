@@ -1,7 +1,7 @@
 /* ================= PRESENTACIÓN =================
-   La primera vez: nombre, edad, altura, peso, sexo, press banca y avisos, sin cambiar de pantalla.
+   La primera vez: nombre, edad, altura, peso, sexo y avisos, sin cambiar de pantalla.
    Cada dato construye algo alrededor de la escultura: los años son las cámaras de la espiral, la altura la hace crecer junto a una regla,
-   el peso son las losas del pedestal y el press banca, los discos de la barra. Solo se dibuja mientras algo cambia. */
+   y el peso son las losas del pedestal (la barra con discos la usa revelacion.js). Solo se dibuja mientras algo cambia. */
 'use strict';
 /* dónde empieza y acaba la escultura dentro de cada imagen de frente (de 0 a 1) */
 const CAJA_F = [[0.001, 0.999], [0.0, 1.0], [0.0, 1.0], [0.001, 1.0], [0.001, 1.0], [0.0, 1.0], [0.0, 0.999]];
@@ -361,13 +361,6 @@ function presentacion(pideNombre) {
         return () => () => {};
       },
     },
-    !conRegs && {
-      t: 'Press banca',
-      s: 'Con cuánto haces 10 repeticiones',
-      no: 'No lo sé',
-      alNo: () => (dat.banca = 0),
-      ...conBarra('banca', { nombre: 'Press banca', unidad: 'kg', min: 20, max: 200, paso: 2.5, cada: 4, px: 14, val: D.partida || 40, entra: { barra: 1 } }, (x) => ({ kg: x })),
-    },
     avisos && {
       t: 'Avisos',
       s: 'Al acabar el descanso y al conseguir un logro.',
@@ -384,7 +377,6 @@ function presentacion(pideNombre) {
   /* se guarda lo confirmado, aunque se salte el resto */
   const guarda = () => {
     ponMedidas(dat.edad, dat.altura);
-    if (dat.banca != null) D.partida = dat.banca;
     if (dat.peso) ponCuerpoMio(dat.peso, dat.sexo || D.sexo);
     else if (dat.sexo) ponCuerpoMio(pesoCorporal(), dat.sexo);
     D.quien ??= '';
@@ -393,7 +385,6 @@ function presentacion(pideNombre) {
   const salir = () => {
     guarda();
     D.vistoDatos = true;
-    D.etapaVista = mascEtapa(); // el nivel de partida ya se ha visto aquí
     guardar();
     pintar();
     if (!D.vistoIntro && !$('.intro')) introEncima();
@@ -402,6 +393,7 @@ function presentacion(pideNombre) {
     const quita = () => {
       esce.fin();
       el.remove();
+      revelaPendiente();
     };
     if (_quieto() || !el.animate) return quita();
     el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out', fill: 'forwards' });
@@ -432,7 +424,7 @@ function presentacion(pideNombre) {
       p = document.createElement('section');
     p.className = 'pr-paso';
     p.innerHTML = `<h1>${P.t}</h1>${P.s ? `<p>${P.s}</p>` : ''}`;
-    esce.va({ regla: P.t === 'Altura' ? 1 : 0, barra: P.t === 'Press banca' ? 1 : 0 });
+    esce.va({ regla: P.t === 'Altura' ? 1 : 0 });
     const listo = P.monta(p);
     cambiaPaso(p, d);
     confirma = listo();
@@ -447,16 +439,16 @@ function presentacion(pideNombre) {
       ir(k + 1);
     };
   }
-  /* de dónde partes: la espiral se abre, salta la piedra y sale tu nivel */
+  /* se abre la espiral y salta la piedra. El nivel no se dice aquí: sale al completar la rutina (revelacion.js) */
   function final() {
     guarda();
-    const N = nivelFuerza(),
-      e = mascEtapa(N),
+    const e = mascEtapa(),
       img = q('.pr-fig img'),
       p = document.createElement('section'),
       med = [edadMia() ? `${edadMia()} años` : '', D.altura ? `${f(D.altura / 100, 2)} m` : '', pesoCorporal() ? `${f(pesoCorporal())} kg` : ''].filter(Boolean);
+    if (!nivelFuerza().sin) return salir(); // ya se sabe: o se descubre ahora o ya lo ha visto
     p.className = 'pr-paso pr-final';
-    p.innerHTML = `<p>${conRegs ? 'Tu nivel' : 'Tu punto de partida'}</p><h1>${N.sin ? 'Todo por esculpir' : NIVELES_M[e - 1]}</h1><p>${N.sin ? 'Tu nivel sale con el primer entreno.' : N.partida ? `Más fuerte que el ${pctNota(N.nota)} % de la gente de tu peso en press banca` : subNivel()}</p>${med.length ? `<p class="pr-med cifra">${med.join(' · ')}</p>` : ''}`;
+    p.innerHTML = `<h1>Todo por esculpir</h1><p>Completa tu rutina una vez y descubrirás tu nivel.</p>${med.length ? `<p class="pr-med">${med.join(' · ')}</p>` : ''}`;
     el.classList.add('fin');
     cambiaPaso(p, 1);
     q('.pr-atras').style.visibility = q('.pr-saltar').style.visibility = 'hidden';

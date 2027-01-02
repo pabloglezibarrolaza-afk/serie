@@ -93,6 +93,7 @@ function revisarEtapa(silencio) {
   const N = nivelFuerza(),
     v = D.etapaVista;
   if (N.sin) return null;
+  D.rankeado ||= hoy();
   if (!N.faltan.length) D.nivelFijo = Math.max(D.nivelFijo || 1, N.e);
   const e = mascEtapa(N);
   if (silencio || e > (v || 0)) D.etapaVista = silencio ? e : Math.max(v || 0, e);
@@ -119,6 +120,7 @@ function enlazaFichas() {
 }
 function revisarRango(silencio) {
   enlazaFichas();
+  if (nivelFuerza().sin) return; // sin nivel todavía: tampoco se dice el de cada músculo
   const R = rangos();
   if (!R.hay) return;
   // escala nueva (30-dic): lo que se vio con la antigua no vale; se recoloca sin avisos

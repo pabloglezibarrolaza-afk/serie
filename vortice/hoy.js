@@ -155,7 +155,7 @@ function vEntreno() {
     pend && !a
       ? `<button class="res-card" data-res="${pend}"><div class="c"><b>${pend.length === 4 ? `Tu ${pend} en un minuto` : `Tu ${nomPeriodo(pend)} en un minuto`}</b><small>Tu resumen ya está listo</small></div>${IC.sigue}</button>`
       : '';
-  return `<div class="hv ${entra ? 'entra' : ''}" data-estado="${estado}"><header class="hv-top"><div><h1>Hoy</h1><p>${esc(hoyMayus(diaLargo(h)))}</p></div><div class="b-cab">${botonTema()}${botonChat()}${botonAjustes()}</div></header>${avisoPeso()}${cuerpo}${sencilla() ? '' : resu}</div>`;
+  return `<div class="hv ${entra ? 'entra' : ''}" data-estado="${estado}"><header class="hv-top"><div><h1>Hoy</h1><p>${esc(hoyMayus(diaLargo(h)))}</p></div><div class="b-cab">${botonTema()}${botonChat()}${botonAjustes()}</div></header>${avisoPeso()}${cuerpo}${resu}</div>`;
 }
 /* tarjeta principal: a la izquierda qué toca y el botón; a la derecha, la escultura en su anillo */
 function heroe(titulo, sub, accion, conFigura) {
@@ -1294,7 +1294,8 @@ function terminar(forzado) {
   Object.keys(pendCal).forEach((k) => delete pendCal[k]);
   guardar(); // primero se guarda, luego se celebra
   const logros = revisarLogros() || [],
-    etapa = revisarEtapa(),
+    primera = !D.revelado && !nivelFuerza().sin, // hoy se descubre tu nivel (revelacion.js)
+    etapa = revisarEtapa(primera),
     rv = D.rangoVisto;
   revisarRango(true);
   delete D.rangoPend;
@@ -1307,6 +1308,7 @@ function terminar(forzado) {
   pintar();
   scrollTo(0, 0);
   cierre(ses, true);
+  if (primera) revelacion();
 }
 /* un solo cierre con todo dentro. «fiesta» solo la primera vez; al reabrirlo no se anima nada */
 function cierre(ses, fiesta) {

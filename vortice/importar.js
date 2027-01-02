@@ -447,6 +447,7 @@ function hojaImportar() {
         pintar();
         window.scrollTo(0, 0);
         presentarRango();
+        revelaPendiente();
         toast(`Cargados: ${plur(fs.length, 'entreno')}`);
         setTimeout(() => window.bichoDecir && window.bichoDecir('Ya tengo todo tu historial. Mira cuánto has subido.', 6), 1500);
       };
